@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="pt">
+<head>
+<meta charset="utf-8">
+<title>Luta dos Cria</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+</head>
+<body>
+<div id="wrap">
+ <canvas id="c" width="1280" height="720"></canvas>
+ <div id="menu">
+  <div class="col">
+   <h1>LUTA<span>DOS CRIA</span></h1>
+   <div class="tag">versão 5 · teclas novas · modo dupla · online com rollback</div>
+   <button class="btn alt" id="bTeam" aria-pressed="false" title="Cada um escolhe 2 lutadores. Quando um cai, entra o outro.">Modo dupla: desligado</button>
+   <div class="lbl">CONTRA O COMPUTADOR</div>
+   <div class="row"><button class="btn" data-cpu="0">Fácil</button><button class="btn" data-cpu="1">Normal</button><button class="btn" data-cpu="2">Difícil</button></div>
+   <button class="btn" id="bLocal">2 jogadores no mesmo PC</button>
+   <button class="btn alt" id="bTrain">Treino</button>
+   <div class="lbl">ONLINE</div>
+   <button class="btn" id="bHost">Criar sala</button>
+   <div class="row"><input id="code" maxlength="4" placeholder="CÓDIGO"><button class="btn" id="bJoin">Entrar na sala</button></div>
+   <div id="status"></div>
+   <button class="btn alt hidden" id="bCopy">Copiar convite para o amigo</button>
+   <button class="btn alt" id="bMoves">Controlos e golpes</button>
+  </div>
+  <div id="account" class="hidden">
+   <img id="accPhoto" alt="" referrerpolicy="no-referrer">
+   <span id="accName">Sem sessão</span>
+   <button class="btn" id="bLogin">Entrar com Google</button>
+   <button class="btn alt hidden" id="bHistory">Histórico</button>
+   <button class="btn alt hidden" id="bLogout">Sair</button>
+  </div>
+  <div id="help">
+   <b>Contra o CPU, treino e online</b><br>
+   <kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> mexer · <kbd>J</kbd> soco · <kbd>K</kbd> pontapé · <kbd>L</kbd> especial · <kbd>I</kbd> super · <kbd>U</kbd> agarrar · <kbd>Espaço</kbd> defender<br>
+   <b>2 jogadores no mesmo PC</b>: teclas próprias, vê em <i>Controlos e golpes</i><br>
+   Bocas: <kbd>1</kbd>-<kbd>4</kbd> · <kbd>M</kbd> música · <kbd>Esc</kbd> pausa
+  </div>
+ </div>
+ <div id="pause" class="hidden"><div class="box">
+  <h2>PAUSA</h2>
+  <div id="pOnline" class="warn hidden">Online o jogo não pára: o teu amigo continua a jogar.</div>
+  <table id="pSolo">
+   <tr><td>Mexer / saltar / agachar</td><td><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> ou setas</td></tr>
+   <tr><td>Soco · Pontapé</td><td><kbd>J</kbd> · <kbd>K</kbd></td></tr>
+   <tr><td>Especial (sozinho, frente+, baixo+)</td><td><kbd>L</kbd></td></tr>
+   <tr><td>Defender (parry se for mesmo a tempo)</td><td><kbd>Espaço</kbd></td></tr>
+   <tr><td>Rolar</td><td><kbd>Espaço</kbd> + frente/trás</td></tr>
+   <tr><td>Super (barra cheia)</td><td><kbd>I</kbd></td></tr>
+   <tr><td>Agarrão (encostado)</td><td><kbd>U</kbd> ou <kbd>J</kbd>+<kbd>K</kbd></td></tr>
+   <tr><td>Bocas</td><td><kbd>1</kbd>-<kbd>4</kbd></td></tr>
+  </table>
+  <table id="pLocal">
+   <tr><th></th><th>Jogador 1</th><th>Jogador 2</th></tr>
+   <tr><td>Mexer / saltar / agachar</td><td><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd></td><td>setas</td></tr>
+   <tr><td>Soco · Pontapé</td><td><kbd>F</kbd> · <kbd>G</kbd></td><td><kbd>,</kbd> · <kbd>.</kbd></td></tr>
+   <tr><td>Especial (sozinho, frente+, baixo+)</td><td><kbd>H</kbd></td><td><kbd>-</kbd></td></tr>
+   <tr><td>Defender (parry se for mesmo a tempo)</td><td><kbd>Shift esq.</kbd></td><td><kbd>Shift dir.</kbd></td></tr>
+   <tr><td>Rolar</td><td><kbd>Shift</kbd> + frente/trás</td><td><kbd>Shift dir.</kbd> + frente/trás</td></tr>
+   <tr><td>Super (barra cheia)</td><td><kbd>R</kbd></td><td><kbd>L</kbd></td></tr>
+   <tr><td>Agarrão (encostado)</td><td><kbd>E</kbd> ou <kbd>F</kbd>+<kbd>G</kbd></td><td><kbd>K</kbd> ou <kbd>,</kbd>+<kbd>.</kbd></td></tr>
+   <tr><td>Bocas</td><td><kbd>1</kbd>-<kbd>4</kbd></td><td><kbd>7</kbd>-<kbd>0</kbd></td></tr>
+  </table>
+  <div class="btns"><button class="btn" id="pResume">Continuar (Esc)</button><button class="btn alt" id="pQuit">Sair para o menu</button>
+   <span id="pConfirm" class="hidden" style="display:flex;gap:10px;align-items:center"><b>Sair mesmo? O combate perde-se.</b><button class="btn" id="pYes">Sim, sair</button><button class="btn alt" id="pNo">Não</button></span></div>
+ </div></div>
+ <div id="history" class="hidden">
+  <h2>Histórico de <span id="hName"></span></h2>
+  <div id="hStats" class="stats"></div>
+  <div class="cols"><div><h3>Por lutador</h3><table id="hChars"></table></div><div><h3>Contra quem</h3><table id="hOpp"></table></div></div>
+  <h3>Últimos combates</h3>
+  <table id="hList"></table>
+  <p><button class="btn" id="bHistoryClose">Fechar</button></p>
+ </div>
+ <div id="moves" class="hidden">
+  <h2>Como se joga</h2>
+  <p>As teclas aqui são as do modo normal (contra o CPU, treino e online). No modo <b>2 jogadores no mesmo PC</b> cada um tem o seu lado:
+  jogador 1 <kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd>, <kbd>F</kbd> soco, <kbd>G</kbd> pontapé, <kbd>H</kbd> especial, <kbd>R</kbd> super, <kbd>E</kbd> agarrar, <kbd>Shift esq.</kbd> defender;
+  jogador 2 setas, <kbd>,</kbd> soco, <kbd>.</kbd> pontapé, <kbd>-</kbd> especial, <kbd>L</kbd> super, <kbd>K</kbd> agarrar, <kbd>Shift dir.</kbd> defender.</p>
+  <table>
+   <tr><td><b>Defender</b></td><td>segura <b>Espaço</b> (defende tudo). Carregar no Espaço mesmo antes do golpe faz <b>PARRY</b>: o outro fica atordoado. Se defenderes demasiado a barra de guarda parte-se. Segurar para trás também defende</td></tr>
+   <tr><td><b>Combo automático</b></td><td>soco, soco, soco: o último atira o adversário ao ar. Pontapé, pontapé faz um pontapé rodado que o deita no chão</td></tr>
+   <tr><td><b>Especiais</b></td><td><b>L</b> sozinho, <b>→ + L</b> ou <b>↓ + L</b>. Se acertares com um soco ou pontapé, podes carregar logo no L para continuar o combo</td></tr>
+   <tr><td><b>Super</b></td><td>com uma barra azul cheia, tecla <b>I</b></td></tr>
+   <tr><td><b>Agarrão</b></td><td>encostado ao outro, tecla <b>U</b> ou soco + pontapé quase ao mesmo tempo. Passa pela defesa. Para escapar carrega logo no U (ou soco + pontapé)</td></tr>
+   <tr><td><b>Rolar</b></td><td>segura <b>Espaço</b> e carrega para a frente ou para trás: rolas e és intocável durante o rolamento (passa pelo adversário)</td></tr>
+   <tr><td><b>Parede</b></td><td>um golpe que deita o adversário perto da parede faz ressaltar uma vez: dá para continuar o combo</td></tr>
+   <tr><td><b>Correr / recuar</b></td><td>toca duas vezes para a frente ou para trás</td></tr>
+   <tr><td><b>Extra</b></td><td>↓ pontapé é baixo, → soco é alto, → pontapé lança ao ar. Os jogadores experientes podem usar ↓↘→, →↓↘ e ↓↙← com soco/pontapé</td></tr>
+  </table>
+  <p>Os quatro têm a mesma vida, velocidade e força, e todos os supers tiram cerca de 200. Só muda o estilo.</p>
+  <h3>Tomás</h3>Drone de Guerra (drone com bandeira da Ucrânia) · Hopak (dança ucraniana de bandeira ao vento) · Smash (anti-aéreo) · SUPER: Match Point
+  <h3>Rui</h3>Remate (bola de futsal que ressalta) · Finta (passa por baixo e troca de lado) · Bafo de Bagaço (anti-aéreo a cuspir fogo) · SUPER: Água da Sanita
+  <h3>Zé</h3>Frigideira (em arco, tem de se defender de pé) · Chamar o Irmão (um irmão entra a correr) · Teclada (anti-aéreo com o teclado) · SUPER: Xixi nas Calças (defende-se agachado)
+  <h3>Falcão</h3>Vacina (seringa) · Vaca Louca (uma vaca entra a correr) · Cornada (anti-aéreo com cornos) · SUPER: Preso pela Trela (a Sofia aparece e o Falcão vira cão)
+  <p><button class="btn" id="bMovesClose">Fechar</button></p>
+ </div>
+</div>
+<script type="module" src="/src/main.js"></script>
+</body>
+</html>

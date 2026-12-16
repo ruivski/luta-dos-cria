@@ -1,0 +1,44 @@
+html,body{margin:0;height:100%;background:#07040c;color:#fff;font-family:system-ui,"Segoe UI",Arial,sans-serif;overflow:hidden}
+#wrap{position:relative;width:100vw;height:100vh;display:flex;align-items:center;justify-content:center}
+canvas{display:block;max-width:100vw;max-height:100vh;aspect-ratio:16/9;width:100%;height:auto}
+#menu{position:absolute;inset:0;display:flex;align-items:center;padding-left:7vw;background:linear-gradient(90deg,rgba(8,2,16,.88) 0%,rgba(8,2,16,.55) 45%,rgba(8,2,16,0) 75%)}
+.col{display:flex;flex-direction:column;gap:10px;max-width:440px}
+h1{margin:0;font-size:clamp(48px,7.5vw,104px);line-height:.86;font-weight:900;font-style:italic;letter-spacing:-2px;color:#ffcf3a;text-shadow:0 5px 0 #8a2b00,0 0 40px rgba(255,122,0,.55);transform:rotate(-3deg);transform-origin:left}
+h1 span{display:block;color:#fff;font-size:.42em;letter-spacing:6px;text-shadow:0 3px 0 #5a1a00}
+.tag{opacity:.75;margin:14px 0 18px;font-size:15px}
+.btn{all:unset;cursor:pointer;display:block;padding:13px 22px;font-weight:900;font-style:italic;font-size:19px;letter-spacing:.5px;background:#ffcf3a;color:#2a1200;clip-path:polygon(0 0,100% 0,96% 100%,0 100%);transition:transform .08s,background .08s}
+.btn:hover,.btn:focus-visible{background:#fff1b3;transform:translateX(6px)}
+.btn.alt{background:rgba(255,255,255,.1);color:#fff}
+.btn.alt:hover{background:rgba(255,255,255,.22)}
+.row{display:flex;gap:8px;align-items:stretch}
+.row .btn{flex:1;text-align:center;font-size:16px;padding:11px 8px}
+.lbl{font-size:12px;letter-spacing:3px;opacity:.6;margin-top:8px}
+input{all:unset;width:120px;padding:11px;font-size:19px;font-weight:900;text-transform:uppercase;text-align:center;background:#fff;color:#2a1200;letter-spacing:4px}
+#status{min-height:22px;color:#ffcf3a;font-weight:700;max-width:440px}
+#help{position:absolute;right:28px;bottom:22px;font-size:13px;line-height:1.7;opacity:.85;text-align:right;background:rgba(8,2,16,.6);padding:10px 14px}
+kbd{display:inline-block;min-width:16px;padding:0 5px;border-radius:3px;background:#ffcf3a;color:#2a1200;font-weight:800;font-family:inherit;text-align:center}
+#moves{position:absolute;inset:6vh 8vw;background:rgba(10,4,18,.96);border:2px solid #ffcf3a;padding:24px 32px;overflow:auto;font-size:15px;line-height:1.55}
+#moves h2{margin:0 0 6px;color:#ffcf3a;font-style:italic}
+#moves h3{margin:16px 0 4px;color:#3ad0ff}
+#moves table{border-collapse:collapse} #moves td{padding:2px 14px 2px 0;vertical-align:top}
+#pause{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;background:rgba(8,2,16,.78);backdrop-filter:blur(3px)}
+#pause .box{background:rgba(16,6,24,.97);border:2px solid #ffcf3a;padding:26px 34px;min-width:560px;max-width:760px}
+#pause h2{margin:0 0 4px;font-size:54px;font-style:italic;font-weight:900;color:#ffcf3a;text-shadow:0 4px 0 #8a2b00}
+#pause table{border-collapse:collapse;margin:10px 0 18px;font-size:15px;line-height:1.6} #pause td{padding:1px 18px 1px 0} #pause th{text-align:left;color:#3ad0ff;padding-right:18px}
+#pause .btns{display:flex;gap:10px;flex-wrap:wrap}
+#pause .warn{color:#ffcf3a;font-weight:700;margin:6px 0}
+.hidden{display:none!important}
+ #account{position:absolute;top:22px;right:28px;display:flex;gap:10px;align-items:center;background:rgba(8,2,16,.6);padding:8px 12px}
+ #account img{width:34px;height:34px;border-radius:50%;object-fit:cover}
+ #account img:not([src]),#account img[src=""]{display:none}
+ #account .btn{font-size:15px;padding:8px 14px}
+ #accName{font-weight:800}
+ #history{position:absolute;inset:6vh 8vw;background:rgba(10,4,18,.96);border:2px solid #3ad0ff;padding:24px 32px;overflow:auto;font-size:15px;line-height:1.55}
+ #history h2{margin:0 0 10px;color:#3ad0ff;font-style:italic}
+ #history h3{margin:16px 0 4px;color:#ffcf3a}
+ #history table{border-collapse:collapse} #history td{padding:2px 16px 2px 0}
+ #history .cols{display:flex;gap:60px;flex-wrap:wrap}
+ .stats{display:flex;gap:28px;flex-wrap:wrap}
+ .stats div{background:rgba(255,255,255,.06);padding:10px 18px;min-width:110px}
+ .stats b{display:block;font-size:34px;font-weight:900;font-style:italic;color:#fff}
+ .win{color:#4f4;font-weight:800} .loss{color:#f66;font-weight:800}

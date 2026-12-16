@@ -1,0 +1,92 @@
+// Render principal de cada frame, mensagens de K.O., caixas e modo treino.
+import { DUMMY_NAMES } from '../ai/cpu.js';
+import { app } from '../app/state.js';
+import { CHARS } from '../game/characters.js';
+import { B, H, PUSHW, SW, W } from '../game/constants.js';
+import { hitBox, hurts } from '../game/hitboxes.js';
+import { dirOf } from '../game/input.js';
+import { pbox } from '../game/step.js';
+import { drawNetInfo } from '../net/rollback.js';
+import { updCamera } from './camera.js';
+import { IMG, cam, ctx, fx } from './core.js';
+import { drawParts, updParts } from './effects.js';
+import { ALT, drawEmotes, setAlt } from './fighter.js';
+import { bigText, drawAnnounce, drawHud, drawPopups, drawSuperFx } from './hud.js';
+import { drawProj } from './projectiles.js';
+import { drawFighterWorld, drawSofia, drawTrails } from './props.js';
+import { drawSelect, drawVS, metalText } from './screens.js';
+import { LAY, buildStage, drawStage, setWorld } from './stage.js';
+
+// ===================== RENDER PRINCIPAL =====================
+export function render(G){
+ if(!LAY) buildStage();
+ ctx.setTransform(1,0,0,1,0,0);
+ if(!G){ drawMenuBg(); return; }
+ setAlt(G);
+ if(G.screen==='select'){ drawSelect(G); return; }
+ if(G.screen==='vs'){ drawVS(G); return; }
+ if(G.fr>fx.lastEvFr){ /* eventos tratados no tick */ }
+ updCamera(G); updParts();
+ drawStage(G);
+ setWorld();
+ const order=[0,1].sort((x,y)=>{ const fx=G.p[x], fy=G.p[y]; const r=s=>s.st==='ko'||s.st==='kd'?0:s.st==='atk'?2:1; return r(fx)-r(fy); });
+ if(ALT[1]) for(let i=0;i<2;i++){ const f=G.p[i]; ctx.save(); ctx.strokeStyle=i?'rgba(255,74,58,0.8)':'rgba(58,157,255,0.8)'; ctx.lineWidth=4; ctx.beginPath(); ctx.ellipse(f.x,4,58,12,0,0,7); ctx.stroke(); ctx.restore(); }
+ drawSofia(G);
+ for(const i of order) drawTrails(i);
+ for(const i of order) drawFighterWorld(i,G.p[i],G);
+ for(const p of G.pr) drawProj(p,G);
+ ctx.globalCompositeOperation='lighter'; drawParts(); ctx.globalCompositeOperation='source-over';
+ drawPopups();
+ drawEmotes(G);
+ if(fx.showBoxes) drawBoxes(G);
+ ctx.setTransform(1,0,0,1,0,0);
+ // vinheta
+ const vg=ctx.createRadialGradient(W/2,H/2,H*0.35,W/2,H/2,H*0.95); vg.addColorStop(0,'rgba(0,0,0,0)'); vg.addColorStop(1,'rgba(10,0,20,0.55)'); ctx.fillStyle=vg; ctx.fillRect(0,0,W,H);
+ if(fx.flashW>0){ ctx.fillStyle=`rgba(255,255,255,${fx.flashW})`; ctx.fillRect(0,0,W,H); fx.flashW*=0.86; if(fx.flashW<0.02) fx.flashW=0; }
+ drawSuperFx(G);
+ if(fx.koFlash>0){ ctx.fillStyle=`rgba(255,240,220,${fx.koFlash*0.7})`; ctx.fillRect(0,0,W,H); fx.koFlash*=0.9; if(fx.koFlash<0.02) fx.koFlash=0; }
+ drawHud(G);
+ drawAnnounce(G);
+ drawKoTags(G);
+ if(G.train) drawTraining(G);
+ if(app.mode==='host'||app.mode==='guest') drawNetInfo();
+ if(G.screen==='over'){ ctx.setTransform(1,0,0,1,0,0); ctx.fillStyle='rgba(0,0,0,0.6)'; ctx.fillRect(0,0,W,H); const c=CHARS[G.p[G.champ].c];
+  const im=IMG[c.id]; if(im.naturalWidth){ const h=300,w=h*im.naturalWidth/im.naturalHeight; ctx.drawImage(im,W/2-w/2,110,w,h); }
+  bigText(c.name+' É O MAIOR CRIA',480,64); ctx.font='18px system-ui'; ctx.fillStyle='#ddd'; ctx.textAlign='center'; metalText('PLACAR '+G.score[0]+' - '+G.score[1],W/2,590,30); if(G.pt>100) ctx.fillText('Soco ou Enter: desforra com os mesmos · Pontapé: escolher outros · Esc: pausa',W/2,540); }
+}
+
+export function drawKoTags(G){ if(!fx.koTags||!fx.koTags.list.length) return; const age=(performance.now()-fx.koTags.t0)/1000; if(age>4.5||G.phase!=='ko'){ if(G.phase!=='ko') fx.koTags=null; return; }
+ ctx.setTransform(1,0,0,1,0,0);
+ fx.koTags.list.forEach((s,k)=>{ const a=age-0.7-k*0.45; if(a<0) return; const sc=a<0.15?2-a/0.15:1; const al=age>3.8?Math.max(0,1-(age-3.8)/0.7):1;
+  ctx.save(); ctx.globalAlpha=al; ctx.translate(W/2,H*0.74+k*56); ctx.rotate(-0.04); ctx.scale(sc,sc);
+  const col={'PERFEITO!':'#ffffff','ESMAGADOR!':'#7cf6ff','À JUSTA!':'#ff6a5a','REVIRAVOLTA!':'#ffcf3a','K.O. COM SUPER!':'#ff9a2a','NO ÚLTIMO SEGUNDO!':'#b388ff'}[s]||'#fff';
+  metalText(s,0,0,42,'center',col); ctx.restore(); }); }
+export function drawMenuBg(){
+ if(!LAY) return; cam.x=SW/2+Math.sin(performance.now()/4000)*200; cam.z=1.25; cam.y=0; cam.shx=cam.shy=0;
+ drawStage({}); ctx.setTransform(1,0,0,1,0,0); ctx.fillStyle='rgba(10,0,20,0.45)'; ctx.fillRect(0,0,W,H);
+}
+export function drawBoxes(G){
+ for(const f of G.p){ for(const h of hurts(f)){ ctx.strokeStyle='rgba(60,255,90,0.9)'; ctx.lineWidth=2; ctx.strokeRect(h[0],h[1],h[2]-h[0],h[3]-h[1]); }
+  const hb=hitBox(f); if(hb){ ctx.fillStyle='rgba(255,40,40,0.35)'; ctx.fillRect(hb[0],hb[1],hb[2]-hb[0],hb[3]-hb[1]); ctx.strokeStyle='#f33'; ctx.strokeRect(hb[0],hb[1],hb[2]-hb[0],hb[3]-hb[1]); }
+  ctx.strokeStyle='rgba(80,160,255,0.8)'; ctx.strokeRect(f.x-PUSHW,f.y-150,PUSHW*2,150); }
+ for(const p of G.pr){ const b=pbox(p); ctx.fillStyle='rgba(255,40,40,0.35)'; ctx.fillRect(b[0],b[1],b[2]-b[0],b[3]-b[1]); }
+}
+export const INPUTLOG=[];
+export function drawTraining(G){
+ ctx.setTransform(1,0,0,1,0,0);
+ ctx.fillStyle='rgba(0,0,0,0.55)'; ctx.fillRect(W/2-250,110,500,58);
+ ctx.font='bold 15px system-ui'; ctx.textAlign='center'; ctx.fillStyle='#ffcf3a';
+ ctx.fillText('TREINO · F2 caixas · F3 boneco: '+DUMMY_NAMES[app.dummyMode]+' · F4 repor',W/2,132);
+ if(G.adv){ const v=G.adv.v; const who=G.adv.a===0?'Tu':'Boneco'; ctx.font='900 20px system-ui'; ctx.fillStyle=v>0?'#4f4':v<0?'#f66':'#fff'; ctx.fillText(`Vantagem (${who} atacou): ${v>0?'+':''}${v} frames`,W/2,158); }
+ // histórico de inputs
+ ctx.textAlign='left'; ctx.font='bold 15px system-ui';
+ for(let i=0;i<INPUTLOG.length;i++){ const e=INPUTLOG[INPUTLOG.length-1-i]; ctx.fillStyle=i===0?'#fff':'rgba(255,255,255,0.6)'; ctx.fillText(e.s,20,140+i*20); }
+}
+export const ARROWS={1:'↙',2:'↓',3:'↘',4:'←',5:'•',6:'→',7:'↖',8:'↑',9:'↗'};
+export function logInput(k,f){
+ const d=dirOf(k,f), btn=(k&B.P?'S':'')+(k&B.K?'P':'')+(k&B.S?'E':'')+(k&B.X?'X':'');
+ const s=ARROWS[d]+' '+btn.replace('S','Soco ').replace('P','Pont ').replace('E','Esp ').replace('X','Super');
+ const last=INPUTLOG[INPUTLOG.length-1];
+ if(last&&last.raw===k){ return; }
+ INPUTLOG.push({s,raw:k}); if(INPUTLOG.length>14) INPUTLOG.shift();
+}

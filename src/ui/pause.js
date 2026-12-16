@@ -1,0 +1,14 @@
+// Pausa (Esc) com controlos e confirmação para sair.
+import { app } from '../app/state.js';
+import { keys } from '../input/keyboard.js';
+import { toMenu } from './menu.js';
+
+// ---- pausa (Esc) ----
+export const pauseEl=document.getElementById('pause');
+export function escKey(){ const hi=document.getElementById('history'); if(!hi.classList.contains('hidden')){ hi.classList.add('hidden'); return; } const mv=document.getElementById('moves'); if(!mv.classList.contains('hidden')){ mv.classList.add('hidden'); return; } if(!app.G) return; if(app.paused) resume(); else pauseGame(); }
+export function pauseGame(){ app.paused=true; keys.clear(); pauseEl.classList.remove('hidden'); document.getElementById('pSolo').classList.toggle('hidden',app.mode==='local'); document.getElementById('pLocal').classList.toggle('hidden',app.mode!=='local'); document.getElementById('pOnline').classList.toggle('hidden',!(app.mode==='host'||app.mode==='guest')); document.getElementById('pConfirm').classList.add('hidden'); document.getElementById('pQuit').classList.remove('hidden'); document.getElementById('pResume').focus(); }
+export function resume(){ app.paused=false; keys.clear(); pauseEl.classList.add('hidden'); }
+document.getElementById('pResume').onclick=resume;
+document.getElementById('pQuit').onclick=()=>{ document.getElementById('pConfirm').classList.remove('hidden'); document.getElementById('pQuit').classList.add('hidden'); document.getElementById('pYes').focus(); };
+document.getElementById('pNo').onclick=()=>{ document.getElementById('pConfirm').classList.add('hidden'); document.getElementById('pQuit').classList.remove('hidden'); };
+document.getElementById('pYes').onclick=()=>{ resume(); toMenu(); };

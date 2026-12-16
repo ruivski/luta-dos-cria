@@ -1,0 +1,41 @@
+// Contas (login com Google) e base de dados (Firestore). Carregado só quando há configuração.
+import { firebaseConfig } from '../config/firebase.js';
+
+export const accountsEnabled = !!firebaseConfig;
+let fb = null; // { auth, db, mods }
+
+async function init() {
+  if (fb || !accountsEnabled) return fb;
+  const [{ initializeApp }, authMod, fsMod] = await Promise.all([
+    import('firebase/app'), import('firebase/auth'), import('firebase/firestore'),
+  ]);
+  const app = initializeApp(firebaseConfig);
+  fb = { auth: authMod.getAuth(app), db: fsMod.getFirestore(app), A: authMod, F: fsMod };
+  return fb;
+}
+
+export async function onUser(cb) {
+  if (!accountsEnabled) { cb(null); return; }
+  const { auth, A } = await init();
+  A.onAuthStateChanged(auth, u => cb(u ? { uid: u.uid, name: u.displayName || 'Cria', photo: u.photoURL } : null));
+}
+export async function signIn() {
+  const { auth, A } = await init();
+  await A.signInWithPopup(auth, new A.GoogleAuthProvider());
+}
+export async function signOut() {
+  const { auth, A } = await init();
+  await A.signOut(auth);
+}
+// Guarda um combate em users/{uid}/matches (cada um só escreve no seu histórico)
+export async function saveMatch(uid, rec) {
+  const { db, F } = await init();
+  await F.setDoc(F.doc(db, 'users', uid), { name: rec.myName, updatedAt: F.serverTimestamp() }, { merge: true });
+  await F.addDoc(F.collection(db, 'users', uid, 'matches'), { ...rec, at: F.serverTimestamp() });
+}
+export async function loadMatches(uid, max = 200) {
+  const { db, F } = await init();
+  const q = F.query(F.collection(db, 'users', uid, 'matches'), F.orderBy('at', 'desc'), F.limit(max));
+  const snap = await F.getDocs(q);
+  return snap.docs.map(d => { const v = d.data(); return { ...v, at: v.at ? v.at.toDate() : new Date() }; });
+}
