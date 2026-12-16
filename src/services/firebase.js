@@ -1,13 +1,14 @@
 // Contas (login com Google) e base de dados (Firestore). Carregado só quando há configuração.
 import { firebaseConfig } from '../config/firebase.js';
 
-export const accountsEnabled = !!firebaseConfig;
+// No ficheiro único aberto com duplo clique (file://) o login da Google não funciona, por isso fica sem contas.
+export const accountsEnabled = !!firebaseConfig && location.protocol.startsWith('http');
 let fb = null; // { auth, db, mods }
 
 async function init() {
   if (fb || !accountsEnabled) return fb;
   const [{ initializeApp }, authMod, fsMod] = await Promise.all([
-    import('firebase/app'), import('firebase/auth'), import('firebase/firestore'),
+    import('firebase/app'), import('firebase/auth'), import('firebase/firestore/lite'),
   ]);
   const app = initializeApp(firebaseConfig);
   fb = { auth: authMod.getAuth(app), db: fsMod.getFirestore(app), A: authMod, F: fsMod };
