@@ -5,3 +5,7 @@ tests/out/
 .firebase/
 *.log
 .DS_Store
+
+# ficheiros locais do Rui (versão antiga e ficheiro único para partilhar)
+_versao-antiga/
+luta-dos-cria-*.html
