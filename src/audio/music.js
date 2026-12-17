@@ -1,5 +1,5 @@
 // Música de fundo gerada por código. Duas músicas diferentes, como nos jogos de luta:
-// - lobby: calma e lenta (pad, arpejo e baixo suave, sem bateria), para estar à espera sem cansar;
+// - menu e lobby: calma e lenta (pad, arpejo e baixo suave, sem bateria), para estar à espera sem cansar;
 // - combate: intensa e rápida (bombo a direito, tarola, baixo a correr e riff), e quando alguém
 //   está quase a cair entra uma camada extra (mais pratos e melodia aguda), à maneira do Street Fighter 6.
 // Cada mapa tem a sua música de combate: rua (noite, lá menor, baixo serrilhado), escola (dó maior,
@@ -103,9 +103,10 @@ export function stopMusic(){
  if(!au.AC||!playing) return; playing=false;
  const t=au.AC.currentTime; fade.gain.cancelScheduledValues(t); fade.gain.setTargetAtTime(0,t,0.3); stopAt=t+1.5;
 }
-// chamado a cada frame: música no combate e no lobby da sala, se não estiver silenciada
-export function musicTick(G,lobby){
- const fight=!!(G&&G.screen==='fight'), want=(fight||(!G&&!!lobby))&&!som.mute&&som.music>0;
+// chamado a cada frame: música calma no menu e no lobby da sala (a mesma, sem cortar ao entrar numa sala)
+// e música de combate na luta, se não estiver silenciada
+export function musicTick(G){
+ const fight=!!(G&&G.screen==='fight'), want=(fight||!G)&&!som.mute&&som.music>0;
  hot=fight&&G.p&&G.p.length===2&&!G.train&&(G.p[0].hp<300||G.p[1].hp<300)?1:0;
  if(want) startMusic(fight?'fight':'lobby'); else stopMusic();
 }

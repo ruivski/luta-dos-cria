@@ -14,9 +14,13 @@ import { initRooms } from './ui/rooms.js';
 import { initKeys } from './ui/keys.js';
 import { installTestHooks } from './app/test-hooks.js';
 import { startLoop } from './app/loop.js';
+import { audioInit } from './audio/sfx.js';
 installTestHooks();
 initAccount();
 initMovesPanel();
 initTutorial();
 initSound(); initRooms(); initKeys();
 startLoop();
+// o browser só deixa tocar som depois do primeiro clique ou tecla: aí começa a música calma do menu
+const unlock=()=>{ audioInit(); removeEventListener('pointerdown',unlock,true); removeEventListener('keydown',unlock,true); };
+addEventListener('pointerdown',unlock,true); addEventListener('keydown',unlock,true);
