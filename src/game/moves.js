@@ -14,7 +14,7 @@ export const NORMALS={
  '5K2':{nm:'Pontapé rodado',s:9,a:4,r:20,dmg:85,hs:22,bs:14,lv:2,g:'m',box:[24,-190,158,-110],push:10,cn:'sp',an:'roundhouse',kd:1},
  '2K':{nm:'Pontapé baixo',s:6,a:3,r:14,dmg:50,hs:16,bs:12,lv:1,g:'l',box:[26,-36,148,0],push:7,cn:'sp',ch:[],an:'low',crouch:1},
  '3K':{nm:'Rasteira',s:10,a:4,r:24,dmg:85,hs:20,bs:14,lv:2,g:'l',box:[24,-34,162,0],push:8,cn:'sp',ch:[],an:'sweep',crouch:1,kd:1},
- '6P':{nm:'Martelada',s:19,a:3,r:17,dmg:80,hs:20,bs:12,lv:1,g:'h',box:[22,-214,124,-120],push:6,cn:null,an:'over',vx:[[3,17,2.4]]},
+ '6P':{nm:'Martelada',s:14,a:3,r:16,dmg:80,hs:20,bs:12,lv:1,g:'h',box:[22,-214,124,-120],push:6,cn:null,an:'over',vx:[[1,14,7]]}, // avança ~100 px a correr (antes era lento e quase parado),
  '6K':{nm:'Pontapé forte',s:12,a:4,r:20,dmg:100,hs:24,bs:14,lv:2,g:'m',box:[30,-196,156,-124],push:10,cn:'su',an:'hkick',launch:-13.5},
  'jP':{nm:'Soco aéreo',s:5,a:7,r:4,dmg:56,hs:17,bs:11,lv:1,g:'h',box:[8,-170,108,-100],push:5,air:1,an:'apunch'},
  'jK':{nm:'Pontapé aéreo',s:7,a:8,r:4,dmg:70,hs:18,bs:12,lv:1,g:'h',box:[6,-112,122,-46],push:6,air:1,an:'akick'},

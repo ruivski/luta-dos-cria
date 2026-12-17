@@ -54,7 +54,7 @@ export function step(G,inp){
  if(G.screen==='over'){ G.pt++;
   if(G.pt>100&&!G.queue){
    // online os dois votam (soco = desforra, pontapé = escolher outros); nos outros modos basta um
-   G.rm=G.rm||[0,0];
+   G.rm=G.rm||[0,0]; // (newGame volta a pôr [0,0]: antes ficava o voto antigo e a 2.ª desforra começava sozinha)
    for(let i=0;i<2;i++){ if(pressed[i]&(B.P|B.ENT)) G.rm[i]=1; else if(pressed[i]&B.K) G.rm[i]=2; }
    const online=G.mode==='online', go=online?(G.rm[0]&&G.rm[1]):(G.rm[0]||G.rm[1]);
    if(go){ const same=online?(G.rm[0]===1&&G.rm[1]===1):(G.rm[0]||G.rm[1])===1;

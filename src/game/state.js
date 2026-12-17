@@ -21,7 +21,7 @@ export function newGame(mode,seed,opt){
  const ps=opt.presel||[0,1];
  const G={mode, train:mode==='train'?1:0, team:opt.team&&mode!=='train'?1:0, queue:opt.queue?1:0, di:[0,0], carry:[null,null], screen:'select', sel:[{i:ps[0]|0,ok:0,t:[]},{i:ps[1]|0,ok:0,t:[]}], fr:0, rng:seed|0||12345,
   p:[], pr:[], ev:[], pi:[0,0], round:1, timer:ROUND_TIME, phase:'intro', pt:0, msg:'', msg2:'', msgT:0,
-  freeze:0, frz:-1, slow:0, rw:-1, champ:-1, adv:null, fa:null, pid:0, roll:0, score:[0,0], ft:opt.ft||2, rt:opt.rt===undefined?ROUND_TIME:opt.rt, ctl:opt.ctl||null};
+  freeze:0, frz:-1, slow:0, rw:-1, champ:-1, adv:null, fa:null, pid:0, roll:0, rm:[0,0], score:[0,0], ft:opt.ft||2, rt:opt.rt===undefined?ROUND_TIME:opt.rt, ctl:opt.ctl||null};
  if(opt.picks){ G.team=opt.picks[0].length>1||opt.picks[1].length>1?1:G.team; G.sel=opt.picks.map(t=>({i:t[0],ok:1,t:G.team?(t.length>1?t.slice(0,2):[t[0],t[0]]):[]})); G.screen='vs'; }
  G.timer=G.rt||ROUND_TIME; return G;
 }

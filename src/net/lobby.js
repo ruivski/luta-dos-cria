@@ -14,7 +14,7 @@ import { QS, setStatus, startMode, toMenu } from '../ui/menu.js';
 import { askNick, nick } from '../ui/nick.js';
 import { renderLobby } from '../ui/lobbyui.js';
 
-export const PREFIX='lutadoscria-v53-';
+export const PREFIX='lutadoscria-v54-';
 export const MAXP=5;
 export const PEEROPT=QS.get('peerhost')?{host:QS.get('peerhost'),port:+QS.get('peerport'),path:'/',secure:false}:{};
 export function code4(){ const A='ABCDEFGHJKLMNPQRSTUVWXYZ23456789'; let s=''; for(let i=0;i<4;i++) s+=A[Math.random()*A.length|0]; return s; }
@@ -49,6 +49,8 @@ function roomMsg(){ return {t:'room',members:ROOM.members,names:ROOM.names,queue
 function broadcast(m){ for(const id in CONN) sendTo(id,m); }
 function roomChanged(){ if(ROOM.host) broadcast(roomMsg()); roomStatus(); }
 function roomStatus(){
+ // no lobby o cenário de fundo já mostra o mapa escolhido pelo anfitrião
+ if(ROOM.on&&!app.G&&MAPS.includes(ROOM.cfg.map)) app.stage=ROOM.cfg.map;
  app.roomInfo=ROOM.on?{code:ROOM.code,n:ROOM.members.length,queue:ROOM.queue.map(id=>ROOM.names[id]||'?'),me:ROOM.myId,queueIds:ROOM.queue,tour:ROOM.tour||null,fmt:ROOM.cfg.fmt,host:ROOM.host}:null;
  renderLobby(ROOM,API); }
 
@@ -142,9 +144,11 @@ function mapNow(){ const m=ROOM.cfg.map; return m==='sorte'?MAPS[Math.random()*M
 function launch(ids,queue){
  const c=ROOM.cfg; for(const id of ids) SEEN[id]=performance.now(); // quem estava a ver não mandava nada: conta a partir de agora
  if(T.on){ ROOM.tour=tourInfo(); ROOM.queue=[]; }
- const pre=ids.map(id=>pickOf(id)[0]); if(pre[0]===pre[1]) pre[1]=(pre[1]+1)%CHARS.length;
+ // usa logo os lutadores escolhidos no lobby (já não se escolhe outra vez): vai direto ao VS
+ const two=p=>{ const a=p[0]|0; let b=p[1]===undefined?(a+1)%CHARS.length:p[1]|0; if(b===a) b=(a+1)%CHARS.length; return [a,b]; };
+ const picks=ids.map(id=>c.team?two(pickOf(id)):[pickOf(id)[0]|0]);
  const d={t:'match',mid:ROOM.mid+1,seed:Math.floor(Math.random()*1e9),delay:delayFor(ids),team:c.team,ft:c.ft,rt:c.rt,map:mapNow(),slots:ids,ctl:[[0],[1]],
-  presel:pre,queue,names:ROOM.names,queueList:ROOM.queue,tour:ROOM.tour||null};
+  presel:picks.map(p=>p[0]),picks,queue,names:ROOM.names,queueList:ROOM.queue,tour:ROOM.tour||null};
  broadcast(d); startMatch(d); roomChanged();
 }
 // duplas: cada equipa com 1 ou 2 pessoas; quem está sozinho controla os dois lutadores do seu lado
