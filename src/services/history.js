@@ -2,7 +2,7 @@
 import { app } from '../app/state.js';
 import { CHARS } from '../game/characters.js';
 import { NET } from '../net/rollback.js';
-import { accountsEnabled, loadMatches, saveMatch, saveRanking } from './firebase.js';
+import { accountsEnabled, bumpRanking, saveMatch } from './firebase.js';
 
 export const account = { user: null, lastSave: null };
 
@@ -22,7 +22,7 @@ export function buildRecord(G) {
     oppName: online ? (app.oppName || 'Amigo') : app.mode === 'cpu' ? 'Computador' : 'Jogador 2',
     won: G.champ === me,
     hpLeft: G.p[me] ? Math.max(0, G.p[me].hp) : 0,
-    myName: account.user ? account.user.name : '',
+    myName: account.user ? String(account.user.name || '').slice(0, 40) : '',
   };
 }
 
@@ -30,7 +30,7 @@ export function onMatchEnd(G) {
   if (!accountsEnabled || !account.user || !app.mode || app.mode === 'train' || app.mode === 'spec' || G.train) return;
   const rec = buildRecord(G);
   const u = account.user;
-  account.lastSave = saveMatch(u.uid, rec).then(() => publishRanking(u)).catch(e => console.warn('histórico: não gravou', e));
+  account.lastSave = saveMatch(u.uid, rec).then(() => bumpRanking(u.uid, u, rec.won, rec.mode === 'online')).catch(e => console.warn('histórico: não gravou', e));
 }
 
 // Estatísticas a partir da lista de combates (mais recente primeiro)
@@ -45,11 +45,4 @@ export function summarize(list) {
   }
   for (const m of [...list].reverse()) { run = m.won ? run + 1 : 0; s.best = Math.max(s.best, run); }
   return s;
-}
-
-// Recalcula o resumo a partir do histórico e publica no ranking (assim corrige-se sozinho).
-export async function publishRanking(u) {
-  const list = await loadMatches(u.uid, 1000);
-  const s = summarize(list), on = summarize(list.filter(m => m.mode === 'online'));
-  await saveRanking(u.uid, { name: u.name, photo: u.photo || '', wins: s.wins, losses: s.losses, onlineWins: on.wins, onlineLosses: on.losses, best: s.best });
 }

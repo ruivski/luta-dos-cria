@@ -80,6 +80,16 @@ Com sessão iniciada (Google), cada combate que acaba fica guardado em `users/{u
 **Ranking**: cada conta publica o seu resumo em `ranking/{uid}` (todos com sessão leem, só o próprio escreve). Se mudares `firestore.rules`, publica as regras com `npx firebase deploy --only firestore` (o deploy automático só faz o site).
 Sem `src/config/firebase.js` preenchido o jogo funciona na mesma, só sem contas.
 
+## Segurança do Firebase (grátis, plano Spark)
+
+- `firestore.rules`: salas só com campos válidos e uma por conta (`salas/{uid}`, só aparece na lista quem tem sessão iniciada);
+  alcunhas/nomes com tamanho máximo; ranking só sobe 1 combate de cada vez e no máximo um a cada 10 s.
+  Testar as regras: emulador (`npx firebase emulators:exec --only firestore ...`). Depois de mudar: `npx firebase deploy --only firestore:rules`.
+- Salas velhas: política TTL no campo `t` da coleção `salas` (Google Cloud console > Firestore > Time-to-live), com 1 hora de margem.
+- App Check: chave do site reCAPTCHA v3 em `appCheckSiteKey` (`src/config/firebase.js`). Vazia = desligado.
+  Domínios da chave: `ojogodoscria.web.app`, `ojogodoscria.firebaseapp.com`, `localhost`.
+  Só ligar "Impor" (Enforce) no Firestore depois de ver nas métricas que os pedidos chegam "verificados".
+
 ## Testar antes de ir para o site
 
 O site só muda quando algo entra na `main`. As melhorias vão primeiro para um branch:

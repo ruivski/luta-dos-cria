@@ -1,7 +1,7 @@
 // Sessão (Google), histórico de vitórias com filtros e ranking entre amigos.
 import { CHARS } from '../game/characters.js';
-import { accountsEnabled, loadMatches, loadRanking, onUser, signIn, signOut } from '../services/firebase.js';
-import { account, publishRanking, summarize } from '../services/history.js';
+import { accountsEnabled, joinRanking, loadMatches, loadRanking, onUser, signIn, signOut } from '../services/firebase.js';
+import { account, summarize } from '../services/history.js';
 
 const $ = id => document.getElementById(id);
 const nameOf = id => (CHARS.find(c => c.id === id) || { name: id }).name;
@@ -82,7 +82,7 @@ async function openRanking() {
   $('rTable').innerHTML = '<tr><td>A carregar...</td></tr>';
   try {
     if (account.lastSave) await account.lastSave;
-    if (!ranking.some(r => r.uid === account.user.uid)) await publishRanking(account.user).catch(() => {});
+    if (!ranking.some(r => r.uid === account.user.uid)) await joinRanking(account.user.uid, account.user).catch(() => {});
     ranking = await loadRanking();
   } catch (e) { $('rTable').innerHTML = `<tr><td>Não deu para carregar o ranking (${esc(e.code || e.message)}).</td></tr>`; return; }
   renderRanking();

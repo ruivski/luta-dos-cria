@@ -1,36 +1,80 @@
 rules_version = '2';
 service cloud.firestore {
   match /databases/{database}/documents {
-    // Cada jogador só lê e escreve o seu próprio perfil e histórico.
-    // Ranking: qualquer pessoa com sessão vê; cada um só escreve o seu próprio resumo.
-    match /ranking/{uid} {
-      allow read: if request.auth != null;
-      allow write: if request.auth != null && request.auth.uid == uid
-        && request.resource.data.wins is int && request.resource.data.losses is int
-        && request.resource.data.name is string && request.resource.data.name.size() <= 60;
+    function signedIn() { return request.auth != null; }
+    function isMe(uid) { return signedIn() && request.auth.uid == uid; }
+    function okInt(v) { return v is int && v >= 0; }
+    // foto do perfil: vazia ou da Google (não deixa pôr links quaisquer no ranking)
+    function okPhoto(p) { return p is string && p.size() <= 500 && (p == '' || p.matches('^https://[a-z0-9-]+[.]googleusercontent[.]com/.*')); }
+
+    // ---------- ranking ----------
+    // Todos com sessão leem; cada um só escreve o seu, e só pode somar 1 combate de cada vez,
+    // no máximo um a cada 10 s (não dá para inventar 1000 vitórias de uma vez).
+    function rankShape(d) {
+      return d.keys().hasOnly(['name', 'photo', 'wins', 'losses', 'onlineWins', 'onlineLosses', 'streak', 'best', 'updatedAt'])
+        && d.name is string && d.name.size() >= 1 && d.name.size() <= 40 && okPhoto(d.photo)
+        && okInt(d.wins) && okInt(d.losses) && okInt(d.onlineWins) && okInt(d.onlineLosses) && okInt(d.streak) && okInt(d.best)
+        && d.updatedAt == request.time;
     }
-    // Salas online públicas: qualquer pessoa vê a lista; o anfitrião publica/atualiza/apaga a sua.
-    // Só campos pequenos e conhecidos, para ninguém encher a lista de lixo.
-    match /salas/{code} {
+    function rankStep(o, n) {
+      let dw = n.wins - o.wins;
+      let dl = n.losses - o.losses;
+      let dow = n.onlineWins - o.get('onlineWins', 0);
+      let dol = n.onlineLosses - o.get('onlineLosses', 0);
+      let os = o.get('streak', 0);
+      let ob = o.get('best', 0);
+      return dw >= 0 && dl >= 0 && dw + dl <= 1
+        && dow >= 0 && dow <= dw && dol >= 0 && dol <= dl
+        && ((dw == 1 && n.streak == os + 1) || (dl == 1 && n.streak == 0) || (dw + dl == 0 && n.streak == os))
+        && (n.best == ob || (n.best == n.streak && n.streak > ob))
+        && (dw + dl == 0 || request.time > o.get('updatedAt', timestamp.value(0)) + duration.value(10, 's'));
+    }
+    match /ranking/{uid} {
+      allow read: if signedIn();
+      allow create: if isMe(uid) && rankShape(request.resource.data)
+        && request.resource.data.wins + request.resource.data.losses <= 1
+        && request.resource.data.onlineWins <= request.resource.data.wins
+        && request.resource.data.onlineLosses <= request.resource.data.losses
+        && request.resource.data.streak == request.resource.data.wins
+        && request.resource.data.best == request.resource.data.streak;
+      allow update: if isMe(uid) && rankShape(request.resource.data) && rankStep(resource.data, request.resource.data);
+      allow delete: if false;
+    }
+
+    // ---------- salas online públicas ----------
+    // salas/{uid}: uma por conta (o documento é o próprio uid), só o dono escreve ou apaga.
+    // Só campos pequenos e conhecidos; o Firestore apaga as velhas sozinho (política TTL no campo t).
+    match /salas/{uid} {
       allow read: if true;
-      allow create, update: if code.matches('^[A-Z2-9]{4}$')
-        && request.resource.data.keys().hasOnly(['n', 'fmt', 'c', 'm', 'v', 'p', 't'])
-        && request.resource.data.n is string && request.resource.data.n.size() <= 20
+      allow create, update: if isMe(uid)
+        && request.resource.data.keys().hasOnly(['code', 'n', 'fmt', 'c', 'm', 'v', 'p', 't'])
+        && request.resource.data.code is string && request.resource.data.code.matches('^[A-Z2-9]{4}$')
+        && request.resource.data.n is string && request.resource.data.n.size() >= 1 && request.resource.data.n.size() <= 20
         && request.resource.data.fmt in ['rei', 'torneio', 'duplas']
         && request.resource.data.c is int && request.resource.data.c >= 1 && request.resource.data.c <= 5
         && request.resource.data.m is int && request.resource.data.m >= 2 && request.resource.data.m <= 5
         && request.resource.data.v is string && request.resource.data.v.size() <= 30
         && request.resource.data.p is bool
-        && request.resource.data.t == request.time;
-      allow delete: if true;
+        && request.resource.data.t == request.time
+        // no máximo uma escrita a cada 2 s
+        && (resource == null || request.time > resource.data.t + duration.value(2, 's'));
+      allow delete: if isMe(uid);
     }
+
+    // ---------- perfil e histórico (privados) ----------
     match /users/{uid} {
-      allow read, write: if request.auth != null && request.auth.uid == uid;
+      allow read: if isMe(uid);
+      allow write: if isMe(uid)
+        && request.resource.data.keys().hasOnly(['name', 'updatedAt'])
+        && request.resource.data.name is string && request.resource.data.name.size() <= 40;
       match /matches/{matchId} {
-        allow read: if request.auth != null && request.auth.uid == uid;
-        allow create: if request.auth != null && request.auth.uid == uid
+        allow read: if isMe(uid);
+        allow create: if isMe(uid)
+          && request.resource.data.size() <= 12
           && request.resource.data.won is bool
-          && request.resource.data.my is list && request.resource.data.my.size() <= 2;
+          && request.resource.data.my is list && request.resource.data.my.size() <= 2
+          && (!('oppName' in request.resource.data) || (request.resource.data.oppName is string && request.resource.data.oppName.size() <= 40))
+          && (!('myName' in request.resource.data) || (request.resource.data.myName is string && request.resource.data.myName.size() <= 40));
         allow update, delete: if false;
       }
     }
