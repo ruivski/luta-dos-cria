@@ -107,7 +107,7 @@ table.ctl small{opacity:.6}
 #maps h3{margin:0 0 10px;font-size:clamp(13px,1.9vh,16px);letter-spacing:3px;color:var(--gold)}
 .map-list{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
 .map{all:unset;box-sizing:border-box;cursor:pointer;border:2px solid rgba(255,255,255,.18);border-radius:8px;overflow:hidden;background:rgba(255,255,255,.05);text-align:center;font-weight:800;font-size:clamp(11px,1.6vh,13px)}
-.map i{display:block;height:clamp(30px,6vh,54px)}
+.map i{display:block;height:clamp(32px,7.6vh,66px)}
 .map span{display:block;padding:5px 2px}
 .map:hover,.map:focus-visible{border-color:rgba(255,207,58,.6)}
 .map.sel{border-color:var(--gold);box-shadow:0 0 14px rgba(255,207,58,.3);color:var(--gold)}

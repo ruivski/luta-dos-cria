@@ -142,3 +142,23 @@ export function drawCrowd(horizon,z,dxw){
  for(let x=((ox%40)+40)%40;x<W;x+=40*s){ ctx.fillRect(x,by-34*s,3*s,34*s); }
 }
 export function setWorld(){ ctx.setTransform(cam.z,0,0,cam.z,W/2-cam.x*cam.z+cam.shx,GYS-cam.y*cam.z+cam.shy); }
+
+// Miniatura de um mapa (para o menu): desenha o cenário verdadeiro no canvas principal,
+// copia para um canvas pequeno e devolve o dataURL. O canvas principal é redesenhado no frame seguinte.
+const THUMBS={};
+export function stageThumb(id,tw=320,th=150){
+ if(THUMBS[id]) return THUMBS[id];
+ if(!LAY) buildStage();
+ const keep=app.stage, kc={...cam};
+ try{
+  app.stage=id; cam.x=SW/2; cam.z=1.05; cam.y=0; cam.shx=cam.shy=0;
+  ctx.save(); drawStage({}); ctx.restore(); ctx.setTransform(1,0,0,1,0,0);
+  const c=mk(tw,th), g=c.getContext('2d');
+  // recorte centrado um pouco abaixo do meio (chão + cenário onde se luta)
+  const sw=W, sh=W*th/tw, sy=Math.max(0,Math.min(H-sh,GYS-sh*0.78));
+  g.drawImage(ctx.canvas,0,sy,sw,sh,0,0,tw,th);
+  THUMBS[id]=c.toDataURL('image/jpeg',0.85);
+ }catch(e){ THUMBS[id]=null; }
+ app.stage=keep; Object.assign(cam,kc);
+ return THUMBS[id];
+}
