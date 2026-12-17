@@ -3,7 +3,8 @@ import { CHARS } from '../game/characters.js';
 import { IMG, ctx, fx, shade } from './core.js';
 
 // ===================== DESENHO DO LUTADOR =====================
-export function ik(ax,ay,bx,by,l1,l2,bend){
+export function ik(ax,ay,bx,by,l1,l2,bend,st){
+ if(st>0){ const d0=Math.hypot(bx-ax,by-ay), k=Math.min(1+0.6*st,Math.max(1,d0/(l1+l2-0.5))); l1*=k; l2*=k; }
  let dx=bx-ax, dy=by-ay, d=Math.hypot(dx,dy)||0.01; const max=l1+l2-0.01; if(d>max){ bx=ax+dx/d*max; by=ay+dy/d*max; dx=bx-ax; dy=by-ay; d=max; }
  const a=(l1*l1-l2*l2+d*d)/(2*d), h=Math.sqrt(Math.max(0,l1*l1-a*a));
  const mx=ax+dx*a/d, my=ay+dy*a/d; return [mx+bend*(-dy)*h/d, my+bend*(dx)*h/d, bx, by];
@@ -85,8 +86,8 @@ export function shoe(c,C,k,back,pass){
 export function drawBody(c,f,p,G){
  const C=f.C||charC(f.c,fx.CURI);
  const hip=p.hip, sh=[p.sh[0],p.sh[1]];
- const kb=ik(hip[0]-8,hip[1],p.bf[0],p.bf[1],47,46,-1), kf=ik(hip[0]+8,hip[1],p.ff[0],p.ff[1],47,46,-1);
- const eb=ik(sh[0]-8,sh[1]+8,p.bh[0],p.bh[1],38,35,1), ef=ik(sh[0]+8,sh[1]+8,p.fh[0],p.fh[1],38,35,1);
+ const kb=ik(hip[0]-8,hip[1],p.bf[0],p.bf[1],47,46,-1), kf=ik(hip[0]+8,hip[1],p.ff[0],p.ff[1],47,46,-1,p.str);
+ const eb=ik(sh[0]-8,sh[1]+8,p.bh[0],p.bh[1],38,35,1,p.str), ef=ik(sh[0]+8,sh[1]+8,p.fh[0],p.fh[1],38,35,1,p.str);
  const im=IMG[C.id]; const hh=82, hw=im.naturalWidth? hh*im.naturalWidth/im.naturalHeight : 64;
  const hx=sh[0]+4, hy=sh[1]-hh+6;
  for(let pass=0;pass<2;pass++){

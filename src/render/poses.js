@@ -5,7 +5,7 @@ import { clamp, ease, lerp } from './core.js';
 
 // ===================== POSES =====================
 export const BASE={hip:[-2,-84],sh:[6,-154],hd:0,fh:[38,-158],bh:[24,-148],ff:[26,0],bf:[-26,0],rot:0,dy:0,lean:0};
-export function P(o){ const p={hip:BASE.hip.slice(),sh:BASE.sh.slice(),hd:0,fh:BASE.fh.slice(),bh:BASE.bh.slice(),ff:BASE.ff.slice(),bf:BASE.bf.slice(),rot:0,dy:0}; return Object.assign(p,o||{}); }
+export function P(o){ const p={hip:BASE.hip.slice(),sh:BASE.sh.slice(),hd:0,fh:BASE.fh.slice(),bh:BASE.bh.slice(),ff:BASE.ff.slice(),bf:BASE.bf.slice(),rot:0,dy:0,str:0}; return Object.assign(p,o||{}); }
 export const CROUCH=()=>P({hip:[-4,-50],sh:[10,-118],fh:[40,-124],bh:[26,-114],ff:[32,0],bf:[-32,0]});
 export function mix(a,b,t){ const o={}; for(const k in a){ if(Array.isArray(a[k])) o[k]=[lerp(a[k][0],b[k][0],t),lerp(a[k][1],b[k][1],t)]; else o[k]=lerp(a[k],b[k],t); } return o; }
 export function phase(f,m){ const t=f.t; if(t<m.s) return {e:ease(t/m.s),ph:0}; if(t<m.s+m.a) return {e:1,ph:1}; return {e:1-ease((t-m.s-m.a)/Math.max(1,m.r||10)),ph:2}; }
@@ -39,7 +39,18 @@ export function targetPose(f,G){
  }
  return P();
 }
+// Golpes normais: o membro que bate vai até à ponta da hitbox (estica em cartoon), para se ver o contacto.
+const REACH={kick:'ff',roundhouse:'ff',low:'ff',sweep:'ff',hkick:'ff',akick:'ff',jab:'fh',cjab:'fh',apunch:'fh',over:'fh',upcut:'fh',cross:'bh'};
 export function atkPose(f){
+ const p=atkPose0(f), m=moveOf(f.c,f.mv), limb=REACH[m.an];
+ if(!limb||!m.box||m.an==='over'&&f.t<m.s) return p;
+ const {e}=phase(f,m), b=m.box, tx=b[2]-10, ty=m.an==='upcut'?b[1]+16:(b[1]+b[3])/2;
+ p[limb]=[lerp(p[limb][0],tx,e),lerp(p[limb][1],ty,e)]; p.str=e;
+ // o corpo acompanha um bocadinho
+ p.hip[0]+=6*e; p.sh[0]+=8*e;
+ return p;
+}
+function atkPose0(f){
  const m=moveOf(f.c,f.mv); const {e,ph}=phase(f,m); const t=f.t;
  // antecipação: nos golpes fortes o corpo recua antes de bater
  const wind=ph===0&&m.s>=7?Math.sin(Math.min(1,t/m.s)*Math.PI)*0.8:0;
