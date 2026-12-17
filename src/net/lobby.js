@@ -3,6 +3,7 @@
 // Formatos: rei da mesa (quem ganha fica), torneio (eliminatórias) e duplas (2 contra 2, troca no K.O.).
 // O anfitrião é o centro: todos se ligam a ele e ele passa as mensagens entre os jogadores e para quem está a ver.
 import { account } from '../services/history.js';
+import { listRooms, publishRoom, unpublishRoom } from '../services/firebase.js';
 import { app } from '../app/state.js';
 import { audioInit } from '../audio/sfx.js';
 import { CHARS } from '../game/characters.js';
@@ -24,10 +25,10 @@ export function myName(){ return clean(nick()||(account.user&&account.user.name&
 
 // ---------- regras da sala (o anfitrião escolhe; guardadas para a próxima) ----------
 export const FMTS=['rei','torneio','duplas'];
-const DEF_CFG={fmt:'rei',max:5,team:0,map:'rua',ft:2,rt:99*60};
+const DEF_CFG={fmt:'rei',max:5,team:0,map:'rua',ft:2,rt:99*60,pub:1}; // pub: aparece na lista de salas do menu
 function loadCfg(){ let c={}; try{ c=JSON.parse(localStorage.getItem('ldc.salaCfg')||'{}')||{}; }catch(e){} return fixCfg(Object.assign({},DEF_CFG,c)); }
 export function fixCfg(c){ if(!FMTS.includes(c.fmt)) c.fmt='rei'; const hi=c.fmt==='duplas'?4:MAXP; c.max=Math.max(2,Math.min(hi,c.max|0||hi));
- if(![1,2,3].includes(c.ft)) c.ft=2; if(![0,60*60,99*60].includes(c.rt)) c.rt=99*60; if(!MAPS.includes(c.map)&&c.map!=='sorte') c.map='rua'; c.team=c.team?1:0; return c; }
+ if(![1,2,3].includes(c.ft)) c.ft=2; if(![0,60*60,99*60].includes(c.rt)) c.rt=99*60; if(!MAPS.includes(c.map)&&c.map!=='sorte') c.map='rua'; c.team=c.team?1:0; c.pub=c.pub===0?0:1; return c; }
 
 // estado da sala (todos) + ligações (só o anfitrião)
 export const ROOM={on:false,host:false,code:'',myId:'',members:[],names:{},queue:[],fighters:null,sides:null,mid:0,playing:false,ended:-1,
@@ -35,7 +36,7 @@ export const ROOM={on:false,host:false,code:'',myId:'',members:[],names:{},queue
 const CONN={}, RTT={}, SEEN={};
 // torneio (só o anfitrião): eliminatórias com quem está na sala; quem fica sem par passa à ronda seguinte
 const T={on:false,pending:[],winners:[],champ:null,size:0,n:0,cur:null}; let seq=0, conn=null, watchIv=null, champTo=null;
-function resetRoom(){ Object.assign(T,{on:false,pending:[],winners:[],champ:null,size:0,n:0,cur:null}); if(champTo){ clearTimeout(champTo); champTo=null; }
+function resetRoom(){ unpublish(); Object.assign(T,{on:false,pending:[],winners:[],champ:null,size:0,n:0,cur:null}); if(champTo){ clearTimeout(champTo); champTo=null; }
  app.roomInfo=null; app.names=null;
  Object.assign(ROOM,{on:false,host:false,code:'',myId:'',members:[],names:{},queue:[],fighters:null,sides:null,mid:0,playing:false,ended:-1,tour:null,cfg:loadCfg(),ready:{},team:{},pick:{}});
  for(const k in CONN) delete CONN[k]; conn=null; if(watchIv){ clearInterval(watchIv); watchIv=null; } renderLobby(ROOM,API); }
@@ -47,7 +48,19 @@ function sendTo(id,m){ const c=CONN[id]; if(c&&c.open) try{ c.send(m); }catch(e)
 function spectators(){ return ROOM.members.filter(id=>!ROOM.fighters||ROOM.fighters.indexOf(id)<0); }
 function roomMsg(){ return {t:'room',members:ROOM.members,names:ROOM.names,queue:ROOM.queue,fighters:ROOM.fighters,playing:ROOM.playing,tour:ROOM.tour||null,cfg:ROOM.cfg,ready:ROOM.ready,team:ROOM.team,pick:ROOM.pick}; }
 function broadcast(m){ for(const id in CONN) sendTo(id,m); }
-function roomChanged(){ if(ROOM.host) broadcast(roomMsg()); roomStatus(); }
+function roomChanged(){ if(ROOM.host){ broadcast(roomMsg()); publish(); } roomStatus(); }
+// ---------- lista de salas públicas (Firestore, só no site) ----------
+let pubIv=null, pubLast='', pubCode='';
+function publish(force){
+ if(!ROOM.host||!ROOM.on) return; const c=ROOM.cfg, open=c.pub&&ROOM.members.length<c.max;
+ if(!open){ if(pubCode){ unpublishRoom(pubCode).catch(()=>{}); pubCode=''; pubLast=''; } return; }
+ const d={n:clean(ROOM.names.H),fmt:c.fmt,c:ROOM.members.length,m:c.max,v:PREFIX,p:!!ROOM.playing}, k=JSON.stringify(d);
+ if(!force&&k===pubLast) return; pubLast=k; pubCode=ROOM.code; publishRoom(ROOM.code,d).catch(()=>{});
+ if(!pubIv) pubIv=setInterval(()=>publish(true),20000); // de 20 em 20 s diz que ainda está viva
+}
+function unpublish(){ if(pubIv){ clearInterval(pubIv); pubIv=null; } if(pubCode){ unpublishRoom(pubCode).catch(()=>{}); pubCode=''; } pubLast=''; }
+export function openRooms(){ return listRooms(PREFIX); }
+window.addEventListener('pagehide',unpublish);
 function roomStatus(){
  // no lobby o cenário de fundo já mostra o mapa escolhido pelo anfitrião
  if(ROOM.on&&!app.G&&MAPS.includes(ROOM.cfg.map)) app.stage=ROOM.cfg.map;

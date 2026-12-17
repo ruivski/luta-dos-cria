@@ -10,7 +10,7 @@ const FMT_SUB={rei:'quem ganha fica',torneio:'eliminatórias',duplas:'2 contra 2
 const MAP_TXT={rua:'Rua à noite',escola:'Sala de aula',parque:'Parque de dia',sorte:'À sorte'};
 const FT_TXT={1:'Uma ronda',2:'Melhor de 3',3:'Melhor de 5'};
 const RT_TXT={0:'Sem tempo',3600:'60 s',5940:'99 s'};
-const ORD={fmt:['rei','torneio','duplas'],team:[0,1],map:['rua','escola','parque','sorte'],ft:[1,2,3],rt:[3600,5940,0]};
+const ORD={pub:[1,0],fmt:['rei','torneio','duplas'],team:[0,1],map:['rua','escola','parque','sorte'],ft:[1,2,3],rt:[3600,5940,0]};
 let api=null, R=null, copied=-1e9;
 
 export function renderLobby(room,a){
@@ -50,6 +50,7 @@ export function renderLobby(room,a){
  sets+=opt('map','MAPA',c.map,MAP_TXT[c.map]||c.map,'');
  sets+=(duo||c.team)?'<div class="lset"><span>RONDAS</span><b>Até cair a equipa</b></div>':opt('ft','RONDAS',c.ft,FT_TXT[c.ft],'');
  sets+=opt('rt','TEMPO',c.rt,RT_TXT[c.rt]||'99 s','por ronda');
+ sets+=opt('pub','SALA',c.pub,c.pub?'Pública':'Privada',c.pub?'aparece na lista':'só com o código');
  // botões
  const prob=api.problem();
  let right='';

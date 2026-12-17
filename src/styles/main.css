@@ -176,7 +176,7 @@ table.rank img{width:30px;height:30px;border-radius:50%;vertical-align:middle;ma
 .ltag{margin-top:auto;font-size:12px;font-weight:800;padding:3px 10px;border-radius:20px}
 .ltag.ok{background:#1f7a3a;color:#c9ffd8}.ltag.wait{background:#5a3a10;color:#ffd79a}.ltag.host{background:rgba(255,207,58,.18);color:var(--gold)}
 .ltools{display:flex;gap:10px;font-size:12px}
-.lsets{display:grid;grid-template-columns:repeat(6,1fr);background:var(--panel);border:1.5px solid rgba(255,207,58,.45);border-radius:14px}
+.lsets{display:grid;grid-template-columns:1.35fr repeat(6,1fr);background:var(--panel);border:1.5px solid rgba(255,207,58,.45);border-radius:14px}
 .lset{padding:10px 14px;border-right:1px solid #ffffff14;display:flex;flex-wrap:wrap;align-items:center;align-content:flex-start;gap:4px 6px}
 .lset:last-child{border:0}
 .lset>span{width:100%;font-size:11px;letter-spacing:2px;color:#d8c8b8;font-weight:700}
@@ -203,3 +203,11 @@ table.rank img{width:30px;height:30px;border-radius:50%;vertical-align:middle;ma
 .som.muted .som-sl{opacity:.4}
 #pause .som{margin:10px 0 12px}
 #menu .som{gap:8px 12px}#menu .som input[type=range]{width:72px}
+
+/* salas abertas (menu) */
+.rooms{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.rooms[hidden]{display:none}
+.rooms .rlbl{font-size:11px;letter-spacing:2px;color:var(--gold);font-weight:800;width:100%}
+.rooms .room{display:flex;flex-direction:column;align-items:flex-start;gap:1px;padding:5px 10px;border-radius:9px;border:1.5px solid rgba(255,207,58,.45);background:var(--panel);color:#fff;cursor:pointer;font:inherit;text-align:left}
+.rooms .room:hover,.rooms .room:focus-visible{border-color:var(--gold);outline:none}
+.rooms .room b{font-size:14px;font-style:italic}.rooms .room small{font-size:11px;opacity:.75}
