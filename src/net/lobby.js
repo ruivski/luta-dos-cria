@@ -86,7 +86,7 @@ function startMatch(d){
   const side=d.ctl[0].includes(slot)?0:1;
   startMode(ROOM.host?'host':'guest'); app.G=newGame('online',d.seed,opt); netReset(slot,d.delay,n,side);
   app.oppName=app.names[1-side]; app.myTurn=null;
-  NET.lostMs=ROOM.host?5000:9000; NET.onLost=ROOM.host?(s=>{ const id=d.slots[s]; try{ CONN[id]&&CONN[id].close(); }catch(e){} hostRemove(id); }):null;
+  NET.lostMs=ROOM.host?5000:9000; NET.onLost=ROOM.host?(s=>{ const id=d.slots[s]; try{ CONN[id]&&CONN[id].close(); }catch(e){} hostRemove(id); }):(()=>rejoin(ROOM.code,0,app.peer));
   NET.out=ROOM.host?(m=>{ const x=Object.assign(m,{mid:ROOM.mid,slot,side}); for(const id of ROOM.fighters) if(id!=='H') sendTo(id,x); if(x.t==='in'||x.t==='emo') for(const s of spectators()) sendTo(s,x); })
                    :(m=>{ if(conn&&conn.open) try{ conn.send(Object.assign(m,{mid:ROOM.mid,slot,side})); }catch(e){} });
  } else {
@@ -217,9 +217,10 @@ function hostRoom(){
  if(typeof Peer==='undefined'){ setStatus('Sem ligação à internet para o modo online.'); return; }
  audioInit(); if(app.peer) app.peer.destroy(); resetRoom(); const code=code4(); setStatus('A criar sala...');
  app.peer=new Peer(PREFIX+code,PEEROPT);
- app.peer.on('open',()=>{ Object.assign(ROOM,{on:true,host:true,code,myId:'H',members:['H'],names:{H:myName()},pick:{H:myPick()},team:{H:0}}); watchIv=setInterval(hostWatch,100);
+ app.peer.on('open',()=>{ if(ROOM.on) return; /* voltou a ligar ao servidor: a sala já existe */ Object.assign(ROOM,{on:true,host:true,code,myId:'H',members:['H'],names:{H:myName()},pick:{H:myPick()},team:{H:0}}); watchIv=setInterval(hostWatch,100);
   setStatus(''); roomChanged(); });
  app.peer.on('error',e=>setStatus('Erro: '+e.type+'. Tenta outra vez.'));
+ { const hp=app.peer; hp.on('disconnected',()=>{ if(app.peer===hp&&!hp.destroyed) try{ hp.reconnect(); }catch(e){} }); }
  app.peer.on('connection',c=>{
   if(ROOM.members.length>=ROOM.cfg.max){ c.on('open',()=>{ try{ c.send({t:'full',max:ROOM.cfg.max}); }catch(e){} setTimeout(()=>{ try{ c.close(); }catch(e){} },300); }); return; }
   const id='g'+(++seq);
@@ -230,16 +231,35 @@ function hostRoom(){
 }
 
 // ---------- quem entra ----------
-function joinRoom(){
+// se a ligação cair, tenta voltar à mesma sala sozinho (até 5 vezes, de 2 em 2 s)
+const RETRIES=5;
+function rejoin(code,tries,from){
+ if(!code||(from&&app.peer!==from)) return; // já está a tratar disto (ou saíste)
+ const old=app.peer; app.peer=null; app.conn=null; toMenu(); try{ old&&old.destroy(); }catch(e){} // larga a ligação antiga sem contar como "sair"
+ if(tries>=RETRIES){ setStatus('Não deu para voltar à sala '+code+'.'); return; }
+ setStatus('A ligação caiu. A voltar à sala '+code+'... ('+(tries+1)+'/'+RETRIES+')');
+ setTimeout(()=>{ if(!app.G&&!ROOM.on) joinRoom(code,tries+1); },2000);
+}
+function joinRoom(codeArg,tries){
  if(typeof Peer==='undefined'){ setStatus('Sem ligação à internet para o modo online.'); return; }
- const code=document.getElementById('code').value.trim().toUpperCase(); if(code.length!==4){ setStatus('Escreve o código de 4 letras.'); return; }
- audioInit(); if(app.peer) app.peer.destroy(); resetRoom(); setStatus('A ligar à sala '+code+'...');
- app.peer=new Peer(PEEROPT);
- app.peer.on('error',e=>setStatus(e.type==='peer-unavailable'?'Sala não encontrada. Confirma o código e que todos têm a versão mais recente.':'Erro: '+e.type));
- let full=false, kicked=false;
- app.peer.on('open',()=>{ conn=app.conn=app.peer.connect(PREFIX+code,{serialization:'json'});
-  conn.on('open',()=>{ setStatus(''); Object.assign(ROOM,{on:true,host:false,code}); try{ conn.send({t:'join',n:myName(),pick:myPick()}); }catch(e){} });
-  conn.on('data',d=>{ if(!d) return;
+ tries=tries|0;
+ const code=(typeof codeArg==='string'?codeArg:document.getElementById('code').value).trim().toUpperCase(); if(code.length!==4){ setStatus('Escreve o código de 4 letras.'); return; }
+ audioInit(); if(app.peer) app.peer.destroy(); resetRoom(); setStatus(tries?'A voltar à sala '+code+'... ('+tries+'/'+RETRIES+')':'A ligar à sala '+code+'...');
+ const me=app.peer=new Peer(PEEROPT);
+ me.on('disconnected',()=>{ if(app.peer===me&&!me.destroyed) try{ me.reconnect(); }catch(e){} }); // perdeu só o servidor de sinal: volta a ligar
+ me.on('error',e=>{ if(app.peer!==me) return;
+  if(e.type==='peer-unavailable') setStatus(tries?'A sala '+code+' já fechou.':'Sala não encontrada. Confirma o código e que todos têm a versão mais recente.');
+  else if(tries&&tries<RETRIES&&(e.type==='network'||e.type==='server-error'||e.type==='socket-error'||e.type==='socket-closed')) rejoin(code,tries);
+  else setStatus('Erro: '+e.type); });
+ let full=false, kicked=false, lastHost=0;
+ // a tentar voltar e a sala não responde em 8 s: tenta outra vez (ou desiste)
+ if(tries) setTimeout(()=>{ if(app.peer===me&&!ROOM.myId) rejoin(code,tries,me); },8000);
+ app.peer.on('open',()=>{ if(conn&&conn.open) return; conn=app.conn=app.peer.connect(PREFIX+code,{serialization:'json'});
+  conn.on('open',()=>{ setStatus(''); Object.assign(ROOM,{on:true,host:false,code}); try{ conn.send({t:'join',n:myName(),pick:myPick()}); }catch(e){}
+   // batimento: se o anfitrião ficar calado 8 s (ligação morta sem aviso), tenta voltar
+   lastHost=performance.now(); const hb=setInterval(()=>{ if(app.peer!==me){ clearInterval(hb); return; } try{ conn.send({t:'ping',ts:performance.now()}); }catch(e){}
+    if(performance.now()-lastHost>8000){ clearInterval(hb); rejoin(code,0,me); } },2000); });
+  conn.on('data',d=>{ if(!d) return; lastHost=performance.now();
    if(d.mid!==undefined&&d.slot!==undefined){ if(d.mid!==ROOM.mid) return; if(NET.started) netRecv(d); else if(app.mode==='spec') specRecv(d); return; }
    if(d.t==='full'){ full=true; setStatus('Essa sala está cheia (máximo '+(d.max||MAXP)+' pessoas).'); try{ app.peer.destroy(); }catch(e){} app.peer=null; app.conn=null; resetRoom(); return; }
    if(d.t==='kicked'){ kicked=true; resetRoom(); toMenu(); setStatus('O anfitrião tirou-te da sala.'); return; }
@@ -248,7 +268,8 @@ function joinRoom(){
    if(d.t==='room'){ Object.assign(ROOM,{members:d.members,names:d.names,queue:d.queue,fighters:d.fighters,playing:d.playing,tour:d.tour,cfg:d.cfg||ROOM.cfg,ready:d.ready||{},team:d.team||{},pick:d.pick||{}}); roomStatus(); return; }
    if(d.t==='lobby'){ ROOM.playing=false; ROOM.fighters=null; ROOM.sides=null; ROOM.ready={}; app.names=null; if(app.G) toMenu(true); roomStatus(); setStatus(d.msg||''); return; }
    if(d.t==='match'){ startMatch(d); return; } });
-  conn.on('close',()=>{ if(full||kicked) return; resetRoom(); toMenu(); setStatus('A sala fechou (o anfitrião saiu).'); }); });
+  conn.on('close',()=>{ if(full||kicked||app.peer!==me) return; // saíste tu (Sair/Esc): não volta
+   if(ROOM.myId) rejoin(code,0,me); else { resetRoom(); toMenu(); setStatus('A sala fechou (o anfitrião saiu).'); } }); });
 }
 
 // ---------- ações do lobby ----------
