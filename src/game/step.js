@@ -71,8 +71,8 @@ export function step(G,inp){
   if(G.pt===70){ G.msg='LUTEM!'; G.msgT=G.fr; ev(G,{k:'announce',s:'Lutem!'}); ev(G,{k:'go'}); }
   if(G.pt>=100){ G.phase='fight'; G.msg=''; toIdle(a); toIdle(b); }
  } else if(G.phase==='fight'){
-  if(G.freeze===0&&!G.train&&G.timer>0) G.timer--;
-  if((a.hp<=0||b.hp<=0||G.timer<=0)&&!G.train){
+  if(G.freeze===0&&!G.train&&G.timer>0&&G.rt!==0) G.timer--;
+  if((a.hp<=0||b.hp<=0||(G.timer<=0&&G.rt!==0))&&!G.train){
    G.phase='ko'; G.pt=0;
    const w=a.hp===b.hp?-1:(a.hp>b.hp?0:1); G.rw=w;
    if(w>=0) G.p[w].wins++;
@@ -96,7 +96,7 @@ export function step(G,inp){
     if(G.di[0]>=2||G.di[1]>=2){ G.screen='over'; G.pt=0; G.champ=G.di[0]>=2&&G.di[1]<2?1:G.di[1]>=2&&G.di[0]<2?0:(G.rw<0?0:G.rw); G.score[G.champ]++; ev(G,{k:'champ'}); }
     else { G.round++; startRound(G); if(G.round>1) ev(G,{k:'tagin'}); }
    }
-   else if(a.wins>=2||b.wins>=2){ G.screen='over'; G.pt=0; G.champ=a.wins>=2?0:1; G.score[G.champ]++; ev(G,{k:'champ'}); }
+   else if(a.wins>=(G.ft||2)||b.wins>=(G.ft||2)){ G.screen='over'; G.pt=0; G.champ=a.wins>=(G.ft||2)?0:1; G.score[G.champ]++; ev(G,{k:'champ'}); }
    else { G.round++; startRound(G); }
   }
  }

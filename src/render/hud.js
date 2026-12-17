@@ -31,7 +31,8 @@ export function hpBar(f,side,G){
  ctx.restore();
  ctx.font='900 italic 22px system-ui,Arial'; ctx.textAlign=side?'right':'left'; ctx.lineWidth=5; ctx.strokeStyle='#000';
  const nx=side?W-96:96; const nm=C.name+(ALT[1]&&side?' (2)':''); ctx.strokeText(nm,nx,92); ctx.fillStyle='#fff'; ctx.fillText(nm,nx,92);
- if(app.names&&app.names[side]){ const w=ctx.measureText(nm).width; ctx.font='800 15px system-ui'; ctx.lineWidth=4; const px2=side?nx-w-10:nx+w+10; ctx.strokeText(app.names[side],px2,91); ctx.fillStyle=side?'#ffb0a0':'#a8d0ff'; ctx.fillText(app.names[side],px2,91); }
+ const pn=app.sideNames&&G&&G.ctl?app.sideNames[side][Math.min(G.di[side],app.sideNames[side].length-1)]:app.names&&app.names[side];
+ if(pn){ const w=ctx.measureText(nm).width; ctx.font='800 15px system-ui'; ctx.lineWidth=4; const px2=side?nx-w-10:nx+w+10; ctx.strokeText(pn,px2,91); ctx.fillStyle=side?'#ffb0a0':'#a8d0ff'; ctx.fillText(pn,px2,91); }
  // barra de guarda
  { const gw=150, gx=side?W-96-gw:96, gy=100; ctx.fillStyle='rgba(0,0,0,0.6)'; ctx.fillRect(gx-2,gy-2,gw+4,9); const gv=f.gm/100; ctx.fillStyle=gv<0.3?'#ff7a3a':'#9fe0ff'; ctx.fillRect(side?gx+gw*(1-gv):gx,gy,gw*gv,5); ctx.font='bold 10px system-ui'; ctx.textAlign=side?'right':'left'; ctx.fillStyle='#cfe8ff'; ctx.fillText('GUARDA',side?gx+gw:gx,gy+18); }
  // modo dupla: as duas caras da equipa (a que já caiu fica riscada)
@@ -41,7 +42,7 @@ export function hpBar(f,side,G){
    if(out){ ctx.strokeStyle='#ff3b2f'; ctx.lineWidth=3; ctx.beginPath(); ctx.moveTo(cx-10,74); ctx.lineTo(cx+10,94); ctx.moveTo(cx+10,74); ctx.lineTo(cx-10,94); ctx.stroke(); } }
   return; }
  // vitórias
- for(let i=0;i<2;i++){ const cx=side?W/2+80+i*26:W/2-80-i*26; ctx.beginPath(); ctx.arc(cx,84,9,0,7); ctx.fillStyle=f.wins>i?'#ffcf3a':'rgba(0,0,0,0.6)'; ctx.fill(); ctx.strokeStyle='#ffcf3a'; ctx.lineWidth=2; ctx.stroke(); }
+ const nw=(app.G&&app.G.ft)||2; for(let i=0;i<nw;i++){ const cx=side?W/2+80+i*26:W/2-80-i*26; ctx.beginPath(); ctx.arc(cx,84,9,0,7); ctx.fillStyle=f.wins>i?'#ffcf3a':'rgba(0,0,0,0.6)'; ctx.fill(); ctx.strokeStyle='#ffcf3a'; ctx.lineWidth=2; ctx.stroke(); }
 }
 export function meterBar(f,side){
  const w=300,h=16,y=H-40; const x=side?W-30-w:30;
@@ -61,7 +62,7 @@ export function drawHud(G){
  hpBar(a,0,G); hpBar(b,1,G);
  // relógio
  ctx.fillStyle='rgba(10,5,15,0.9)'; ctx.beginPath(); ctx.moveTo(W/2-46,22); ctx.lineTo(W/2+46,22); ctx.lineTo(W/2+36,96); ctx.lineTo(W/2-36,96); ctx.closePath(); ctx.fill(); ctx.strokeStyle='#ffcf3a'; ctx.lineWidth=3; ctx.stroke();
- ctx.font='900 46px system-ui,Arial'; ctx.textAlign='center'; ctx.fillStyle=G.timer<600&&!G.train?'#ff5a4a':'#ffcf3a'; ctx.fillText(G.train?'∞':String(Math.ceil(G.timer/60)),W/2,78);
+ ctx.font='900 46px system-ui,Arial'; ctx.textAlign='center'; ctx.fillStyle=G.timer<600&&!G.train&&G.rt!==0?'#ff5a4a':'#ffcf3a'; ctx.fillText(G.train||G.rt===0?'∞':String(Math.ceil(G.timer/60)),W/2,78);
  meterBar(a,0); meterBar(b,1);
  if(G.score&&(G.score[0]||G.score[1])&&!G.train){ ctx.font='900 14px system-ui'; ctx.textAlign='center'; ctx.fillStyle='rgba(10,5,15,0.85)'; ctx.fillRect(W/2-34,100,68,20); ctx.fillStyle='#fff'; ctx.fillText(G.score[0]+' - '+G.score[1],W/2,115); }
  // combos

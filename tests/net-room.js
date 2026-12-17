@@ -1,6 +1,6 @@
 // Sala com 3: A cria, B entra (lutam), C entra a meio e vê em direto (mesmo jogo que A).
 // Depois B sai: C entra na luta contra A (fila "rei da mesa") e os dois ficam sincronizados.
-import { chromium } from 'playwright'; import path from 'path'; import { fileURLToPath } from 'url';
+import { chromium } from 'playwright'; import { hostRoom, joinRoom, start, initPage } from './lobby-helpers.js'; import path from 'path'; import { fileURLToPath } from 'url';
 const LAUNCH=process.env.CHROME_PATH?{executablePath:process.env.CHROME_PATH}:{};
 const __dirname=path.dirname(fileURLToPath(import.meta.url));
 (async()=>{
@@ -8,12 +8,11 @@ const __dirname=path.dirname(fileURLToPath(import.meta.url));
  const url='file://'+path.resolve(__dirname,'..','dist-single','index.html')+'?peerhost=127.0.0.1&peerport=9000';
  const [A,B,C]=await Promise.all(bs.map(b=>b.newPage()));
  const errs=[]; const nicks=['Ana','Bruno','Carla'];
- for(const [i,p] of [A,B,C].entries()){ p.on('pageerror',e=>errs.push(nicks[i]+': '+e.message)); await p.addInitScript(n=>{ localStorage.setItem('ldc.tutorialVisto','1'); localStorage.setItem('ldc.alcunha',n); },nicks[i]); }
+ for(const [i,p] of [A,B,C].entries()) await initPage(p,nicks[i],errs);
  for(const p of [A,B,C]) await p.goto(url);
  for(const p of [A,B,C]) await p.evaluate(()=>__TEST__.setNetIn((G,me)=>__TEST__.cpuInput(G,me,2)));
- await A.click('#bHost'); await A.waitForFunction(()=>/Código: (\w{4})/.test(document.getElementById('status').textContent),null,{timeout:15000});
- const code=(await A.textContent('#status')).match(/Código: (\w{4})/)[1];
- await B.fill('#code',code); await B.click('#bJoin');
+ const code=await hostRoom(A);
+ await joinRoom(B,code); await start(A);
  await A.waitForFunction(()=>__TEST__.NET.started,null,{timeout:20000}); await B.waitForFunction(()=>__TEST__.NET.started,null,{timeout:20000});
  await A.waitForTimeout(4000);
  await C.fill('#code',code); await C.click('#bJoin');

@@ -54,6 +54,10 @@ export function render(G){
 // sala com mais gente: quem está na fila (e aviso para quem está só a ver)
 function drawQueue(G){
  const R=app.roomInfo; ctx.setTransform(1,0,0,1,0,0); ctx.textAlign='left';
+ // duplas: quem está à espera da vez
+ if(G.ctl&&NET.started&&G.screen==='fight'){ const L=G.ctl[NET.me], act=L[Math.min(G.di[NET.me],L.length-1)];
+  if(act!==NET.slot){ const later=L.indexOf(NET.slot)>Math.min(G.di[NET.me],L.length-1); ctx.textAlign='center'; ctx.font='900 italic 20px system-ui'; const t=later?'ESPERA A TUA VEZ: ENTRAS QUANDO O TEU COLEGA CAIR':'JÁ CAÍSTE: AGORA É O TEU COLEGA';
+   const w=ctx.measureText(t).width+36; ctx.fillStyle='rgba(14,6,22,0.8)'; roundRect(W/2-w/2,H-86,w,34,10); ctx.fill(); ctx.fillStyle='#ffcf3a'; ctx.fillText(t,W/2,H-62); ctx.textAlign='left'; } }
  if(app.mode==='spec'){ ctx.font='800 14px system-ui'; ctx.fillStyle='rgba(255,207,58,0.9)'; ctx.textAlign='center'; ctx.fillText('A VER EM DIRETO · Esc para sair da sala',W/2,H-14); ctx.textAlign='left'; }
  if(R&&R.tour&&!R.tour.champ){ const t=R.tour; ctx.textAlign='center'; ctx.font='900 italic 15px system-ui'; const lab='TORNEIO · '+t.label;
   const w0=ctx.measureText(lab).width+28; ctx.fillStyle='rgba(14,6,22,0.75)'; roundRect(W/2-w0/2,H-44,w0,26,8); ctx.fill(); ctx.fillStyle='#ffcf3a'; ctx.fillText(lab,W/2,H-26); ctx.textAlign='left';
@@ -127,7 +131,9 @@ function drawOver(G){
   ctx.save(); ctx.fillStyle='rgba(14,6,22,0.88)'; roundRect(W/2-360,560,720,110,14); ctx.fill(); ctx.strokeStyle='rgba(255,207,58,0.4)'; ctx.lineWidth=1.2; roundRect(W/2-360,560,720,110,14); ctx.stroke();
   ctx.textAlign='center'; const T=R&&R.tour;
   if(T&&T.champ){ ctx.font='900 italic 30px system-ui'; ctx.fillStyle='#ffcf3a'; ctx.fillText('CAMPEÃO DO TORNEIO: '+T.champ.toUpperCase(),W/2,602);
-   ctx.font='700 16px system-ui'; ctx.fillStyle='#f3e6d6'; ctx.fillText('Novo torneio daqui a pouco com quem estiver na sala.',W/2,634); ctx.restore(); return; }
+   ctx.font='700 16px system-ui'; ctx.fillStyle='#f3e6d6'; ctx.fillText('Daqui a pouco voltam todos ao lobby.',W/2,634); ctx.restore(); return; }
+  if(G.ctl&&R&&R.fmt==='duplas'){ ctx.font='900 italic 26px system-ui'; ctx.fillStyle='#ffcf3a'; ctx.fillText('A VOLTAR AO LOBBY EM '+left+' s',W/2,598);
+   ctx.font='700 16px system-ui'; ctx.fillStyle='#f3e6d6'; ctx.fillText('Lá podem trocar de equipa, de lutador ou de regras.',W/2,628); ctx.restore(); return; }
   ctx.font='900 italic 26px system-ui'; ctx.fillStyle='#ffcf3a'; ctx.fillText(T&&T.label==='FINAL'?'A FINAL ACABOU!':G.queue?'PRÓXIMO COMBATE EM '+left+' s':'À ESPERA DO PRÓXIMO COMBATE',W/2,598);
   ctx.font='700 16px system-ui'; ctx.fillStyle='#f3e6d6'; ctx.fillText(T?'Torneio ('+T.label.toLowerCase()+'): quem perde sai, quem ganha passa.':'Quem ganha fica. Quem perde vai para o fim da fila.',W/2,624);
   if(T){ const parts=[]; if(T.next.length) parts.push('A seguir: '+T.next.join(', ')); if(T.waiting.length) parts.push('Apurados: '+T.waiting.join(', '));
@@ -135,7 +141,7 @@ function drawOver(G){
   else if(R&&R.queue.length){ ctx.fillStyle='#a8d0ff'; ctx.fillText('Na fila: '+R.queue.map((n,i)=>(i+1)+'. '+n).join('   '),W/2,650); }
   ctx.restore(); return; }
  if(online){ const me=NET.me, mine=rm[me], his=rm[1-me];
-  card(cx(0),k1,'DESFORRA','mesmos lutadores',mine!==2); card(cx(1),k2,'OUTROS','voltar à escolha',mine===2); card(cx(2),'Esc','MENU','sair do online',false);
+  card(cx(0),k1,'DESFORRA','mesmos lutadores',mine!==2); card(cx(1),k2,'OUTROS','voltar à escolha',mine===2); card(cx(2),'Esc',app.roomInfo?'PAUSA':'MENU',app.roomInfo?(app.roomInfo.host?'voltar ao lobby':'sair da sala'):'sair do online',false);
   ctx.font='700 18px system-ui'; ctx.textAlign='center';
   ctx.fillStyle=mine?'#4f4':'#ffcf3a'; ctx.fillText(mine?('Escolheste '+(mine===1?'desforra':'outros')+' · '+(his?'o amigo também já escolheu':'à espera do amigo...')):(his?'O amigo quer '+(his===1?'desforra':'escolher outros')+'!':'Os dois têm de escolher'),W/2,700); return; }
  card(cx(0),k1,'DESFORRA','mesmos lutadores',true);

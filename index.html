@@ -11,6 +11,7 @@
  <canvas id="c" width="1280" height="720"></canvas>
 
  <!-- MENU PRINCIPAL -->
+ <div id="lobby" class="hidden" aria-label="Lobby da sala"></div>
  <div id="menu">
   <div class="menu-left">
    <h1>LUTA<span>DOS CRIA</span></h1>
@@ -27,10 +28,8 @@
    <div class="lbl">COM AMIGOS</div>
    <div class="row"><button class="btn" id="bHost">Criar sala online</button><button class="btn" id="bLocal">No mesmo PC</button></div>
    <div class="row"><input id="code" maxlength="4" placeholder="CÓDIGO" aria-label="Código da sala"><button class="btn" id="bJoin">Entrar na sala</button></div>
-   <div class="nickline">Sala online: <button class="link fmt" data-fmt="rei" title="Quem ganha fica, quem perde vai para o fim da fila">rei da mesa</button> <button class="link fmt" data-fmt="torneio" title="Eliminatórias com quem está na sala (3 a 5)">torneio</button> · No online és <b id="nickName"></b> <button class="link" id="bNick">mudar</button></div>
+   <div class="nickline">No online és <b id="nickName"></b> <button class="link" id="bNick">mudar</button></div>
    <div id="status" role="status"></div>
-   <button class="btn hidden" id="bTour">Começar torneio</button>
-   <button class="btn alt hidden" id="bCopy">Copiar convite para o amigo</button>
 
    <div class="row small"><button class="btn alt" id="bTrain">Treino</button><button class="btn alt" id="bMoves">Controlos e golpes</button><button class="btn alt" id="bFull" title="Ecrã inteiro (F11)">Ecrã inteiro</button></div>
   </div>
@@ -116,7 +115,7 @@
    <tr><td>Arremesso</td><td><kbd>E</kbd></td><td><kbd>K</kbd></td></tr>
    <tr><td>Bocas</td><td><kbd>1</kbd><i>a</i><kbd>4</kbd></td><td><kbd>7</kbd><i>a</i><kbd>0</kbd></td></tr>
   </table>
-  <div class="btns"><button class="btn" id="pResume">Continuar (Esc)</button><button class="btn alt" id="pQuit">Sair para o menu</button>
+  <div class="btns"><button class="btn" id="pResume">Continuar (Esc)</button><button class="btn alt hidden" id="pLobby">Voltar todos ao lobby</button><button class="btn alt" id="pQuit">Sair para o menu</button>
    <span id="pConfirm" class="hidden confirm"><b>Sair mesmo? O combate perde-se.</b><button class="btn" id="pYes">Sim, sair</button><button class="btn alt" id="pNo">Não</button></span></div>
  </div></div>
 

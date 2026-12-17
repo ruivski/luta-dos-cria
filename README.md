@@ -59,8 +59,11 @@ Para mudar teclas: `src/input/controls.js` (tabela `BINDINGS` e textos em `KEY_L
 - **Escolha de lutador**: cada um escolhe no seu lado (`J` escolhe, `K` desfaz). Quando os dois estão prontos aparece COMEÇAR e só o jogador 1 (ou quem criou a sala) arranca. Se escolherem o mesmo, o segundo leva cores alternativas.
 - **Desforra online**: os dois têm de aceitar (`J`); `K` volta à escolha.
 - **Modo dupla** (caixa no menu): cada um escolhe 2 lutadores. Quem perde o combate passa ao segundo; quem ganha continua com a vida que tinha (+10%). Ganha quem deitar abaixo os dois do outro. Funciona contra o CPU, a dois no mesmo PC e online (quem cria a sala decide).
-- **Online**: um cria a sala e os outros escrevem o código (até 5 pessoas). Dois lutam e os outros veem em direto; quem ganha fica e quem perde vai para o fim da fila ("rei da mesa"). Com só 2 pessoas há desforra (os dois aceitam). Cada um tem uma alcunha (com sessão usa o nome da conta). Todos têm de ter a mesma versão.
-- **Torneio rápido**: no menu, em "Sala online", escolhe "torneio" antes de criar a sala. Quando estiverem todos (3 a 5), o anfitrião carrega em "Começar torneio": eliminatórias sorteadas, quem fica sem par passa à ronda seguinte, e no fim aparece o campeão. Uns segundos depois começa outro com quem estiver na sala. Teste: `node tests/net-tour.js` (precisa do servidor peer local, como o `net-room.js`).
+- **Online (lobby)**: quem carrega em "Criar sala online" é o anfitrião e fica no lobby com o código. Os amigos entram com o código (até 5). No lobby cada um escolhe o lutador e marca "pronto"; o anfitrião escolhe as regras e carrega em COMEÇAR quando estão todos prontos.
+  - Formatos: **rei da mesa** (dois lutam, os outros veem em direto; quem ganha fica), **torneio** (eliminatórias sorteadas, no fim o campeão e volta-se ao lobby) e **duplas** (até 4, 2 por equipa; quando o lutador de um cai entra o do colega; quem está sozinho joga com os dois).
+  - Também se escolhe: nº de pessoas (2 a 5), modo normal/dupla, mapa (ou à sorte), rondas (1, melhor de 3 ou de 5) e tempo por ronda (60 s, 99 s ou sem tempo).
+  - O anfitrião pode expulsar alguém e trocar as equipas. No Esc tem "Voltar todos ao lobby". Todos têm de ter a mesma versão.
+  - Testes (precisam do servidor peer local): `tests/net.js`, `tests/net-room.js`, `tests/net-tour.js`, `tests/net-duplas.js`.
 - **Mapas**: Rua à noite, Sala de aula e Parque de dia (escolhe-se no menu; no online vale o de quem cria a sala).
 
 ## Regras importantes do código

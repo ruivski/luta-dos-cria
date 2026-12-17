@@ -15,11 +15,19 @@ export function newGame(mode,seed,opt){
  opt=opt||{};
  // opt.team: modo dupla (cada um escolhe 2 lutadores; quando um cai entra o outro)
  // opt.queue: sala com fila (no fim não há desforra; quem manda é o anfitrião). opt.presel: cursores começam nos lutadores da partida anterior
+ // opt.ft: vitórias para ganhar (melhor de 1/3/5 = 1/2/3); opt.rt: frames por ronda (0 = sem tempo)
+ // opt.ctl: duplas online, que jogador (lugar) controla cada lado: [[lugares do lado 0],[lugares do lado 1]]; entra o seguinte quando um lutador cai
+ // opt.picks: lutadores já escolhidos no lobby ([[...],[...]]): salta a escolha e vai logo para o VS
  const ps=opt.presel||[0,1];
- return {mode, train:mode==='train'?1:0, team:opt.team&&mode!=='train'?1:0, queue:opt.queue?1:0, di:[0,0], carry:[null,null], screen:'select', sel:[{i:ps[0]|0,ok:0,t:[]},{i:ps[1]|0,ok:0,t:[]}], fr:0, rng:seed|0||12345,
+ const G={mode, train:mode==='train'?1:0, team:opt.team&&mode!=='train'?1:0, queue:opt.queue?1:0, di:[0,0], carry:[null,null], screen:'select', sel:[{i:ps[0]|0,ok:0,t:[]},{i:ps[1]|0,ok:0,t:[]}], fr:0, rng:seed|0||12345,
   p:[], pr:[], ev:[], pi:[0,0], round:1, timer:ROUND_TIME, phase:'intro', pt:0, msg:'', msg2:'', msgT:0,
-  freeze:0, frz:-1, slow:0, rw:-1, champ:-1, adv:null, fa:null, pid:0, roll:0, score:[0,0]};
+  freeze:0, frz:-1, slow:0, rw:-1, champ:-1, adv:null, fa:null, pid:0, roll:0, score:[0,0], ft:opt.ft||2, rt:opt.rt===undefined?ROUND_TIME:opt.rt, ctl:opt.ctl||null};
+ if(opt.picks){ G.team=opt.picks[0].length>1||opt.picks[1].length>1?1:G.team; G.sel=opt.picks.map(t=>({i:t[0],ok:1,t:G.team?(t.length>1?t.slice(0,2):[t[0],t[0]]):[]})); G.screen='vs'; }
+ G.timer=G.rt||ROUND_TIME; return G;
 }
+// entradas por lugar -> entradas por lado (só conta quem está a controlar o lutador em campo)
+export function sideInputs(G,arr){ const c=G.ctl; if(!c) return [arr[0]|0,arr[1]|0];
+ return [0,1].map(s=>{ const L=c[s]; return arr[L[Math.min(G.di[s],L.length-1)]]|0; }); }
 // lutador em campo do jogador i (no modo dupla vai pela ordem escolhida)
 export function charOf(G,i){ const s=G.sel[i]; return s.t.length?s.t[Math.min(G.di[i],s.t.length-1)]:s.i; }
 export function startRound(G){
@@ -29,6 +37,6 @@ export function startRound(G){
  // modo dupla: quem ganhou a ronda continua com a vida e a barra que tinha
  if(G.team) for(let i=0;i<2;i++){ const c=G.carry[i]; if(c){ G.p[i].hp=G.p[i].rhp=c.hp; G.p[i].meter=c.meter; } }
  if(G.train){ G.p[0].meter=G.p[1].meter=200; }
- G.pr=[]; G.timer=ROUND_TIME; G.phase='intro'; G.pt=0; G.freeze=0; G.slow=0; G.adv=null; G.fa=null;
+ G.pr=[]; G.timer=G.rt||ROUND_TIME; G.phase='intro'; G.pt=0; G.freeze=0; G.slow=0; G.adv=null; G.fa=null;
 }
 export function ev(G,o){ o.fr=G.fr; G.ev.push(o); }
