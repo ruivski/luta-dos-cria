@@ -6,7 +6,7 @@ import { B, H, PUSHW, SW, W } from '../game/constants.js';
 import { hitBox, hurts } from '../game/hitboxes.js';
 import { dirOf } from '../game/input.js';
 import { pbox } from '../game/step.js';
-import { drawNetInfo } from '../net/rollback.js';
+import { NET, drawNetInfo } from '../net/rollback.js';
 import { updCamera } from './camera.js';
 import { IMG, cam, ctx, fx } from './core.js';
 import { drawParts, updParts } from './effects.js';
@@ -105,6 +105,11 @@ function drawOver(G){
  const card=(x,keys,title,sub,hl)=>{ ctx.save(); ctx.fillStyle=hl?'rgba(255,207,58,0.14)':'rgba(255,255,255,0.07)'; ctx.strokeStyle=hl?'#ffcf3a':'rgba(255,255,255,0.35)'; ctx.lineWidth=3; roundRect(x,566,300,96,12); ctx.fill(); ctx.stroke();
   let kx=x+22; for(const k of keys.split(' ou ')) kx+=keyChip(k,kx,622,24)+6;
   ctx.font='900 italic 24px system-ui'; ctx.fillStyle='#fff'; ctx.textAlign='left'; ctx.fillText(title,kx+10,610); ctx.font='600 16px system-ui'; ctx.fillStyle='#d8c8b8'; ctx.fillText(sub,kx+10,636); ctx.restore(); };
+ const online=app.mode==='host'||app.mode==='guest', rm=G.rm||[0,0];
+ if(online){ const me=NET.me, mine=rm[me], his=rm[1-me];
+  card(W/2-316,k1,'DESFORRA','mesmos lutadores',mine!==2); card(W/2+16,k2,'OUTROS','voltar à escolha',mine===2);
+  ctx.font='700 18px system-ui'; ctx.textAlign='center';
+  ctx.fillStyle=mine?'#4f4':'#ffcf3a'; ctx.fillText(mine?('Escolheste '+(mine===1?'desforra':'outros')+' · '+(his?'o amigo também já escolheu':'à espera do amigo...')):(his?'O amigo quer '+(his===1?'desforra':'escolher outros')+'!':'Os dois têm de escolher'),W/2,700); return; }
  card(W/2-316,k1,'DESFORRA','mesmos lutadores',true);
  card(W/2+16,k2,'OUTROS','voltar à escolha',false);
  ctx.font='600 14px system-ui'; ctx.fillStyle='rgba(255,255,255,0.55)'; ctx.textAlign='center'; ctx.fillText('Esc para pausa ou sair',W/2,692);

@@ -40,3 +40,14 @@ export async function loadMatches(uid, max = 200) {
   const snap = await F.getDocs(q);
   return snap.docs.map(d => { const v = d.data(); return { ...v, at: v.at ? v.at.toDate() : new Date() }; });
 }
+
+// Ranking entre amigos: cada um publica o seu resumo em ranking/{uid} (todos com sessão podem ler, só o próprio escreve).
+export async function saveRanking(uid, r) {
+  const { db, F } = await init();
+  await F.setDoc(F.doc(db, 'ranking', uid), { ...r, updatedAt: F.serverTimestamp() });
+}
+export async function loadRanking() {
+  const { db, F } = await init();
+  const snap = await F.getDocs(F.query(F.collection(db, 'ranking'), F.limit(200)));
+  return snap.docs.map(d => ({ uid: d.id, ...d.data() }));
+}

@@ -6,7 +6,7 @@ const __dirname=path.dirname(fileURLToPath(import.meta.url));
  const b1=await chromium.launch(LAUNCH); const b2=await chromium.launch(LAUNCH);
  const url=''+'file://'+path.resolve(__dirname,'..','dist-single','index.html')+'?peerhost=127.0.0.1&peerport=9000&lag=70';
  const A=await b1.newPage({viewport:{width:1280,height:720}}), Bp=await b2.newPage({viewport:{width:1280,height:720}});
- const errs=[]; for(const p of [A,Bp]){ p.on('pageerror',e=>errs.push(e.message)); }
+ const errs=[]; for(const p of [A,Bp]){ p.on('pageerror',e=>errs.push(e.message)); await p.addInitScript(()=>localStorage.setItem('ldc.tutorialVisto','1')); }
  await A.goto(url); await Bp.goto(url);
  await A.click('#bHost'); await A.waitForFunction(()=>/Código: (\w{4})/.test(document.getElementById('status').textContent),null,{timeout:15000});
  const code=(await A.textContent('#status')).match(/Código: (\w{4})/)[1];

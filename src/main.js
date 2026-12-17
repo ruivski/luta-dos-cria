@@ -8,9 +8,11 @@ import './app/loop.js';
 
 import { initAccount } from './ui/account.js';
 import { initMovesPanel } from './ui/moves.js';
+import { initTutorial } from './ui/tutorial.js';
 import { installTestHooks } from './app/test-hooks.js';
 import { startLoop } from './app/loop.js';
 installTestHooks();
 initAccount();
 initMovesPanel();
+initTutorial();
 startLoop();

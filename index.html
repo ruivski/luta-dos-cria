@@ -53,9 +53,25 @@
    <span id="accName">Sem sessão</span>
    <button class="btn" id="bLogin">Entrar com Google</button>
    <button class="btn alt hidden" id="bHistory">Histórico</button>
+   <button class="btn alt hidden" id="bRanking">Ranking</button>
    <button class="btn alt hidden" id="bLogout">Sair</button>
   </div>
  </div>
+
+ <!-- PRIMEIRA VEZ -->
+ <div id="tutorial" class="hidden" role="dialog" aria-label="Como se joga"><div class="tbox">
+  <h2>Bem-vindo à Luta dos Cria!</h2>
+  <p>O essencial para não levares porrada logo na primeira ronda:</p>
+  <div class="tkeys">
+   <div><span><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd></span><b>Mexer</b><small>W salta, S agacha</small></div>
+   <div><span><kbd>J</kbd><kbd>K</kbd></span><b>Soco e pontapé</b><small>carrega várias vezes para combos</small></div>
+   <div><span><kbd>L</kbd></span><b>Especial</b><small>sozinho, frente + L ou baixo + L</small></div>
+   <div><span><kbd>Shift</kbd></span><b>Defender</b><small>mesmo a tempo faz parry</small></div>
+   <div><span><kbd>R</kbd><kbd>I</kbd></span><b>Super</b><small>quando a barra azul enche</small></div>
+  </div>
+  <p class="note">Tudo explicado em <b>Controlos e golpes</b> no menu, e no <kbd>Esc</kbd> durante o jogo.</p>
+  <button class="btn" id="tGo">Bora! (Enter)</button>
+ </div></div>
 
  <!-- PAUSA -->
  <div id="pause" class="hidden"><div class="box">
@@ -87,12 +103,20 @@
 
  <!-- HISTÓRICO -->
  <div id="history" class="overlay hidden">
-  <h2>Histórico de <span id="hName"></span></h2>
+  <div class="ov-head"><h2>Histórico de <span id="hName"></span></h2><button class="btn" id="bHistoryClose">Fechar (Esc)</button></div>
+  <div class="filters"><span>Tipo</span><div id="fKind" class="chips"></div><span>Modo</span><div id="fTeam" class="chips"></div></div>
   <div id="hStats" class="stats"></div>
   <div class="cols"><div><h3>Por lutador</h3><table id="hChars"></table></div><div><h3>Contra quem</h3><table id="hOpp"></table></div></div>
   <h3>Últimos combates</h3>
   <table id="hList"></table>
-  <p><button class="btn" id="bHistoryClose">Fechar</button></p>
+</div>
+
+ <!-- RANKING -->
+ <div id="ranking" class="overlay hidden">
+  <div class="ov-head"><h2>Ranking dos cria</h2><button class="btn" id="bRankingClose">Fechar (Esc)</button></div>
+  <div class="filters"><div id="rSort" class="chips"></div></div>
+  <table id="rTable" class="rank"></table>
+  <p class="note">Conta os combates de quem tem sessão iniciada. Online = só contra amigos.</p>
  </div>
 
  <!-- CONTROLOS E GOLPES (preenchido por src/ui/moves.js) -->

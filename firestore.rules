@@ -2,6 +2,13 @@ rules_version = '2';
 service cloud.firestore {
   match /databases/{database}/documents {
     // Cada jogador só lê e escreve o seu próprio perfil e histórico.
+    // Ranking: qualquer pessoa com sessão vê; cada um só escreve o seu próprio resumo.
+    match /ranking/{uid} {
+      allow read: if request.auth != null;
+      allow write: if request.auth != null && request.auth.uid == uid
+        && request.resource.data.wins is int && request.resource.data.losses is int
+        && request.resource.data.name is string && request.resource.data.name.size() <= 60;
+    }
     match /users/{uid} {
       allow read, write: if request.auth != null && request.auth.uid == uid;
       match /matches/{matchId} {

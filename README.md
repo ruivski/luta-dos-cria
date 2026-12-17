@@ -47,8 +47,8 @@ firestore.rules         quem pode ler/escrever na base de dados
 ## Teclas
 
 **Contra o CPU, treino e online** (uma mão de cada lado):
-`W A S D` mexer · `J` soco · `K` pontapé · `L` especial · `I` super · `U` agarrar · `Espaço` defender (com frente/trás rola) · `1`–`4` bocas · `Esc` pausa.
-As teclas antigas (`F G H R E Shift`) continuam a funcionar.
+`W A S D` mexer · `J` soco · `K` pontapé · `L` especial · `R` ou `I` super · `E` ou `U` arremesso · `Shift` ou `Espaço` defender (com frente/trás rola) · `1`–`4` bocas · `Esc` pausa.
+As teclas antigas (`F G H`) continuam a funcionar.
 
 **2 jogadores no mesmo PC**: jogador 1 `WASD F G H R E Shift esq.`, jogador 2 `setas , . - L K Shift dir.`.
 
@@ -56,7 +56,9 @@ Para mudar teclas: `src/input/controls.js` (tabela `BINDINGS` e textos em `KEY_L
 
 ## Modos
 
-- **Modo dupla** (botão no menu): cada um escolhe 2 lutadores. Quem perde o combate passa ao segundo; quem ganha continua com a vida que tinha (+10%). Ganha quem deitar abaixo os dois do outro. Funciona contra o CPU, a dois no mesmo PC e online (quem cria a sala decide).
+- **Escolha de lutador**: cada um escolhe no seu lado (`J` escolhe, `K` desfaz). Quando os dois estão prontos aparece COMEÇAR e só o jogador 1 (ou quem criou a sala) arranca. Se escolherem o mesmo, o segundo leva cores alternativas.
+- **Desforra online**: os dois têm de aceitar (`J`); `K` volta à escolha.
+- **Modo dupla** (caixa no menu): cada um escolhe 2 lutadores. Quem perde o combate passa ao segundo; quem ganha continua com a vida que tinha (+10%). Ganha quem deitar abaixo os dois do outro. Funciona contra o CPU, a dois no mesmo PC e online (quem cria a sala decide).
 - **Online**: um cria a sala, o outro escreve o código. Os dois têm de ter a mesma versão.
 
 ## Regras importantes do código
@@ -68,5 +70,16 @@ Para mudar teclas: `src/input/controls.js` (tabela `BINDINGS` e textos em `KEY_L
 
 ## Contas e histórico
 
-Com sessão iniciada (Google), cada combate que acaba fica guardado em `users/{uid}/matches` no Firestore: modo, lutadores, adversário, vitória ou derrota. O botão **Histórico** mostra vitórias, derrotas, sequências, resultados por lutador e contra quem.
+Com sessão iniciada (Google), cada combate que acaba fica guardado em `users/{uid}/matches` no Firestore: modo, lutadores, adversário, vitória ou derrota. O botão **Histórico** mostra vitórias, derrotas, sequências, resultados por lutador e contra quem, com filtros (contra o CPU, online, mesmo PC; normal ou dupla).
+
+**Ranking**: cada conta publica o seu resumo em `ranking/{uid}` (todos com sessão leem, só o próprio escreve). Se mudares `firestore.rules`, publica as regras com `npx firebase deploy --only firestore` (o deploy automático só faz o site).
 Sem `src/config/firebase.js` preenchido o jogo funciona na mesma, só sem contas.
+
+## Testar antes de ir para o site
+
+O site só muda quando algo entra na `main`. As melhorias vão primeiro para um branch:
+
+1. `git fetch` e `git checkout <nome-do-branch>`
+2. `npm install` e `npm run dev`, abre http://localhost:5173 (o login Google funciona em localhost)
+3. Ou usa o link de pré-visualização que o GitHub mete no pull request.
+4. Quando estiver bom, faz-se merge do pull request para a `main` e o site atualiza sozinho.

@@ -50,7 +50,17 @@ export function step(G,inp){
   return;
  }
  if(G.screen==='vs'){ G.pt++; if(G.pt>170||(G.pt>45&&((pressed[0]|pressed[1])&(B.P|B.K|B.ENT)))){ G.screen='fight'; G.round=1; G.p=[]; startRound(G); } return; }
- if(G.screen==='over'){ G.pt++; if(G.pt>100&&((pressed[0]|pressed[1])&(B.P|B.K|B.ENT))){ const same=!((pressed[0]|pressed[1])&B.K); const m=G.mode, s=G.rng, sel=G.sel, sc=G.score; const tm=G.team; Object.assign(G,newGame(m,s,{team:tm})); G.score=sc; G.sel=[0,1].map(k=>({i:sel[k].i,ok:same?1:0,t:same?sel[k].t:[]})); if(same){ G.screen='vs'; G.pt=0; ev(G,{k:'vs'}); } } return; }
+ if(G.screen==='over'){ G.pt++;
+  if(G.pt>100){
+   // online os dois votam (soco = desforra, pontapé = escolher outros); nos outros modos basta um
+   G.rm=G.rm||[0,0];
+   for(let i=0;i<2;i++){ if(pressed[i]&(B.P|B.ENT)) G.rm[i]=1; else if(pressed[i]&B.K) G.rm[i]=2; }
+   const online=G.mode==='online', go=online?(G.rm[0]&&G.rm[1]):(G.rm[0]||G.rm[1]);
+   if(go){ const same=online?(G.rm[0]===1&&G.rm[1]===1):(G.rm[0]||G.rm[1])===1;
+    const m=G.mode, s=G.rng, sel=G.sel, sc=G.score, tm=G.team; Object.assign(G,newGame(m,s,{team:tm})); G.score=sc;
+    G.sel=[0,1].map(k=>({i:sel[k].i,ok:same?1:0,t:same?sel[k].t:[]})); if(same){ G.screen='vs'; G.pt=0; ev(G,{k:'vs'}); } }
+  }
+  return; }
  // ---- combate ----
  G.pt++;
  const [a,b]=G.p;
