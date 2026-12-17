@@ -2,7 +2,9 @@ rules_version = '2';
 service cloud.firestore {
   match /databases/{database}/documents {
     function signedIn() { return request.auth != null; }
-    function isMe(uid) { return signedIn() && request.auth.uid == uid; }
+    // conta da Google (as anónimas, invisíveis, só servem para publicar salas)
+    function isMe(uid) { return signedIn() && request.auth.uid == uid && request.auth.token.firebase.sign_in_provider != 'anonymous'; }
+    function isOwner(uid) { return signedIn() && request.auth.uid == uid; }
     function okInt(v) { return v is int && v >= 0; }
     // foto do perfil: vazia ou da Google (não deixa pôr links quaisquer no ranking)
     function okPhoto(p) { return p is string && p.size() <= 500 && (p == '' || p.matches('^https://[a-z0-9-]+[.]googleusercontent[.]com/.*')); }
@@ -42,11 +44,11 @@ service cloud.firestore {
     }
 
     // ---------- salas online públicas ----------
-    // salas/{uid}: uma por conta (o documento é o próprio uid), só o dono escreve ou apaga.
+    // salas/{uid}: uma por conta, da Google ou anónima (o documento é o próprio uid), só o dono escreve ou apaga.
     // Só campos pequenos e conhecidos; o Firestore apaga as velhas sozinho (política TTL no campo t).
     match /salas/{uid} {
       allow read: if true;
-      allow create, update: if isMe(uid)
+      allow create, update: if isOwner(uid)
         && request.resource.data.keys().hasOnly(['code', 'n', 'fmt', 'c', 'm', 'v', 'p', 't'])
         && request.resource.data.code is string && request.resource.data.code.matches('^[A-Z2-9]{4}$')
         && request.resource.data.n is string && request.resource.data.n.size() >= 1 && request.resource.data.n.size() <= 20
@@ -58,7 +60,7 @@ service cloud.firestore {
         && request.resource.data.t == request.time
         // no máximo uma escrita a cada 2 s
         && (resource == null || request.time > resource.data.t + duration.value(2, 's'));
-      allow delete: if isMe(uid);
+      allow delete: if isOwner(uid);
     }
 
     // ---------- perfil e histórico (privados) ----------

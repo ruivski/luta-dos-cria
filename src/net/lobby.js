@@ -50,13 +50,13 @@ function roomMsg(){ return {t:'room',members:ROOM.members,names:ROOM.names,queue
 function broadcast(m){ for(const id in CONN) sendTo(id,m); }
 function roomChanged(){ if(ROOM.host){ broadcast(roomMsg()); publish(); } roomStatus(); }
 // ---------- lista de salas públicas (Firestore, só no site) ----------
-// Só quem tem sessão iniciada aparece na lista: cada conta tem um único lugar (salas/{uid}), por isso só pode ter uma sala aberta.
+// Cada conta (da Google ou anónima, criada sozinha) tem um único lugar (salas/{uid}), por isso só pode ter uma sala aberta.
 let pubIv=null, pubLast='', pubUid='';
 function publish(force){
- if(!ROOM.host||!ROOM.on) return; const c=ROOM.cfg, u=account.user, open=c.pub&&ROOM.members.length<c.max&&!!u;
+ if(!ROOM.host||!ROOM.on) return; const c=ROOM.cfg, open=c.pub&&ROOM.members.length<c.max;
  if(!open){ if(pubUid){ unpublishRoom(pubUid).catch(()=>{}); pubUid=''; pubLast=''; } return; }
  const d={code:ROOM.code,n:clean(ROOM.names.H),fmt:c.fmt,c:ROOM.members.length,m:c.max,v:PREFIX,p:!!ROOM.playing}, k=JSON.stringify(d);
- if(!force&&k===pubLast) return; pubLast=k; pubUid=u.uid; publishRoom(u.uid,d).catch(()=>{ pubLast=''; }); // recusado (ex.: depressa demais): tenta na próxima
+ if(!force&&k===pubLast) return; pubLast=k; publishRoom(d).then(uid=>{ if(uid) pubUid=uid; if(!ROOM.on) unpublish(); }).catch(()=>{ pubLast=''; }); // recusado (ex.: depressa demais): tenta na próxima
  if(!pubIv) pubIv=setInterval(()=>publish(true),20000); // de 20 em 20 s diz que ainda está viva
 }
 function unpublish(){ if(pubIv){ clearInterval(pubIv); pubIv=null; } if(pubUid){ unpublishRoom(pubUid).catch(()=>{}); pubUid=''; } pubLast=''; }
