@@ -1,13 +1,19 @@
 // Efeitos sonoros gerados por código (Web Audio).
 // ===================== ÁUDIO =====================
 // contexto de áudio partilhado com a música
-export const au={AC:null,MASTER:null,musicOn:false,musicTimer:null};
-export function audioInit(){ if(au.AC) return; try{ au.AC=new (window.AudioContext||window.webkitAudioContext)(); au.MASTER=au.AC.createGain(); au.MASTER.gain.value=0.8; const comp=au.AC.createDynamicsCompressor(); au.MASTER.connect(comp); comp.connect(au.AC.destination); }catch(e){} }
-export function noise(dur,filt,freq,vol,t0,q){ const n=Math.floor(au.AC.sampleRate*dur), buf=au.AC.createBuffer(1,n,au.AC.sampleRate), d=buf.getChannelData(0); for(let i=0;i<n;i++) d[i]=(Math.random()*2-1)*Math.pow(1-i/n,2);
- const s=au.AC.createBufferSource(); s.buffer=buf; const f=au.AC.createBiquadFilter(); f.type=filt; f.frequency.value=freq; if(q) f.Q.value=q; const g=au.AC.createGain(); g.gain.value=vol; s.connect(f); f.connect(g); g.connect(au.MASTER); s.start(t0); return f; }
-export function tone(type,f0,f1,dur,vol,t0){ const o=au.AC.createOscillator(), g=au.AC.createGain(); o.type=type; o.frequency.setValueAtTime(f0,t0); o.frequency.exponentialRampToValueAtTime(Math.max(20,f1),t0+dur); g.gain.setValueAtTime(vol,t0); g.gain.exponentialRampToValueAtTime(0.001,t0+dur); o.connect(g); g.connect(au.MASTER); o.start(t0); o.stop(t0+dur+0.02); }
+// MASTER (silenciar) <- SFX (volume dos efeitos) e MUSIC (volume da música)
+import { onSom, som } from './settings.js';
+export const au={AC:null,MASTER:null,SFX:null,MUSIC:null};
+export function applySom(){ if(!au.AC) return; const t=au.AC.currentTime;
+ au.MASTER.gain.setTargetAtTime(som.mute?0:0.8,t,0.03); au.SFX.gain.setTargetAtTime(som.sfx,t,0.03); au.MUSIC.gain.setTargetAtTime(som.music,t,0.03); }
+onSom(applySom);
+export function audioInit(){ if(au.AC){ if(au.AC.state==='suspended') au.AC.resume(); return; } try{ au.AC=new (window.AudioContext||window.webkitAudioContext)(); au.MASTER=au.AC.createGain(); const comp=au.AC.createDynamicsCompressor(); au.MASTER.connect(comp); comp.connect(au.AC.destination);
+ au.SFX=au.AC.createGain(); au.SFX.connect(au.MASTER); au.MUSIC=au.AC.createGain(); au.MUSIC.connect(au.MASTER); au.MASTER.gain.value=som.mute?0:0.8; au.SFX.gain.value=som.sfx; au.MUSIC.gain.value=som.music; }catch(e){ au.AC=null; } }
+export function noise(dur,filt,freq,vol,t0,q,out){ const n=Math.floor(au.AC.sampleRate*dur), buf=au.AC.createBuffer(1,n,au.AC.sampleRate), d=buf.getChannelData(0); for(let i=0;i<n;i++) d[i]=(Math.random()*2-1)*Math.pow(1-i/n,2);
+ const s=au.AC.createBufferSource(); s.buffer=buf; const f=au.AC.createBiquadFilter(); f.type=filt; f.frequency.value=freq; if(q) f.Q.value=q; const g=au.AC.createGain(); g.gain.value=vol; s.connect(f); f.connect(g); g.connect(out||au.SFX); s.start(t0); return f; }
+export function tone(type,f0,f1,dur,vol,t0,out){ const o=au.AC.createOscillator(), g=au.AC.createGain(); o.type=type; o.frequency.setValueAtTime(f0,t0); o.frequency.exponentialRampToValueAtTime(Math.max(20,f1),t0+dur); g.gain.setValueAtTime(vol,t0); g.gain.exponentialRampToValueAtTime(0.001,t0+dur); o.connect(g); g.connect(out||au.SFX); o.start(t0); o.stop(t0+dur+0.02); }
 export function sfx(type,lv){
- if(!au.AC) return; const t=au.AC.currentTime; lv=lv||0;
+ if(!au.AC||som.mute||som.sfx<=0) return; const t=au.AC.currentTime; lv=lv||0;
  switch(type){
   case 'hit': noise(0.12,'lowpass',1600+lv*300,0.7,t); tone('sine',160,50,0.12,0.6,t); break;
   case 'big': noise(0.22,'lowpass',900,0.9,t); tone('sine',120,35,0.25,0.9,t); tone('square',90,40,0.08,0.2,t); break;

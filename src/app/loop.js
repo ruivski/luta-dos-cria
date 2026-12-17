@@ -1,6 +1,7 @@
 // Ciclo de jogo a 60 Hz fixos: lê inputs, avança a simulação e desenha.
 import { TEST } from './test-hooks.js';
 import { cpuInput, dummyInput } from '../ai/cpu.js';
+import { musicTick } from '../audio/music.js';
 import { app } from './state.js';
 import { B } from '../game/constants.js';
 import { step } from '../game/step.js';
@@ -17,7 +18,7 @@ export let acc=0, last=performance.now();
 export function frame(now){
  acc+=Math.min(100,now-last); last=now;
  while(acc>=1000/60){ acc-=1000/60; tick(); tapped.clear(); }
- render(app.G); requestAnimationFrame(frame);
+ render(app.G); musicTick(app.G); requestAnimationFrame(frame);
 }
 export function tick(){
  if(!app.G||!app.mode) return;

@@ -31,7 +31,7 @@ src/
   input/                teclado e comando; esquemas de teclas em input/controls.js
   ai/                   computador e boneco de treino
   net/                  online: salas (PeerJS) e rollback
-  audio/                sons e música gerados por código
+  audio/                sons e música gerados por código (música só nos combates; M silencia; volumes em ldc.som)
   ui/                   menu, pausa, bocas, conta e histórico
   services/             Firebase (login Google, histórico de combates)
   config/firebase.js    configuração da app web do Firebase
