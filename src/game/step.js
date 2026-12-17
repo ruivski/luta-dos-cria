@@ -12,7 +12,10 @@ import { ev, newGame, rnd, startRound } from './state.js';
 export function recordInput(f,k,G){
  const pr=k&~f.pk; f.pk=k; f.k=k;
  if(pr&B.G){ f.gprev=f.gpt; f.gpt=0; } else f.gpt=Math.min(99,f.gpt+1);
- if(G.fr-f.blkT>60&&f.gm<100) f.gm=Math.min(100,f.gm+0.75);
+ // guarda: desce devagar enquanto estás a defender (sem nunca partir só por isso: pára nos 25)
+ // e só recupera quando largas a defesa ~1 s. Assim ficar sempre a defender deixa de ser seguro.
+ if(f.st==='shield'||f.st==='guard'){ if(f.gm>25) f.gm=Math.max(25,f.gm-0.12); }
+ else if(G.fr-f.blkT>60&&f.gm<100) f.gm=Math.min(100,f.gm+0.75);
  const d=dirOf(k,f.f);
  if(f.stop>0||G.freeze>0){ // durante o hitstop o buffer não envelhece (dá para cancelar com calma)
   if(f.h[f.h.length-1]!==d){ f.h.push(d); f.h.shift(); }

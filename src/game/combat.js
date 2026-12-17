@@ -35,6 +35,8 @@ export function applyHit(G,a,d,m,dir,isProj){
   const chip=Math.floor((M.chip||0)*scMul);
   d.hp=Math.max(0,d.hp-chip); d.st='block'; d.t=0; d.stun=M.bs; d.cr=dirOf(d.k,d.f)===1||((d.k&B.G)&&(d.k&B.D))?1:0; d.vx=0;
   d.gm-=M.su?3:Math.floor(M.dmg*0.3)+5;
+  // projéteis gastam a guarda mas nunca a partem: atirar coisas de longe não dá vitórias fáceis
+  if(isProj&&d.gm<1) d.gm=1;
   if(d.gm<=0){ d.gm=60; d.st='hit'; d.stun=46; d.stop=hsP; if(!isProj) a.stop=hsP; d.pv=dir*M.push; ev(G,{k:'gbreak',x:d.x,y:d.y-200,i:di}); d.blkT=G.fr; return 'block'; }
   if(d.x<WALL+70||d.x>SW-WALL-70){ if(!isProj) a.pv=-dir*M.push*0.9; d.pv=dir*M.push*0.3; } else d.pv=dir*M.push;
   d.stop=Math.ceil(hsP*2/3); if(!isProj) a.stop=Math.ceil(hsP*2/3);

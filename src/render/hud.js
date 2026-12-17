@@ -95,6 +95,11 @@ export function drawPopups(){
  for(const p of fx.popups){ const a=p.t<40?1:1-(p.t-40)/20; const sc=p.t<6?1.6-0.6*p.t/6:1;
   ctx.save(); ctx.globalAlpha=a; ctx.translate(p.x,p.y-p.t*0.8); ctx.scale(sc,sc); ctx.font=`900 italic ${p.sz}px system-ui,Arial`; ctx.textAlign='center'; ctx.lineWidth=6; ctx.strokeStyle='#000'; ctx.strokeText(p.s,0,0); ctx.fillStyle=p.c; ctx.fillText(p.s,0,0); ctx.restore(); }
 }
+// retrato do super com sombra, feito uma vez por lutador (shadowBlur em cada frame pesava)
+const SP={};
+function superPortrait(id){ if(SP[id]) return SP[id]; const im=IMG[id]; if(!im||!im.naturalWidth) return null;
+ const hh=300, ww=Math.round(hh*im.naturalWidth/im.naturalHeight), pad=40, c=document.createElement('canvas'); c.width=ww+pad*2; c.height=hh+pad*2;
+ const g=c.getContext('2d'); g.shadowColor='rgba(0,0,0,0.6)'; g.shadowBlur=24; g.drawImage(im,pad,pad,ww,hh); return SP[id]=c; }
 export function drawSuperFx(G){
  if(!fx.superFx) return; fx.superFx.t++; const t=fx.superFx.t; if(t>60){ fx.superFx=null; return; }
  const a=t<46?1:1-(t-46)/14;
@@ -108,7 +113,7 @@ export function drawSuperFx(G){
  ctx.save(); ctx.globalAlpha=a; ctx.translate(W/2,H*0.42); ctx.rotate(-0.12);
  const bandCol=fx.superFx.i?'#b3261e':'#1f5fd1';
  ctx.fillStyle=bandCol; ctx.fillRect(-W,-90,W*2,180); ctx.fillStyle='rgba(255,255,255,0.15)'; ctx.fillRect(-W,-90,W*2,10); ctx.fillRect(-W,80,W*2,10);
- const im=IMG[CHARS[fx.superFx.c].id]; if(im.naturalWidth){ const hh=300, ww=hh*im.naturalWidth/im.naturalHeight; const x=side*(-W*0.27)+(1-slide)*side*-700; ctx.save(); ctx.shadowColor='rgba(0,0,0,0.6)'; ctx.shadowBlur=24; ctx.drawImage(im,x-ww/2,-hh/2-10,ww,hh); ctx.restore(); }
+ const im=superPortrait(CHARS[fx.superFx.c].id); if(im){ const x=side*(-W*0.27)+(1-slide)*side*-700; ctx.drawImage(im,x-im.width/2,-im.height/2-10); }
  ctx.font='900 italic 64px system-ui,Arial'; ctx.textAlign='center'; ctx.lineWidth=10; ctx.strokeStyle='#000'; const nm=CHARS[fx.superFx.c].sp.SU; const tx=side*(W*0.12)+(1-slide)*side*900;
  ctx.strokeText(nm,tx,24); ctx.fillStyle='#ffe27a'; ctx.fillText(nm,tx,24);
  ctx.restore();

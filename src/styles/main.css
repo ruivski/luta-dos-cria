@@ -165,6 +165,8 @@ table.rank img{width:30px;height:30px;border-radius:50%;vertical-align:middle;ma
 .lfaces{display:flex;justify-content:center;gap:6px}
 .lface{width:clamp(70px,15vh,140px);height:clamp(70px,15vh,140px);border-radius:50%;background:#2a1830 center/cover;border:4px solid var(--c)}
 .lfaces.two .lface{width:clamp(52px,10vh,92px);height:clamp(52px,10vh,92px)}
+.lfig{height:clamp(110px,24vh,230px);width:auto;aspect-ratio:220/330;display:block;background:radial-gradient(closest-side,color-mix(in srgb,var(--c) 40%,transparent),transparent 75%) 50% 60%/100% 80% no-repeat}
+.lfaces.two .lfig{height:clamp(90px,19vh,180px)}
 .lcard.empty{border-style:dashed;opacity:.6}.lcard.empty .lface{background:none;border-style:dashed}
 .lcard b{font-size:clamp(17px,3vh,24px);font-style:italic;text-align:center}.lcard b small{font-size:.55em;opacity:.7;font-style:normal}
 .crown{color:var(--gold)}

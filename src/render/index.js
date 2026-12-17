@@ -13,7 +13,7 @@ import { drawParts, updParts } from './effects.js';
 import { ALT, drawEmotes, setAlt } from './fighter.js';
 import { bigText, drawAnnounce, drawHud, drawPopups, drawSuperFx } from './hud.js';
 import { drawProj } from './projectiles.js';
-import { drawFighterWorld, drawSofia, drawTrails } from './props.js';
+import { OFF, OS, drawFighterWorld, drawSofia, drawTrails, renderFighterOff } from './props.js';
 import { drawSelect, drawVS, keyChip, metalText, roundRect } from './screens.js';
 import { KEY_LABELS } from '../input/controls.js';
 import { LAY, buildStage, drawStage, setWorld } from './stage.js';
@@ -22,7 +22,7 @@ import { LAY, buildStage, drawStage, setWorld } from './stage.js';
 export function render(G){
  if(!LAY) buildStage();
  ctx.setTransform(1,0,0,1,0,0);
- if(!G){ drawMenuBg(); return; }
+ if(!G){ drawMenuBg(); drawLobbyFigs(); return; }
  setAlt(G);
  if(G.screen==='select'){ drawSelect(G); return; }
  if(G.screen==='vs'){ drawVS(G); return; }
@@ -71,6 +71,20 @@ function drawQueue(G){
  pill('FILA: '+R.queue.map((n,i)=>(i+1)+'. '+n).join('   '),124,'800 13px system-ui','#f3e6d6');
 }
 
+// lobby: cada cartão mostra o lutador inteiro, a respirar (não só a cara)
+let lobbyT=0;
+function drawLobbyFigs(){
+ const el=document.getElementById('lobby'); if(!el||el.classList.contains('hidden')) return;
+ if((++lobbyT)%2) return; // 30 por segundo chega
+ for(const cv of el.querySelectorAll('canvas.lfig')){
+  const ci=+cv.dataset.c, dir=+cv.dataset.f||1, t=lobbyT+(+cv.dataset.j)*17+ci*29;
+  const f={c:ci,C:CHARS[ci],x:0,y:0,f:dir,st:'idle',t,vx:0,vy:0,hitT:-99,chT:-99,blkT:-99,stun:1,cr:0};
+  renderFighterOff(0,f,{fr:t},true);
+  const g=cv.getContext('2d'); g.clearRect(0,0,220,330);
+  g.fillStyle='rgba(0,0,0,0.35)'; g.beginPath(); g.ellipse(110,312,62,10,0,0,7); g.fill();
+  g.drawImage(OFF[0],170*OS,130*OS,220*OS,330*OS,0,0,220,330);
+ }
+}
 export function drawKoTags(G){ if(!fx.koTags||!fx.koTags.list.length) return; const age=(performance.now()-fx.koTags.t0)/1000; if(age>4.5||G.phase!=='ko'){ if(G.phase!=='ko') fx.koTags=null; return; }
  ctx.setTransform(1,0,0,1,0,0);
  fx.koTags.list.forEach((s,k)=>{ const a=age-0.7-k*0.45; if(a<0) return; const sc=a<0.15?2-a/0.15:1; const al=age>3.8?Math.max(0,1-(age-3.8)/0.7):1;

@@ -2,7 +2,6 @@
 // Só desenha; as ações vêm de lobby.js (api) para não haver imports circulares.
 import { app } from '../app/state.js';
 import { CHARS } from '../game/characters.js';
-import { FACES } from '../data/faces.js';
 
 const el=document.getElementById('lobby'), menuEl=document.getElementById('menu');
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
@@ -28,9 +27,10 @@ export function renderLobby(room,a){
   const t=duo?(R.team[id]===1?1:0):-1, mine=id===me, pk=(R.pick[id]&&R.pick[id].length?R.pick[id]:[0,1]);
   const lone=duo&&S[t].length===1, two=lone||(!duo&&c.team);
   let lab=duo?(t?'AZUL':'VERMELHA')+' · '+(lone?'1.º e 2.º':(S[t].indexOf(id)+1)+'.º'):(id==='H'?'ANFITRIÃO':'JOGADOR');
-  const face=k=>'<div class="lface" style="background-image:url('+FACES[CHARS[k].id]+')"></div>';
+  // lutador de corpo inteiro (desenhado e animado pelo render, ver drawLobbyFigs)
+  const face=(k,j)=>'<canvas class="lfig" width="220" height="330" data-c="'+k+'" data-f="'+(t===1?-1:1)+'" data-j="'+(j|0)+'" aria-label="'+esc(CHARS[k].name)+'"></canvas>';
   const picker=(k,i)=>mine?'<div class="lpick"><button class="larr" data-pick="'+i+'" data-d="-1" aria-label="Lutador anterior">‹</button><span>'+esc(CHARS[k].name)+'</span><button class="larr" data-pick="'+i+'" data-d="1" aria-label="Lutador seguinte">›</button></div>':'<div class="lpick"><span>'+esc(CHARS[k].name)+'</span></div>';
-  const faces=two?'<div class="lfaces two">'+face(pk[0])+face(pk[1]===undefined?(pk[0]+1)%CHARS.length:pk[1])+'</div>':'<div class="lfaces">'+face(pk[0])+'</div>';
+  const faces=two?'<div class="lfaces two">'+face(pk[0],0)+face(pk[1]===undefined?(pk[0]+1)%CHARS.length:pk[1],1)+'</div>':'<div class="lfaces">'+face(pk[0])+'</div>';
   const picks=two?picker(pk[0],0)+picker(pk[1]===undefined?(pk[0]+1)%CHARS.length:pk[1],1):picker(pk[0],0);
   const st=id==='H'?'<span class="ltag host">ANFITRIÃO</span>':R.ready[id]?'<span class="ltag ok">PRONTO</span>':'<span class="ltag wait">AINDA NÃO</span>';
   let tools='';
