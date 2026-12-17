@@ -187,3 +187,17 @@ table.rank img{width:30px;height:30px;border-radius:50%;vertical-align:middle;ma
 .lnote{font-size:14px;opacity:.8;text-align:right}
 .btn.lbig{font-size:clamp(18px,3.2vh,26px);padding:12px 40px}
 .btn.off{filter:grayscale(.7) brightness(.6);cursor:not-allowed}
+
+/* ---------- som (menu e pausa) ---------- */
+.som{display:flex;flex-wrap:wrap;align-items:center;gap:8px 16px;margin-top:clamp(4px,1vh,10px);padding:8px 12px;border-radius:10px;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.12);font-size:clamp(12px,1.7vh,14px)}
+.som-btn{all:unset;box-sizing:border-box;cursor:pointer;display:inline-flex;align-items:center;gap:6px;padding:5px 10px;border-radius:8px;font-weight:800;background:rgba(255,207,58,.16);border:1px solid var(--gold);color:#fff}
+.som-btn:hover,.som-btn:focus-visible{background:rgba(255,207,58,.3)}
+.som-btn.off{border-color:rgba(255,255,255,.3);background:rgba(255,255,255,.08);color:#ddd}
+.som-btn kbd{font-size:.8em}
+.som-ico{font-size:1.15em;line-height:1}
+.som-sl{display:inline-flex;align-items:center;gap:6px;font-weight:700}
+.som-sl span{opacity:.8}
+.som input[type=range]{all:revert;width:90px;accent-color:var(--gold);cursor:pointer}
+.som.muted .som-sl{opacity:.4}
+#pause .som{margin:10px 0 12px}
+#menu .som{gap:8px 12px}#menu .som input[type=range]{width:72px}
