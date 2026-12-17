@@ -1,6 +1,10 @@
 // Cenário: rua, prédios, público e luzes.
 import { H, SW, W, WALL } from '../game/constants.js';
 import { GYS, cam, ctx, fx, prng, shade } from './core.js';
+import { app } from '../app/state.js';
+import { drawStage2 } from './stages2.js';
+
+export const STAGES=[{id:'rua',name:'Rua à noite'},{id:'escola',name:'Sala de aula'},{id:'parque',name:'Parque de dia'}];
 
 // ===================== CENÁRIO =====================
 export let LAY=null, calcadaPat=null;
@@ -67,6 +71,7 @@ export function buildStage(){
 }
 
 export function drawStage(G){
+ if(drawStage2(app.stage)) return;
  const z=cam.z, dxw=cam.x-SW/2;
  ctx.setTransform(1,0,0,1,0,0);
  ctx.drawImage(LAY.sky,-dxw*0.02*z-20,0,W+40,H);

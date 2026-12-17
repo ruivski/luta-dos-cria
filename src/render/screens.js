@@ -5,7 +5,9 @@ import { app } from '../app/state.js';
 import { CHARS } from '../game/characters.js';
 import { H, W } from '../game/constants.js';
 import { NET } from '../net/rollback.js';
-import { IMG, ctx, ease } from './core.js';
+import { IMG, cam, ctx, ease } from './core.js';
+import { SW } from '../game/constants.js';
+import { LAY, buildStage, drawStage } from './stage.js';
 import { OFF, OX, OY, renderFighterOff } from './props.js';
 
 // ===================== ECRÃ DE ESCOLHA / VS =====================
@@ -51,86 +53,112 @@ export function keyLine(parts,x,y,size,col){
  for(const p of parts){ if(p.k){ for(const k of p.k.split(' ou ')){ x+=keyChip(k,x,y,size)+5; } x+=3; } if(p.t){ ctx.font=`600 ${size}px system-ui,Arial`; ctx.fillStyle=col||'#f3e6d6'; ctx.fillText(p.t,x,y); x+=ctx.measureText(p.t).width+14; } }
  ctx.restore(); return x; }
 
-// Ecrã de escolha: cada jogador tem o seu lado, com cursor, cartões, ficha do lutador e lutadores escolhidos.
+// Ecrã de escolha (grelha central), com o mesmo aspeto do menu: mapa por trás, painéis escuros com moldura dourada.
+const GOLD='#ffcf3a', PANEL='rgba(14,6,22,0.9)';
+function panel(x,y,w,h,border){ ctx.save(); ctx.shadowColor='rgba(0,0,0,0.45)'; ctx.shadowBlur=30; ctx.shadowOffsetY=8; ctx.fillStyle=PANEL; roundRect(x,y,w,h,12); ctx.fill(); ctx.restore(); ctx.save(); ctx.strokeStyle=border||'rgba(255,207,58,0.35)'; ctx.lineWidth=1.2; roundRect(x+0.5,y+0.5,w-1,h-1,12); ctx.stroke(); ctx.restore(); }
+function menuTitle(s,x,y,size){ ctx.save(); ctx.translate(x,y); ctx.rotate(-0.03); ctx.font=`italic 900 ${size}px system-ui,"Segoe UI",Arial`; ctx.textAlign='center';
+ ctx.shadowColor='rgba(255,122,0,0.55)'; ctx.shadowBlur=36; ctx.fillStyle='#8a2b00'; ctx.fillText(s,0,size*0.07); ctx.shadowBlur=0; ctx.fillStyle=GOLD; ctx.fillText(s,0,0); ctx.restore(); }
+function lbl(s,x,y,align,col){ ctx.save(); ctx.font='700 12px system-ui'; ctx.fillStyle=col||'rgba(255,255,255,0.65)'; ctx.textAlign=align||'left'; ctx.letterSpacing='3px'; ctx.fillText(s,x,y); ctx.restore(); }
+function selBackdrop(){
+ if(!LAY) buildStage();
+ cam.x=SW/2+Math.sin(performance.now()/5000)*160; cam.z=1.25; cam.y=0; cam.shx=cam.shy=0; drawStage({});
+ ctx.setTransform(1,0,0,1,0,0);
+ ctx.fillStyle='rgba(8,2,16,0.72)'; ctx.fillRect(0,0,W,H);
+ const v=ctx.createRadialGradient(W/2,H*0.45,200,W/2,H*0.5,W*0.7); v.addColorStop(0,'rgba(8,2,16,0)'); v.addColorStop(1,'rgba(8,2,16,0.6)'); ctx.fillStyle=v; ctx.fillRect(0,0,W,H);
+}
 export function drawSelect(G){
  ctx.setTransform(1,0,0,1,0,0);
- const t=performance.now()/1000;
- selBg(t,'#3a0d07');
- const auto=G.mode==='cpu'||G.mode==='train', online=app.mode==='host'||app.mode==='guest', need=G.team?2:1;
- metalText('ESCOLHE O TEU CRIA',W/2,60,46);
- ctx.font='800 16px system-ui'; ctx.textAlign='center'; ctx.fillStyle='#ffd88a';
- let sub=G.team?'MODO DUPLA · cada um escolhe 2 lutadores':'MODO NORMAL · 1 lutador cada';
- if(online) sub+=' · ONLINE: tu és o '+(NET.me===0?'da esquerda (azul)':'da direita (vermelho)');
+ const t=performance.now()/1000, auto=G.mode==='cpu'||G.mode==='train', online=app.mode==='host'||app.mode==='guest', need=G.team?2:1;
+ selBackdrop();
+ menuTitle('ESCOLHE O TEU CRIA',W/2,62,50);
+ let sub=G.team?'MODO DUPLA · 2 LUTADORES CADA':'MODO NORMAL · 1 LUTADOR CADA';
+ if(online) sub+=' · ONLINE: TU ÉS O '+(NET.me===0?'AZUL':'VERMELHO');
  if(G.score&&(G.score[0]||G.score[1])) sub+=' · PLACAR '+G.score[0]+' - '+G.score[1];
- ctx.fillText(sub,W/2,88);
- for(let p=0;p<2;p++) selColumn(G,p,t,auto,online,need);
- // VS no meio
- ctx.save(); ctx.translate(W/2,236); ctx.rotate(-0.08); metalText('VS',0,14,40); ctx.restore();
- // os dois prontos: COMEÇAR
+ lbl(sub,W/2,92,'center','#ffd88a');
+ { const kw=keyChip('Esc',26,42,15); ctx.font='700 15px system-ui'; ctx.fillStyle='#f3e6d6'; ctx.textAlign='left'; ctx.fillText('menu principal',26+kw+8,42); }
+ for(let p=0;p<2;p++) selSide(G,p,t,auto,online,need);
+ selGrid(G,t,auto);
+ ctx.save(); ctx.translate(W/2,572); ctx.rotate(-0.08); metalText('VS',0,14,44); ctx.restore();
  if(G.sel[0].ok&&G.sel[1].ok){
-  const a=Math.min(1,G.pt/10), pulse=1+Math.sin(t*6)*0.03;
+  const a=Math.min(1,G.pt/10), pulse=1+Math.sin(t*6)*0.02;
   ctx.save(); ctx.globalAlpha=a; ctx.fillStyle='rgba(5,2,8,0.6)'; ctx.fillRect(0,0,W,H);
-  ctx.translate(W/2,H/2); ctx.scale(pulse,pulse);
-  ctx.fillStyle='rgba(20,8,4,0.95)'; ctx.strokeStyle='#ffcf3a'; ctx.lineWidth=4; roundRect(-300,-80,600,160,14); ctx.fill(); ctx.stroke();
-  metalText('COMEÇAR!',0,0,72);
+  ctx.translate(W/2,H/2); ctx.scale(pulse,pulse); panel(-300,-84,600,168,GOLD);
+  menuTitle('COMEÇAR!',0,6,72);
   const iStart=online?NET.me===0:true, K0=KEY_LABELS[keyScheme(app.mode,0)];
-  if(iStart){ const lbl=online?'carrega':(app.mode==='local'?'jogador 1 carrega':'carrega'); ctx.font='700 20px system-ui'; const w1=ctx.measureText(lbl+' ').width, w2=ctx.measureText(' para começar').width;
-   const x0=-(w1+40+w2)/2; ctx.fillStyle='#fff'; ctx.textAlign='left'; ctx.fillText(lbl,x0,48); const kw=keyChip(K0.p,x0+w1,48,20); ctx.fillStyle='#fff'; ctx.fillText(' para começar',x0+w1+kw,48); }
-  else { ctx.font='700 20px system-ui'; ctx.fillStyle='#ddd'; ctx.textAlign='center'; ctx.fillText('à espera que o anfitrião comece...',0,48); }
+  if(iStart){ const l=app.mode==='local'?'jogador 1 carrega':'carrega'; ctx.font='700 20px system-ui'; const w1=ctx.measureText(l+' ').width, w2=ctx.measureText(' para começar').width;
+   const x0=-(w1+40+w2)/2; ctx.fillStyle='#fff'; ctx.textAlign='left'; ctx.fillText(l,x0,52); const kw=keyChip(K0.p,x0+w1,52,20); ctx.fillStyle='#fff'; ctx.fillText(' para começar',x0+w1+kw,52); }
+  else { ctx.font='700 20px system-ui'; ctx.fillStyle='#ddd'; ctx.textAlign='center'; ctx.fillText('à espera que o anfitrião comece...',0,52); }
   ctx.restore();
  }
 }
-function selColumn(G,p,t,auto,online,need){
- const s=G.sel[p], x0=p?W/2+20:40, cw=W/2-60, col=p?'#ff5a48':'#3a9dff', soft=p?'#ffb0a0':'#a8d0ff';
- const isCpu=auto&&p===1, K=KEY_LABELS[keyScheme(app.mode,p)];
- const who=online?(p===NET.me?'TU':'AMIGO'):isCpu?(G.mode==='cpu'?'COMPUTADOR':'BONECO'):'JOGADOR '+(p+1);
- const rolling=isCpu&&!s.ok, waiting=isCpu&&!G.sel[0].ok;
- // cabeçalho com os escolhidos
- ctx.save(); ctx.fillStyle=p?'rgba(150,25,15,0.85)':'rgba(20,60,160,0.85)'; ctx.beginPath(); ctx.moveTo(x0,108); ctx.lineTo(x0+cw,108); ctx.lineTo(x0+cw-12,146); ctx.lineTo(x0-12,146); ctx.closePath(); ctx.fill(); ctx.restore();
- metalText(who,x0+14,138,26,'left',soft);
- for(let k=0;k<need;k++){ const cx=x0+cw-34-(need-1-k)*50, cy=127, ci=s.t[k];
-  ctx.save(); ctx.beginPath(); ctx.arc(cx,cy,20,0,7); ctx.fillStyle='rgba(0,0,0,0.6)'; ctx.fill(); ctx.lineWidth=3; ctx.strokeStyle=ci!==undefined?'#ffcf3a':'rgba(255,255,255,0.35)'; ctx.stroke();
-  if(ci!==undefined){ ctx.clip(); const im=IMG[CHARS[ci].id]; if(im.naturalWidth){ const h=46,w=h*im.naturalWidth/im.naturalHeight; ctx.drawImage(im,cx-w/2,cy-24,w,h); } }
-  else { ctx.font='900 20px system-ui'; ctx.fillStyle='rgba(255,255,255,0.5)'; ctx.textAlign='center'; ctx.fillText(need>1?String(k+1)+'º':'?',cx,cy+7); }
-  ctx.restore(); }
- // cartões dos lutadores
- const n=CHARS.length, gap=10, cwid=(cw-gap*(n-1))/n, ch=132, y=160;
- CHARS.forEach((c,i)=>{ const x=x0+i*(cwid+gap), on=s.i===i&&!waiting, picked=s.t.includes(i);
-  ctx.save(); ctx.translate(x,y); if(on){ ctx.translate(0,-4); }
-  ctx.fillStyle='#160806'; ctx.fillRect(0,0,cwid,ch);
-  ctx.save(); ctx.beginPath(); ctx.rect(0,0,cwid,ch); ctx.clip(); const im=IMG[c.id]; if(im.naturalWidth){ const h=ch*1.1,w=h*im.naturalWidth/im.naturalHeight; ctx.globalAlpha=on||picked?1:0.55; ctx.drawImage(im,cwid/2-w/2,2,w,h); } ctx.restore();
-  const g2=ctx.createLinearGradient(0,ch-38,0,ch); g2.addColorStop(0,'rgba(0,0,0,0)'); g2.addColorStop(1,'rgba(0,0,0,0.9)'); ctx.fillStyle=g2; ctx.fillRect(0,0,cwid,ch);
-  ctx.font='900 italic 17px system-ui'; ctx.textAlign='center'; ctx.fillStyle='#fff'; ctx.fillText(c.name,cwid/2,ch-9);
-  ctx.lineWidth=on?5:2; ctx.strokeStyle=on?col:picked?'#ffcf3a':'rgba(255,207,58,0.35)'; if(on){ ctx.shadowColor=col; ctx.shadowBlur=14+6*Math.sin(t*8); } ctx.strokeRect(0,0,cwid,ch);
-  if(picked){ const k=s.t.indexOf(i); ctx.shadowBlur=0; ctx.fillStyle='#ffcf3a'; ctx.beginPath(); ctx.arc(cwid-14,14,12,0,7); ctx.fill(); ctx.fillStyle='#2a1200'; ctx.font='900 14px system-ui'; ctx.fillText(need>1?String(k+1):'✓',cwid-14,19); }
+// grelha 2x2 com as caras; cursores azul (J1) e vermelho (J2)
+function selGrid(G,t,auto){
+ const n=CHARS.length, cols=2, cs=138, gap=14, gx=W/2-(cols*cs+(cols-1)*gap)/2, gy=128;
+ const waiting1=auto&&!G.sel[0].ok;
+ CHARS.forEach((c,i)=>{ const x=gx+(i%cols)*(cs+gap), y=gy+Math.floor(i/cols)*(cs+gap);
+  const on=[0,1].filter(p=>G.sel[p].i===i&&!(p===1&&waiting1)), picked=[0,1].filter(p=>G.sel[p].t.includes(i));
+  ctx.save(); ctx.fillStyle='rgba(255,255,255,0.06)'; roundRect(x,y,cs,cs,10); ctx.fill();
+  ctx.save(); roundRect(x,y,cs,cs,10); ctx.clip(); const im=IMG[c.id]; if(im.naturalWidth){ const h=cs*1.12,w=h*im.naturalWidth/im.naturalHeight; ctx.globalAlpha=on.length||picked.length?1:0.6; ctx.drawImage(im,x+cs/2-w/2,y+4,w,h); }
+  ctx.globalAlpha=1; const g2=ctx.createLinearGradient(0,y+cs-44,0,y+cs); g2.addColorStop(0,'rgba(0,0,0,0)'); g2.addColorStop(1,'rgba(0,0,0,0.88)'); ctx.fillStyle=g2; ctx.fillRect(x,y,cs,cs); ctx.restore();
+  ctx.font='900 italic 18px system-ui'; ctx.textAlign='center'; ctx.fillStyle='#fff'; ctx.fillText(c.name,x+cs/2,y+cs-10);
+  // moldura: normal / cursor(es)
+  if(!on.length){ ctx.strokeStyle='rgba(255,255,255,0.18)'; ctx.lineWidth=2; roundRect(x+1,y+1,cs-2,cs-2,10); ctx.stroke(); }
+  on.forEach((p,k)=>{ const col=p?'#ff4a3a':'#3a9dff', ins=k*6; ctx.save(); ctx.shadowColor=col; ctx.shadowBlur=16+6*Math.sin(t*8+p); ctx.strokeStyle=col; ctx.lineWidth=4; roundRect(x+2+ins,y+2+ins,cs-4-ins*2,cs-4-ins*2,9); ctx.stroke(); ctx.restore();
+   ctx.save(); ctx.font='900 12px system-ui'; const tag=p?'J2':'J1', tw=ctx.measureText(tag).width+12, tx=p?x+cs-tw-8:x+8; ctx.fillStyle=col; roundRect(tx,y+8,tw,20,5); ctx.fill(); ctx.fillStyle='#fff'; ctx.textAlign='left'; ctx.fillText(tag,tx+6,y+22); ctx.restore(); });
+  // escolhidos (✓ ou número no modo dupla)
+  picked.forEach((p,k)=>{ const need=G.team?2:1, cx=p?x+cs-16:x+16, cy=y+cs-34-(k?0:0); ctx.fillStyle=GOLD; ctx.beginPath(); ctx.arc(cx,cy,11,0,7); ctx.fill(); ctx.fillStyle='#2a1200'; ctx.font='900 13px system-ui'; ctx.textAlign='center'; ctx.fillText(need>1?String(G.sel[p].t.indexOf(i)+1):'✓',cx,cy+5); });
   ctx.restore(); });
- // parte de baixo: lutador grande + ficha
- const by=318;
- ctx.fillStyle='rgba(12,4,4,0.82)'; ctx.fillRect(x0,by,cw,H-by-24); ctx.fillStyle=col; ctx.fillRect(x0,by,cw,4);
- if(waiting){ metalText('?',x0+cw/2,by+200,150,'center','#888'); ctx.font='600 17px system-ui'; ctx.fillStyle='#ccc'; ctx.textAlign='center'; ctx.fillText('o computador escolhe depois de ti',x0+cw/2,by+260); return; }
+}
+// cada lado: boneco grande, faixa com o nome e painel com os golpes
+function selSide(G,p,t,auto,online,need){
+ const s=G.sel[p], col=p?'#ff4a3a':'#3a9dff', dark=p?'#a3170c':'#1e5fd8';
+ const isCpu=auto&&p===1, K=KEY_LABELS[keyScheme(app.mode,p)], waiting=isCpu&&!G.sel[0].ok, rolling=isCpu&&!s.ok;
+ const who=online?(p===NET.me?'TU':'AMIGO'):isCpu?(G.mode==='cpu'?'COMPUTADOR':'BONECO'):'JOGADOR '+(p+1);
+ const fx0=p?W-148:148;
+ // quem é + lugares escolhidos (modo dupla)
+ const bx=p?W-36:36; lbl(who,bx,128,p?'right':'left',p?'#ffb0a0':'#a8d0ff');
+ if(need>1) for(let k=0;k<need;k++){ const cx=p?W-52-k*44:52+k*44, cy=230, ci=s.t[k];
+  ctx.save(); ctx.beginPath(); ctx.arc(cx,cy,18,0,7); ctx.fillStyle='rgba(0,0,0,0.6)'; ctx.fill(); ctx.lineWidth=3; ctx.strokeStyle=ci!==undefined?GOLD:'rgba(255,255,255,0.35)'; ctx.stroke();
+  if(ci!==undefined){ ctx.clip(); const im=IMG[CHARS[ci].id]; if(im.naturalWidth){ const h=42,w=h*im.naturalWidth/im.naturalHeight; ctx.drawImage(im,cx-w/2,cy-22,w,h); } } else { ctx.font='900 15px system-ui'; ctx.fillStyle='rgba(255,255,255,0.55)'; ctx.textAlign='center'; ctx.fillText((k+1)+'º',cx,cy+5); }
+  ctx.restore(); }
+ // faixa com o nome
+ const name=waiting?'???':CHARS[s.i].name;
+ ctx.save(); ctx.translate(bx,140); ctx.transform(1,0,-0.2,1,0,0); ctx.font='italic 900 40px system-ui'; const nw=ctx.measureText(name).width+56, x0=p?-nw:0;
+ const g=ctx.createLinearGradient(x0,0,x0+nw,0); if(p){ g.addColorStop(0,col); g.addColorStop(1,dark); } else { g.addColorStop(0,dark); g.addColorStop(1,col); }
+ ctx.fillStyle=g; ctx.fillRect(x0,0,nw,58); ctx.restore();
+ ctx.save(); ctx.font='italic 900 40px system-ui'; ctx.fillStyle='#fff'; ctx.textAlign=p?'right':'left'; ctx.shadowColor='rgba(0,0,0,0.4)'; ctx.shadowOffsetY=3; ctx.fillText(name,p?bx-26:bx+22,184); ctx.restore();
+ // boneco
+ if(waiting){ metalText('?',fx0,H-180,170,'center','#888'); }
+ else if(need>1){ // modo dupla: os dois escolhidos (e o que estás a ver, se ainda falta)
+  const list=s.t.slice(); if(!s.ok&&list.length<need) list.push(s.i);
+  if(list.length===1) bigFighter(p,list[0],fx0,H-30,1.45,'idle',t+p);
+  else { const sd=p?-1:1; bigFighter(p,list[1],fx0+sd*62,H-44,1.15,s.ok?'win':'idle',t+p+0.5); bigFighter(p,list[0],fx0-sd*44,H-24,1.4,s.ok?'win':'idle',t+p); }
+ }
+ else bigFighter(p,s.i,fx0,H-30,1.5,s.ok?'win':'idle',t+p);
+ // painel dos golpes
+ const pw=300, ph=262, px=p?W/2+50:W/2-50-pw, py=438;
+ panel(px,py,pw,ph,s.ok?(p?'rgba(255,74,58,0.8)':'rgba(58,157,255,0.8)'):undefined);
+ const ix=px+20; ctx.textAlign='left';
+ if(waiting){ ctx.font='600 16px system-ui'; ctx.fillStyle='#ddd'; ctx.fillText('o computador escolhe depois de ti',ix,py+48); return; }
  const c=CHARS[s.i];
- ctx.save(); ctx.beginPath(); ctx.rect(x0,by+4,cw,H-by-28); ctx.clip(); bigFighter(p,s.i,x0+118,H-40,1.0,s.ok?'win':'idle',t+p); ctx.restore();
- const ix=x0+236, iw=cw-250;
- metalText(c.name,ix,by+46,38,'left',soft);
- ctx.font='15px system-ui'; ctx.fillStyle='#f3e6d6'; ctx.textAlign='left'; wrapText(c.bio,ix,by+74,iw,19);
- ctx.font='800 13px system-ui'; ctx.fillStyle='#ffcf3a'; ctx.fillText('GOLPES ESPECIAIS',ix,by+150);
+ ctx.font='14px system-ui'; ctx.fillStyle='rgba(243,230,214,0.85)'; wrapText(c.bio,ix,py+30,pw-40,18);
+ lbl('GOLPES ESPECIAIS',ix,py+96,'left',GOLD);
  const rows=[[[K.sp],'QCF'],[[K.sp,'frente'],'QCB'],[[K.sp,'baixo'],'DP'],[[K.su],'SU']];
- rows.forEach((r,k)=>{ const yy=by+180+k*32; let x=ix;
-  if(!isCpu){ for(const part of r[0]){ if(part==='frente'||part==='baixo'){ ctx.font='600 14px system-ui'; ctx.fillStyle='#d8c8b8'; ctx.textAlign='left'; ctx.fillText('+',x+2,yy); x+=16; x+=dirChip(part,x,yy,14)+4; } else for(const kk of part.split(' ou ')) x+=keyChip(kk,x,yy,14)+4; } }
-  ctx.font=(k===3?'900 italic ':'700 ')+'16px system-ui'; ctx.fillStyle=k===3?'#7cf6ff':'#fff'; ctx.fillText(c.sp[r[1]],isCpu?ix:ix+128,yy); });
- // estado / ajuda
- const hy=H-44;
- if(isCpu){ ctx.font='800 17px system-ui'; ctx.fillStyle=rolling?'#ff8a7a':'#4f4'; ctx.fillText(rolling?'A SORTEAR...':'ESCOLHIDO!',ix,hy); return; }
- if(online&&p!==NET.me){ ctx.font='700 16px system-ui'; ctx.fillStyle=s.ok?'#4f4':'#bba'; ctx.fillText(s.ok?'PRONTO!':'o amigo está a escolher...',ix,hy); return; }
- if(s.ok){ ctx.font='900 20px system-ui'; ctx.fillStyle='#4f4'; const w=ctx.measureText('PRONTO!  ').width; ctx.fillText('PRONTO!',ix,hy); keyLine([{k:K.k,t:'desfazer'}],ix+w,hy,14,'#bba'); return; }
- const left=need-s.t.length; const verb=need>1?(s.t.length?'escolher o 2.º':'escolher o 1.º'):'escolher';
- keyLine([{k:K.left},{k:K.right,t:'mudar'},{k:K.p,t:verb}].concat(s.t.length?[{k:K.k,t:'desfazer'}]:[]),ix,hy,14);
+ rows.forEach((r,k)=>{ const yy=py+124+k*28; let x=ix;
+  if(!isCpu){ for(const part of r[0]){ if(part==='frente'||part==='baixo'){ ctx.font='600 13px system-ui'; ctx.fillStyle='#d8c8b8'; ctx.textAlign='left'; ctx.fillText('+',x+2,yy); x+=15; x+=dirChip(part,x,yy,13)+4; } else for(const kk of part.split(' ou ')) x+=keyChip(kk,x,yy,13)+4; } }
+  ctx.textAlign='left'; ctx.font=(k===3?'900 italic ':'700 ')+'15px system-ui'; ctx.fillStyle=k===3?'#7cf6ff':'#fff'; ctx.fillText(c.sp[r[1]],isCpu?ix:ix+112,yy); });
+ const hy=py+ph-16; ctx.textAlign='left';
+ if(isCpu){ ctx.font='800 16px system-ui'; ctx.fillStyle=rolling?'#ff8a7a':'#4f4'; ctx.fillText(rolling?'A SORTEAR...':'ESCOLHIDO!',ix,hy); return; }
+ if(online&&p!==NET.me){ ctx.font='700 15px system-ui'; ctx.fillStyle=s.ok?'#4f4':'#bba'; ctx.fillText(s.ok?'PRONTO!':'o amigo está a escolher...',ix,hy); return; }
+ if(s.ok){ ctx.font='900 18px system-ui'; ctx.fillStyle='#4f4'; const w=ctx.measureText('PRONTO!  ').width; ctx.fillText('PRONTO!',ix,hy); keyLine([{k:K.k,t:'desfazer'}],ix+w,hy,13,'#bba'); return; }
+ const verb='escolher';
+ keyLine([{k:K.left},{k:K.right,t:'mudar'},{k:K.p,t:verb}].concat(s.t.length?[{k:K.k,t:'desfazer'}]:[]),ix,hy,12);
 }
 export let vsStart=0;
 export function drawVS(G){
  ctx.setTransform(1,0,0,1,0,0);
  const t=performance.now()/1000, k=G.pt; const sl=ease(Math.min(1,k/18));
- selBg(t,'#3a0a06');
+ selBackdrop();
  // metades diagonais
  ctx.save(); ctx.beginPath(); ctx.moveTo(0,0); ctx.lineTo(W/2+90,0); ctx.lineTo(W/2-90,H); ctx.lineTo(0,H); ctx.closePath(); ctx.clip();
  let g=ctx.createLinearGradient(0,0,W/2,0); g.addColorStop(0,'rgba(20,60,170,0.85)'); g.addColorStop(1,'rgba(10,20,60,0.4)'); ctx.fillStyle=g; ctx.fillRect(0,0,W,H);

@@ -8,5 +8,6 @@ export const app = {
   cpuLevel: 1,
   dummyMode: 0,
   team: false,
+  stage: (()=>{ try{ return localStorage.getItem('ldc.mapa')||'rua'; }catch(e){ return 'rua'; } })(),
   oppName: '',      // nome do amigo no online (se tiver conta)      // modo dupla escolhido no menu
 };

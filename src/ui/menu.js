@@ -5,6 +5,7 @@ import { audioInit } from '../audio/sfx.js';
 import { newGame } from '../game/state.js';
 import { NET } from '../net/rollback.js';
 import { fx } from '../render/core.js';
+import { STAGES } from '../render/stage.js';
 import { pauseEl } from './pause.js';
 
 // ===================== MENU / MODOS =====================
@@ -15,7 +16,7 @@ export const QS=new URLSearchParams(location.search);
 if(QS.get('sala')) document.getElementById('code').value=QS.get('sala').toUpperCase().slice(0,4);
 export function seed0(){ return QS.get('seed')?+QS.get('seed'):(Date.now()&0x7fffffff); }
 export function startMode(m){ audioInit(); app.mode=m; AI[0]={q:[],seen:-1,cool:0}; AI[1]={q:[],seen:-1,cool:0}; app.G=newGame(m==='train'?'train':m,seed0(),{team:app.team}); menu.classList.add('hidden'); document.getElementById('moves').classList.add('hidden'); fx.parts=[]; fx.popups=[]; fx.superFx=null; }
-export function toMenu(){ app.paused=false; pauseEl.classList.add('hidden'); app.mode=null; app.G=null; NET.started=false; menu.classList.remove('hidden'); if(app.peer){ try{app.peer.destroy();}catch(e){} app.peer=null; app.conn=null; } }
+export function toMenu(){ try{ app.stage=localStorage.getItem('ldc.mapa')||'rua'; }catch(e){} app.paused=false; pauseEl.classList.add('hidden'); app.mode=null; app.G=null; NET.started=false; menu.classList.remove('hidden'); if(app.peer){ try{app.peer.destroy();}catch(e){} app.peer=null; app.conn=null; } }
 document.getElementById('bLocal').onclick=()=>startMode('local');
 document.getElementById('bTrain').onclick=()=>startMode('train');
 document.querySelectorAll('[data-cpu]').forEach(b=>b.onclick=()=>{ app.cpuLevel=+b.dataset.cpu; startMode('cpu'); });
@@ -29,3 +30,11 @@ modeCards.forEach(b=>b.onclick=()=>setTeam(b.dataset.team==='1'));
 
 // Ecrã inteiro (o mesmo que F11)
 document.getElementById('bFull').onclick=()=>{ if(document.fullscreenElement) document.exitFullscreen(); else document.documentElement.requestFullscreen().catch(()=>{}); };
+
+// escolha de mapa (o fundo do menu muda logo para se ver)
+const MAP_ART={rua:'linear-gradient(#3d1f58,#b8465a 55%,#f08a4b 70%,#2a1a12 72%)',escola:'linear-gradient(#efe4c8 0 30%,#24483a 30% 62%,#5f8f6e 62% 78%,#b9824e 78%)',parque:'linear-gradient(#3d8fe0,#8cc8f5 50%,#3f9a46 52% 74%,#5fae45 76%)'};
+const mapList=document.querySelector('#maps .map-list');
+function setStage(id){ app.stage=id; try{ localStorage.setItem('ldc.mapa',id); }catch(e){} drawMaps(); }
+function drawMaps(){ mapList.innerHTML=STAGES.map(s=>`<button class="map${app.stage===s.id?' sel':''}" role="radio" aria-checked="${app.stage===s.id}" data-id="${s.id}"><i style="background:${MAP_ART[s.id]}"></i><span>${s.name}</span></button>`).join(''); }
+mapList.onclick=e=>{ const b=e.target.closest('.map'); if(b) setStage(b.dataset.id); };
+drawMaps();

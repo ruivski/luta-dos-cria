@@ -34,6 +34,7 @@ export function step(G,inp){
    if(s.ok) continue;
    if(pressed[i]&B.L){ s.i=(s.i+CHARS.length-1)%CHARS.length; ev(G,{k:'ui'}); }
    if(pressed[i]&B.R){ s.i=(s.i+1)%CHARS.length; ev(G,{k:'ui'}); }
+   if(pressed[i]&(B.U|B.D)){ s.i=(s.i+2)%CHARS.length; ev(G,{k:'ui'}); } // grelha 2x2
    if(pressed[i]&(B.P|B.ENT)&&!s.t.includes(s.i)){ s.t.push(s.i); ev(G,{k:'pick',c:s.i,i});
     if(s.t.length>=need){ s.ok=1; G.pt=0; } else s.i=(s.i+1)%CHARS.length; }
   }
