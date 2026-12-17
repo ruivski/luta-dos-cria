@@ -21,7 +21,7 @@ kbd+i,i+kbd{}
 .btn.alt:hover,.btn.alt:focus-visible{background:rgba(255,255,255,.22)}
 
 /* ---------- menu ---------- */
-#menu{position:absolute;inset:0;display:flex;align-items:center;justify-content:space-between;gap:3vw;padding:3vh 3vw 3vh 6vw;box-sizing:border-box;background:linear-gradient(90deg,rgba(8,2,16,.92) 0%,rgba(8,2,16,.6) 42%,rgba(8,2,16,.15) 75%);overflow:auto}
+#menu{position:absolute;inset:0;display:flex;align-items:center;justify-content:space-between;gap:3vw;padding:3vh 3vw 3vh 6vw;box-sizing:border-box;background:linear-gradient(90deg,rgba(8,2,16,.92) 0%,rgba(8,2,16,.6) 42%,rgba(8,2,16,.15) 75%);overflow-x:hidden;overflow-y:auto}
 .menu-left{display:flex;flex-direction:column;gap:clamp(5px,1vh,10px);width:min(460px,42vw)}
 h1{margin:0 0 clamp(6px,2vh,22px);font-size:clamp(48px,14vh,150px);line-height:.86;font-weight:900;font-style:italic;letter-spacing:-2px;color:var(--gold);text-shadow:0 5px 0 var(--gold-dark),0 0 40px rgba(255,122,0,.55);transform:rotate(-3deg);transform-origin:left}
 h1 span{display:block;color:#fff;font-size:.42em;letter-spacing:6px;text-shadow:0 3px 0 #5a1a00}
@@ -102,7 +102,7 @@ table.ctl small{opacity:.6}
 
 @media (max-height:620px){ #help{display:none} }
 .menu-right{display:flex;flex-direction:column;gap:clamp(8px,1.6vh,14px);align-self:center;width:min(480px,32vw)}
-.menu-right .card{width:100%}
+.menu-right .card{width:100%;box-sizing:border-box}
 #maps{padding:clamp(10px,1.8vh,18px) clamp(18px,1.8vw,30px)}
 #maps h3{margin:0 0 10px;font-size:clamp(13px,1.9vh,16px);letter-spacing:3px;color:var(--gold)}
 .map-list{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
