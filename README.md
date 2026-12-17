@@ -82,7 +82,7 @@ Sem `src/config/firebase.js` preenchido o jogo funciona na mesma, só sem contas
 
 ## Segurança do Firebase (grátis, plano Spark)
 
-- `firestore.rules`: salas só com campos válidos e uma por conta (`salas/{uid}`, só aparece na lista quem tem sessão iniciada);
+- `firestore.rules`: salas só com campos válidos e uma por conta (`salas/{uid}`; sem sessão da Google o jogo usa uma conta anónima invisível — ligar "Anónimo" em Authentication);
   alcunhas/nomes com tamanho máximo; ranking só sobe 1 combate de cada vez e no máximo um a cada 10 s.
   Testar as regras: emulador (`npx firebase emulators:exec --only firestore ...`). Depois de mudar: `npx firebase deploy --only firestore:rules`.
 - Salas velhas: política TTL no campo `t` da coleção `salas` (Google Cloud console > Firestore > Time-to-live), com 1 hora de margem.

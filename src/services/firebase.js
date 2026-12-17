@@ -25,7 +25,7 @@ async function init() {
 export async function onUser(cb) {
   if (!accountsEnabled) { cb(null); return; }
   const { auth, A } = await init();
-  A.onAuthStateChanged(auth, u => cb(u ? { uid: u.uid, name: u.displayName || 'Cria', photo: u.photoURL } : null));
+  A.onAuthStateChanged(auth, u => cb(u && !u.isAnonymous ? { uid: u.uid, name: u.displayName || 'Cria', photo: u.photoURL } : null));
 }
 export async function signIn() {
   const { auth, A } = await init();
@@ -81,10 +81,14 @@ export async function loadRanking() {
 // ---------- salas públicas (lista no menu) ----------
 // salas/{uid}: cada conta tem uma só (as regras não deixam mais). O anfitrião atualiza a cada 20 s;
 // quem procura só vê as da mesma versão e com < 60 s. As velhas o Firestore apaga sozinho (TTL no campo t).
-export async function publishRoom(uid, d) {
-  if (!accountsEnabled) return;
-  const { db, F } = await init();
+// Sem sessão da Google, entra com uma conta anónima invisível (só serve para a sala ter dono). Devolve o uid usado.
+export async function publishRoom(d) {
+  if (!accountsEnabled) return '';
+  const { db, F, auth, A } = await init();
+  if (!auth.currentUser) await A.signInAnonymously(auth);
+  const uid = auth.currentUser.uid;
   await F.setDoc(F.doc(db, 'salas', uid), { ...d, t: F.serverTimestamp() });
+  return uid;
 }
 export async function unpublishRoom(uid) {
   if (!accountsEnabled) return;
