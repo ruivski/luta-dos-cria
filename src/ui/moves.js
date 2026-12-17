@@ -1,8 +1,10 @@
 // Janela "Controlos e golpes": cartões dos lutadores gerados a partir dos dados (sempre atualizados).
 import { CHARS } from '../game/characters.js';
 import { FACES } from '../data/faces.js';
+import { applyKeyLabels } from '../input/controls.js';
 
-const ROWS = [['QCF', '<kbd>L</kbd>'], ['QCB', '<kbd>L</kbd><i>+</i><kbd class="dir">frente</kbd>'], ['DP', '<kbd>L</kbd><i>+</i><kbd class="dir">baixo</kbd>'], ['SU', '<kbd>R</kbd><i>ou</i><kbd>I</kbd>']];
+const L = '<kbd data-key="solo.s">L</kbd>';
+const ROWS = [['QCF', L], ['QCB', L + '<i>+</i><kbd class="dir">frente</kbd>'], ['DP', L + '<i>+</i><kbd class="dir">baixo</kbd>'], ['SU', '<span data-keys="solo.x"></span>']];
 const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 
 export function initMovesPanel() {
@@ -15,4 +17,5 @@ export function initMovesPanel() {
         <ul>${ROWS.map(([k, keys]) => `<li class="${k === 'SU' ? 'su' : ''}"><span>${keys}</span>${esc(c.sp[k])}</li>`).join('')}</ul>
       </div>
     </div>`).join('');
+  applyKeyLabels();
 }
