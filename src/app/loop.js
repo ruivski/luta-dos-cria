@@ -18,7 +18,7 @@ export let acc=0, last=performance.now();
 export function frame(now){
  acc+=Math.min(100,now-last); last=now;
  while(acc>=1000/60){ acc-=1000/60; tick(); tapped.clear(); }
- render(app.G); musicTick(app.G); requestAnimationFrame(frame);
+ render(app.G); musicTick(app.G,app.roomInfo); requestAnimationFrame(frame);
 }
 export function tick(){
  if(!app.G||!app.mode) return;

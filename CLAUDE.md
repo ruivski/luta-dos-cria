@@ -38,7 +38,7 @@ O `README.md` tem teclas, modos e formatos online em detalhe. **Não leias o rep
 ## Regras técnicas
 
 - `src/game/` **não** pode usar `Math.random`, `Math.sin`, `Date`, `performance` nem nada do browser: o rollback precisa que todos os PCs calculem igual.
-- Mudaste algo em `src/game/` (ou no protocolo de rede)? Sobe o `PREFIX` em `src/net/lobby.js` (agora `lutadoscria-v53-`).
+- Mudaste algo em `src/game/` (ou no protocolo de rede)? Sobe o `PREFIX` em `src/net/lobby.js` (agora `lutadoscria-v58-`).
 - Só visual (partículas, tremor, animação) fica em `src/render/`.
 - localStorage usa chaves `ldc.*` (`ldc.mapa`, `ldc.alcunha`, `ldc.salaCfg`, `ldc.tutorialVisto`, `ldc.som`...).
 
@@ -50,6 +50,7 @@ npm test               # fuzz (determinismo) + team (modo dupla) + balance — c
 npm run build          # dist/ (site)
 npm run build:single   # dist-single/index.html (ficheiro único, sem contas)
 npm run test:browser   # smoke Playwright (CHROME_PATH=/opt/pw-browsers/chromium na cloud)
+node tests/winrate.js 400 3   # equilíbrio: % de vitórias CPU vs CPU entre todos (alvo 45–55%)
 ```
 
 Testes online (`tests/net*.js`) usam `dist-single` + servidor peer local em `127.0.0.1:9000` (`?peerhost=&peerport=`): faz `build:single` e arranca um servidor `peer` antes.

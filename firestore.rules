@@ -9,6 +9,21 @@ service cloud.firestore {
         && request.resource.data.wins is int && request.resource.data.losses is int
         && request.resource.data.name is string && request.resource.data.name.size() <= 60;
     }
+    // Salas online públicas: qualquer pessoa vê a lista; o anfitrião publica/atualiza/apaga a sua.
+    // Só campos pequenos e conhecidos, para ninguém encher a lista de lixo.
+    match /salas/{code} {
+      allow read: if true;
+      allow create, update: if code.matches('^[A-Z2-9]{4}$')
+        && request.resource.data.keys().hasOnly(['n', 'fmt', 'c', 'm', 'v', 'p', 't'])
+        && request.resource.data.n is string && request.resource.data.n.size() <= 20
+        && request.resource.data.fmt in ['rei', 'torneio', 'duplas']
+        && request.resource.data.c is int && request.resource.data.c >= 1 && request.resource.data.c <= 5
+        && request.resource.data.m is int && request.resource.data.m >= 2 && request.resource.data.m <= 5
+        && request.resource.data.v is string && request.resource.data.v.size() <= 30
+        && request.resource.data.p is bool
+        && request.resource.data.t == request.time;
+      allow delete: if true;
+    }
     match /users/{uid} {
       allow read, write: if request.auth != null && request.auth.uid == uid;
       match /matches/{matchId} {

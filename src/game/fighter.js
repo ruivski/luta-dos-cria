@@ -22,7 +22,7 @@ export function updFighter(G,f,o,i){
  switch(f.st){
   case 'hit': case 'block': if(f.t>=f.stun){ toIdle(f); f.tinv=3; } break;
   case 'kd': if(f.t>=32){ f.st='rise'; f.t=0; } break;
-  case 'rise': if(f.t>=14){ toIdle(f); f.tinv=6; } break;
+  case 'rise': if(f.t>=14){ toIdle(f); f.tinv=6; f.inv=22; } break; // ~1/3 s invencível ao levantar (sai se atacares): o super lançado logo após a queda já não apanha garantido
   case 'land': if(f.t>=f.lr){ toIdle(f); } break;
   case 'prejump': if(f.t>=4){ f.st='air'; f.t=0; f.vy=-16.2; f.vx=f.jd*4.6*f.f; f.airAtk=0; ev(G,{k:'jump',x:f.x,i}); } break;
   case 'dashf': f.vx=f.f*(f.t<=10?10:f.t<=15?3:0); if(f.t>=17){ toIdle(f); } break;

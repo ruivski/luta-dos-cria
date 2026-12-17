@@ -51,3 +51,25 @@ export async function loadRanking() {
   const snap = await F.getDocs(F.query(F.collection(db, 'ranking'), F.limit(200)));
   return snap.docs.map(d => ({ uid: d.id, ...d.data() }));
 }
+
+// ---------- salas públicas (lista no menu) ----------
+// salas/{código}: o anfitrião publica e atualiza a cada 20 s; quem procura só vê as da mesma versão e com < 60 s.
+export async function publishRoom(code, d) {
+  if (!accountsEnabled) return;
+  const { db, F } = await init();
+  await F.setDoc(F.doc(db, 'salas', code), { ...d, t: F.serverTimestamp() });
+}
+export async function unpublishRoom(code) {
+  if (!accountsEnabled) return;
+  const { db, F } = await init();
+  await F.deleteDoc(F.doc(db, 'salas', code));
+}
+export async function listRooms(v) {
+  if (!accountsEnabled) return [];
+  const { db, F } = await init();
+  const snap = await F.getDocs(F.query(F.collection(db, 'salas'), F.where('v', '==', v), F.limit(30)));
+  const now = Date.now();
+  return snap.docs.map(d => ({ code: d.id, ...d.data() }))
+    .filter(r => r.t && now - r.t.toMillis() < 60000)
+    .sort((a, b) => b.t.toMillis() - a.t.toMillis());
+}

@@ -2,7 +2,6 @@
 // Só desenha; as ações vêm de lobby.js (api) para não haver imports circulares.
 import { app } from '../app/state.js';
 import { CHARS } from '../game/characters.js';
-import { FACES } from '../data/faces.js';
 
 const el=document.getElementById('lobby'), menuEl=document.getElementById('menu');
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
@@ -11,7 +10,7 @@ const FMT_SUB={rei:'quem ganha fica',torneio:'eliminatórias',duplas:'2 contra 2
 const MAP_TXT={rua:'Rua à noite',escola:'Sala de aula',parque:'Parque de dia',sorte:'À sorte'};
 const FT_TXT={1:'Uma ronda',2:'Melhor de 3',3:'Melhor de 5'};
 const RT_TXT={0:'Sem tempo',3600:'60 s',5940:'99 s'};
-const ORD={fmt:['rei','torneio','duplas'],team:[0,1],map:['rua','escola','parque','sorte'],ft:[1,2,3],rt:[3600,5940,0]};
+const ORD={pub:[1,0],fmt:['rei','torneio','duplas'],team:[0,1],map:['rua','escola','parque','sorte'],ft:[1,2,3],rt:[3600,5940,0]};
 let api=null, R=null, copied=-1e9;
 
 export function renderLobby(room,a){
@@ -28,9 +27,10 @@ export function renderLobby(room,a){
   const t=duo?(R.team[id]===1?1:0):-1, mine=id===me, pk=(R.pick[id]&&R.pick[id].length?R.pick[id]:[0,1]);
   const lone=duo&&S[t].length===1, two=lone||(!duo&&c.team);
   let lab=duo?(t?'AZUL':'VERMELHA')+' · '+(lone?'1.º e 2.º':(S[t].indexOf(id)+1)+'.º'):(id==='H'?'ANFITRIÃO':'JOGADOR');
-  const face=k=>'<div class="lface" style="background-image:url('+FACES[CHARS[k].id]+')"></div>';
+  // lutador de corpo inteiro (desenhado e animado pelo render, ver drawLobbyFigs)
+  const face=(k,j)=>'<canvas class="lfig" width="220" height="330" data-c="'+k+'" data-f="'+(t===1?-1:1)+'" data-j="'+(j|0)+'" aria-label="'+esc(CHARS[k].name)+'"></canvas>';
   const picker=(k,i)=>mine?'<div class="lpick"><button class="larr" data-pick="'+i+'" data-d="-1" aria-label="Lutador anterior">‹</button><span>'+esc(CHARS[k].name)+'</span><button class="larr" data-pick="'+i+'" data-d="1" aria-label="Lutador seguinte">›</button></div>':'<div class="lpick"><span>'+esc(CHARS[k].name)+'</span></div>';
-  const faces=two?'<div class="lfaces two">'+face(pk[0])+face(pk[1]===undefined?(pk[0]+1)%CHARS.length:pk[1])+'</div>':'<div class="lfaces">'+face(pk[0])+'</div>';
+  const faces=two?'<div class="lfaces two">'+face(pk[0],0)+face(pk[1]===undefined?(pk[0]+1)%CHARS.length:pk[1],1)+'</div>':'<div class="lfaces">'+face(pk[0])+'</div>';
   const picks=two?picker(pk[0],0)+picker(pk[1]===undefined?(pk[0]+1)%CHARS.length:pk[1],1):picker(pk[0],0);
   const st=id==='H'?'<span class="ltag host">ANFITRIÃO</span>':R.ready[id]?'<span class="ltag ok">PRONTO</span>':'<span class="ltag wait">AINDA NÃO</span>';
   let tools='';
@@ -50,6 +50,7 @@ export function renderLobby(room,a){
  sets+=opt('map','MAPA',c.map,MAP_TXT[c.map]||c.map,'');
  sets+=(duo||c.team)?'<div class="lset"><span>RONDAS</span><b>Até cair a equipa</b></div>':opt('ft','RONDAS',c.ft,FT_TXT[c.ft],'');
  sets+=opt('rt','TEMPO',c.rt,RT_TXT[c.rt]||'99 s','por ronda');
+ sets+=opt('pub','SALA',c.pub,c.pub?'Pública':'Privada',c.pub?'aparece na lista':'só com o código');
  // botões
  const prob=api.problem();
  let right='';

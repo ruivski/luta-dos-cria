@@ -3,6 +3,7 @@
 // Formatos: rei da mesa (quem ganha fica), torneio (eliminatórias) e duplas (2 contra 2, troca no K.O.).
 // O anfitrião é o centro: todos se ligam a ele e ele passa as mensagens entre os jogadores e para quem está a ver.
 import { account } from '../services/history.js';
+import { listRooms, publishRoom, unpublishRoom } from '../services/firebase.js';
 import { app } from '../app/state.js';
 import { audioInit } from '../audio/sfx.js';
 import { CHARS } from '../game/characters.js';
@@ -14,7 +15,7 @@ import { QS, setStatus, startMode, toMenu } from '../ui/menu.js';
 import { askNick, nick } from '../ui/nick.js';
 import { renderLobby } from '../ui/lobbyui.js';
 
-export const PREFIX='lutadoscria-v53-';
+export const PREFIX='lutadoscria-v58-';
 export const MAXP=5;
 export const PEEROPT=QS.get('peerhost')?{host:QS.get('peerhost'),port:+QS.get('peerport'),path:'/',secure:false}:{};
 export function code4(){ const A='ABCDEFGHJKLMNPQRSTUVWXYZ23456789'; let s=''; for(let i=0;i<4;i++) s+=A[Math.random()*A.length|0]; return s; }
@@ -24,10 +25,10 @@ export function myName(){ return clean(nick()||(account.user&&account.user.name&
 
 // ---------- regras da sala (o anfitrião escolhe; guardadas para a próxima) ----------
 export const FMTS=['rei','torneio','duplas'];
-const DEF_CFG={fmt:'rei',max:5,team:0,map:'rua',ft:2,rt:99*60};
+const DEF_CFG={fmt:'rei',max:5,team:0,map:'rua',ft:2,rt:99*60,pub:1}; // pub: aparece na lista de salas do menu
 function loadCfg(){ let c={}; try{ c=JSON.parse(localStorage.getItem('ldc.salaCfg')||'{}')||{}; }catch(e){} return fixCfg(Object.assign({},DEF_CFG,c)); }
 export function fixCfg(c){ if(!FMTS.includes(c.fmt)) c.fmt='rei'; const hi=c.fmt==='duplas'?4:MAXP; c.max=Math.max(2,Math.min(hi,c.max|0||hi));
- if(![1,2,3].includes(c.ft)) c.ft=2; if(![0,60*60,99*60].includes(c.rt)) c.rt=99*60; if(!MAPS.includes(c.map)&&c.map!=='sorte') c.map='rua'; c.team=c.team?1:0; return c; }
+ if(![1,2,3].includes(c.ft)) c.ft=2; if(![0,60*60,99*60].includes(c.rt)) c.rt=99*60; if(!MAPS.includes(c.map)&&c.map!=='sorte') c.map='rua'; c.team=c.team?1:0; c.pub=c.pub===0?0:1; return c; }
 
 // estado da sala (todos) + ligações (só o anfitrião)
 export const ROOM={on:false,host:false,code:'',myId:'',members:[],names:{},queue:[],fighters:null,sides:null,mid:0,playing:false,ended:-1,
@@ -35,7 +36,7 @@ export const ROOM={on:false,host:false,code:'',myId:'',members:[],names:{},queue
 const CONN={}, RTT={}, SEEN={};
 // torneio (só o anfitrião): eliminatórias com quem está na sala; quem fica sem par passa à ronda seguinte
 const T={on:false,pending:[],winners:[],champ:null,size:0,n:0,cur:null}; let seq=0, conn=null, watchIv=null, champTo=null;
-function resetRoom(){ Object.assign(T,{on:false,pending:[],winners:[],champ:null,size:0,n:0,cur:null}); if(champTo){ clearTimeout(champTo); champTo=null; }
+function resetRoom(){ unpublish(); Object.assign(T,{on:false,pending:[],winners:[],champ:null,size:0,n:0,cur:null}); if(champTo){ clearTimeout(champTo); champTo=null; }
  app.roomInfo=null; app.names=null;
  Object.assign(ROOM,{on:false,host:false,code:'',myId:'',members:[],names:{},queue:[],fighters:null,sides:null,mid:0,playing:false,ended:-1,tour:null,cfg:loadCfg(),ready:{},team:{},pick:{}});
  for(const k in CONN) delete CONN[k]; conn=null; if(watchIv){ clearInterval(watchIv); watchIv=null; } renderLobby(ROOM,API); }
@@ -47,8 +48,22 @@ function sendTo(id,m){ const c=CONN[id]; if(c&&c.open) try{ c.send(m); }catch(e)
 function spectators(){ return ROOM.members.filter(id=>!ROOM.fighters||ROOM.fighters.indexOf(id)<0); }
 function roomMsg(){ return {t:'room',members:ROOM.members,names:ROOM.names,queue:ROOM.queue,fighters:ROOM.fighters,playing:ROOM.playing,tour:ROOM.tour||null,cfg:ROOM.cfg,ready:ROOM.ready,team:ROOM.team,pick:ROOM.pick}; }
 function broadcast(m){ for(const id in CONN) sendTo(id,m); }
-function roomChanged(){ if(ROOM.host) broadcast(roomMsg()); roomStatus(); }
+function roomChanged(){ if(ROOM.host){ broadcast(roomMsg()); publish(); } roomStatus(); }
+// ---------- lista de salas públicas (Firestore, só no site) ----------
+let pubIv=null, pubLast='', pubCode='';
+function publish(force){
+ if(!ROOM.host||!ROOM.on) return; const c=ROOM.cfg, open=c.pub&&ROOM.members.length<c.max;
+ if(!open){ if(pubCode){ unpublishRoom(pubCode).catch(()=>{}); pubCode=''; pubLast=''; } return; }
+ const d={n:clean(ROOM.names.H),fmt:c.fmt,c:ROOM.members.length,m:c.max,v:PREFIX,p:!!ROOM.playing}, k=JSON.stringify(d);
+ if(!force&&k===pubLast) return; pubLast=k; pubCode=ROOM.code; publishRoom(ROOM.code,d).catch(()=>{});
+ if(!pubIv) pubIv=setInterval(()=>publish(true),20000); // de 20 em 20 s diz que ainda está viva
+}
+function unpublish(){ if(pubIv){ clearInterval(pubIv); pubIv=null; } if(pubCode){ unpublishRoom(pubCode).catch(()=>{}); pubCode=''; } pubLast=''; }
+export function openRooms(){ return listRooms(PREFIX); }
+window.addEventListener('pagehide',unpublish);
 function roomStatus(){
+ // no lobby o cenário de fundo já mostra o mapa escolhido pelo anfitrião
+ if(ROOM.on&&!app.G&&MAPS.includes(ROOM.cfg.map)) app.stage=ROOM.cfg.map;
  app.roomInfo=ROOM.on?{code:ROOM.code,n:ROOM.members.length,queue:ROOM.queue.map(id=>ROOM.names[id]||'?'),me:ROOM.myId,queueIds:ROOM.queue,tour:ROOM.tour||null,fmt:ROOM.cfg.fmt,host:ROOM.host}:null;
  renderLobby(ROOM,API); }
 
@@ -84,7 +99,7 @@ function startMatch(d){
   const side=d.ctl[0].includes(slot)?0:1;
   startMode(ROOM.host?'host':'guest'); app.G=newGame('online',d.seed,opt); netReset(slot,d.delay,n,side);
   app.oppName=app.names[1-side]; app.myTurn=null;
-  NET.lostMs=ROOM.host?5000:9000; NET.onLost=ROOM.host?(s=>{ const id=d.slots[s]; try{ CONN[id]&&CONN[id].close(); }catch(e){} hostRemove(id); }):null;
+  NET.lostMs=ROOM.host?5000:9000; NET.onLost=ROOM.host?(s=>{ const id=d.slots[s]; try{ CONN[id]&&CONN[id].close(); }catch(e){} hostRemove(id); }):(()=>rejoin(ROOM.code,0,app.peer));
   NET.out=ROOM.host?(m=>{ const x=Object.assign(m,{mid:ROOM.mid,slot,side}); for(const id of ROOM.fighters) if(id!=='H') sendTo(id,x); if(x.t==='in'||x.t==='emo') for(const s of spectators()) sendTo(s,x); })
                    :(m=>{ if(conn&&conn.open) try{ conn.send(Object.assign(m,{mid:ROOM.mid,slot,side})); }catch(e){} });
  } else {
@@ -142,9 +157,11 @@ function mapNow(){ const m=ROOM.cfg.map; return m==='sorte'?MAPS[Math.random()*M
 function launch(ids,queue){
  const c=ROOM.cfg; for(const id of ids) SEEN[id]=performance.now(); // quem estava a ver não mandava nada: conta a partir de agora
  if(T.on){ ROOM.tour=tourInfo(); ROOM.queue=[]; }
- const pre=ids.map(id=>pickOf(id)[0]); if(pre[0]===pre[1]) pre[1]=(pre[1]+1)%CHARS.length;
+ // usa logo os lutadores escolhidos no lobby (já não se escolhe outra vez): vai direto ao VS
+ const two=p=>{ const a=p[0]|0; let b=p[1]===undefined?(a+1)%CHARS.length:p[1]|0; if(b===a) b=(a+1)%CHARS.length; return [a,b]; };
+ const picks=ids.map(id=>c.team?two(pickOf(id)):[pickOf(id)[0]|0]);
  const d={t:'match',mid:ROOM.mid+1,seed:Math.floor(Math.random()*1e9),delay:delayFor(ids),team:c.team,ft:c.ft,rt:c.rt,map:mapNow(),slots:ids,ctl:[[0],[1]],
-  presel:pre,queue,names:ROOM.names,queueList:ROOM.queue,tour:ROOM.tour||null};
+  presel:picks.map(p=>p[0]),picks,queue,names:ROOM.names,queueList:ROOM.queue,tour:ROOM.tour||null};
  broadcast(d); startMatch(d); roomChanged();
 }
 // duplas: cada equipa com 1 ou 2 pessoas; quem está sozinho controla os dois lutadores do seu lado
@@ -213,9 +230,10 @@ function hostRoom(){
  if(typeof Peer==='undefined'){ setStatus('Sem ligação à internet para o modo online.'); return; }
  audioInit(); if(app.peer) app.peer.destroy(); resetRoom(); const code=code4(); setStatus('A criar sala...');
  app.peer=new Peer(PREFIX+code,PEEROPT);
- app.peer.on('open',()=>{ Object.assign(ROOM,{on:true,host:true,code,myId:'H',members:['H'],names:{H:myName()},pick:{H:myPick()},team:{H:0}}); watchIv=setInterval(hostWatch,100);
+ app.peer.on('open',()=>{ if(ROOM.on) return; /* voltou a ligar ao servidor: a sala já existe */ Object.assign(ROOM,{on:true,host:true,code,myId:'H',members:['H'],names:{H:myName()},pick:{H:myPick()},team:{H:0}}); watchIv=setInterval(hostWatch,100);
   setStatus(''); roomChanged(); });
  app.peer.on('error',e=>setStatus('Erro: '+e.type+'. Tenta outra vez.'));
+ { const hp=app.peer; hp.on('disconnected',()=>{ if(app.peer===hp&&!hp.destroyed) try{ hp.reconnect(); }catch(e){} }); }
  app.peer.on('connection',c=>{
   if(ROOM.members.length>=ROOM.cfg.max){ c.on('open',()=>{ try{ c.send({t:'full',max:ROOM.cfg.max}); }catch(e){} setTimeout(()=>{ try{ c.close(); }catch(e){} },300); }); return; }
   const id='g'+(++seq);
@@ -226,16 +244,35 @@ function hostRoom(){
 }
 
 // ---------- quem entra ----------
-function joinRoom(){
+// se a ligação cair, tenta voltar à mesma sala sozinho (até 5 vezes, de 2 em 2 s)
+const RETRIES=5;
+function rejoin(code,tries,from){
+ if(!code||(from&&app.peer!==from)) return; // já está a tratar disto (ou saíste)
+ const old=app.peer; app.peer=null; app.conn=null; toMenu(); try{ old&&old.destroy(); }catch(e){} // larga a ligação antiga sem contar como "sair"
+ if(tries>=RETRIES){ setStatus('Não deu para voltar à sala '+code+'.'); return; }
+ setStatus('A ligação caiu. A voltar à sala '+code+'... ('+(tries+1)+'/'+RETRIES+')');
+ setTimeout(()=>{ if(!app.G&&!ROOM.on) joinRoom(code,tries+1); },2000);
+}
+function joinRoom(codeArg,tries){
  if(typeof Peer==='undefined'){ setStatus('Sem ligação à internet para o modo online.'); return; }
- const code=document.getElementById('code').value.trim().toUpperCase(); if(code.length!==4){ setStatus('Escreve o código de 4 letras.'); return; }
- audioInit(); if(app.peer) app.peer.destroy(); resetRoom(); setStatus('A ligar à sala '+code+'...');
- app.peer=new Peer(PEEROPT);
- app.peer.on('error',e=>setStatus(e.type==='peer-unavailable'?'Sala não encontrada. Confirma o código e que todos têm a versão mais recente.':'Erro: '+e.type));
- let full=false, kicked=false;
- app.peer.on('open',()=>{ conn=app.conn=app.peer.connect(PREFIX+code,{serialization:'json'});
-  conn.on('open',()=>{ setStatus(''); Object.assign(ROOM,{on:true,host:false,code}); try{ conn.send({t:'join',n:myName(),pick:myPick()}); }catch(e){} });
-  conn.on('data',d=>{ if(!d) return;
+ tries=tries|0;
+ const code=(typeof codeArg==='string'?codeArg:document.getElementById('code').value).trim().toUpperCase(); if(code.length!==4){ setStatus('Escreve o código de 4 letras.'); return; }
+ audioInit(); if(app.peer) app.peer.destroy(); resetRoom(); setStatus(tries?'A voltar à sala '+code+'... ('+tries+'/'+RETRIES+')':'A ligar à sala '+code+'...');
+ const me=app.peer=new Peer(PEEROPT);
+ me.on('disconnected',()=>{ if(app.peer===me&&!me.destroyed) try{ me.reconnect(); }catch(e){} }); // perdeu só o servidor de sinal: volta a ligar
+ me.on('error',e=>{ if(app.peer!==me) return;
+  if(e.type==='peer-unavailable') setStatus(tries?'A sala '+code+' já fechou.':'Sala não encontrada. Confirma o código e que todos têm a versão mais recente.');
+  else if(tries&&tries<RETRIES&&(e.type==='network'||e.type==='server-error'||e.type==='socket-error'||e.type==='socket-closed')) rejoin(code,tries);
+  else setStatus('Erro: '+e.type); });
+ let full=false, kicked=false, lastHost=0;
+ // a tentar voltar e a sala não responde em 8 s: tenta outra vez (ou desiste)
+ if(tries) setTimeout(()=>{ if(app.peer===me&&!ROOM.myId) rejoin(code,tries,me); },8000);
+ app.peer.on('open',()=>{ if(conn&&conn.open) return; conn=app.conn=app.peer.connect(PREFIX+code,{serialization:'json'});
+  conn.on('open',()=>{ setStatus(''); Object.assign(ROOM,{on:true,host:false,code}); try{ conn.send({t:'join',n:myName(),pick:myPick()}); }catch(e){}
+   // batimento: se o anfitrião ficar calado 8 s (ligação morta sem aviso), tenta voltar
+   lastHost=performance.now(); const hb=setInterval(()=>{ if(app.peer!==me){ clearInterval(hb); return; } try{ conn.send({t:'ping',ts:performance.now()}); }catch(e){}
+    if(performance.now()-lastHost>8000){ clearInterval(hb); rejoin(code,0,me); } },2000); });
+  conn.on('data',d=>{ if(!d) return; lastHost=performance.now();
    if(d.mid!==undefined&&d.slot!==undefined){ if(d.mid!==ROOM.mid) return; if(NET.started) netRecv(d); else if(app.mode==='spec') specRecv(d); return; }
    if(d.t==='full'){ full=true; setStatus('Essa sala está cheia (máximo '+(d.max||MAXP)+' pessoas).'); try{ app.peer.destroy(); }catch(e){} app.peer=null; app.conn=null; resetRoom(); return; }
    if(d.t==='kicked'){ kicked=true; resetRoom(); toMenu(); setStatus('O anfitrião tirou-te da sala.'); return; }
@@ -244,7 +281,8 @@ function joinRoom(){
    if(d.t==='room'){ Object.assign(ROOM,{members:d.members,names:d.names,queue:d.queue,fighters:d.fighters,playing:d.playing,tour:d.tour,cfg:d.cfg||ROOM.cfg,ready:d.ready||{},team:d.team||{},pick:d.pick||{}}); roomStatus(); return; }
    if(d.t==='lobby'){ ROOM.playing=false; ROOM.fighters=null; ROOM.sides=null; ROOM.ready={}; app.names=null; if(app.G) toMenu(true); roomStatus(); setStatus(d.msg||''); return; }
    if(d.t==='match'){ startMatch(d); return; } });
-  conn.on('close',()=>{ if(full||kicked) return; resetRoom(); toMenu(); setStatus('A sala fechou (o anfitrião saiu).'); }); });
+  conn.on('close',()=>{ if(full||kicked||app.peer!==me) return; // saíste tu (Sair/Esc): não volta
+   if(ROOM.myId) rejoin(code,0,me); else { resetRoom(); toMenu(); setStatus('A sala fechou (o anfitrião saiu).'); } }); });
 }
 
 // ---------- ações do lobby ----------

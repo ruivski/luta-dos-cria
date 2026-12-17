@@ -14,12 +14,12 @@ import { setStatus, toMenu } from '../ui/menu.js';
 // ===================== ONLINE (rollback) =====================
 // Vários lugares (2 num combate normal; 3 ou 4 nas duplas online): cada lugar manda as suas teclas,
 // o anfitrião passa-as a todos. NET.slot = o meu lugar, NET.me = o meu lado (0 ou 1, para o ecrã).
-export const NET={out:null,me:0,slot:0,n:2,delay:2,frame:0,inp:[],last:[],pred:[],adv:[],seen:[],states:{},rb:Infinity,ping:0,evMax:-1,lastMsg:0,hashes:{},desync:false,started:false,stalls:0,ack:[],rollbacks:0,maxRb:0,
+export const NET={out:null,me:0,slot:0,n:2,delay:2,frame:0,inp:[],last:[],pred:[],adv:[],seen:[],states:{},rb:Infinity,ping:0,evMax:-1,evSeen:{},lastMsg:0,hashes:{},desync:false,started:false,stalls:0,ack:[],rollbacks:0,maxRb:0,
  get local(){ return NET.inp[NET.slot]; }, get lastRemote(){ return minRemote(); }};
 function minRemote(){ let m=Infinity; for(let s=0;s<NET.n;s++) if(s!==NET.slot) m=Math.min(m,NET.last[s]); return m===Infinity?NET.frame+NET.delay-1:m; }
 // slot: o meu lugar; n: quantos lugares; side: o meu lado
 export function netReset(slot,delay,n,side){ n=n||2; const now=performance.now();
- Object.assign(NET,{slot,me:side===undefined?slot:side,n,delay,frame:0,inp:[],last:[],pred:[],adv:[],seen:[],ack:[],states:{},rb:Infinity,evMax:-1,lastMsg:now,hashes:{},desync:false,started:true,stalls:0,rollbacks:0,maxRb:0,nextHash:60});
+ Object.assign(NET,{slot,me:side===undefined?slot:side,n,delay,frame:0,inp:[],last:[],pred:[],adv:[],seen:[],ack:[],states:{},rb:Infinity,evMax:-1,evSeen:{},lastMsg:now,hashes:{},desync:false,started:true,stalls:0,rollbacks:0,maxRb:0,nextHash:60});
  for(let s=0;s<n;s++){ NET.inp[s]={}; NET.pred[s]={}; NET.last[s]=delay-1; NET.adv[s]=0; NET.seen[s]=now; NET.ack[s]=-1; for(let f=0;f<delay;f++) NET.inp[s][f]=0; } }
 export function hashG(G){ let h=2166136261; const s=JSON.stringify([G.fr,G.screen,G.sel,G.p.map(f=>[f.x,f.y,f.hp,f.st,f.t,f.meter]),G.pr.map(p=>[p.x,p.y])]); for(let i=0;i<s.length;i++){ h^=s.charCodeAt(i); h=Math.imul(h,16777619); } return h>>>0; }
 export function netSend(){
@@ -46,8 +46,15 @@ export function simNetFrame(f){
  NET.states[f]=structuredClone(app.G);
  const arr=[]; for(let s=0;s<NET.n;s++){ const Q=NET.inp[s]; let v=Q[f]; if(v===undefined){ v=Q[NET.last[s]]|0; NET.pred[s][f]=v; } arr.push(v); }
  step(app.G,sideInputs(app.G,arr));
- if(f>NET.evMax){ handleEvents(app.G); NET.evMax=f; }
+ if(f>NET.evMax){ handleEvents(app.G); NET.evSeen[f]=app.G.ev.map(evKey); NET.evMax=f; }
+ else if(app.G.ev.length){
+  // frame refeito depois de chegarem as teclas do outro: mostra o que antes não tinha acontecido
+  // (sem isto o super do adversário congelava o jogo sem a animação e parecia lag)
+  const seen=NET.evSeen[f]||[], late=NET.frame-f, nw=app.G.ev.filter(e=>{ const k=evKey(e), i=seen.indexOf(k); if(i>=0){ seen.splice(i,1); return false; } return true; });
+  if(nw.length){ handleEvents(Object.assign({},app.G,{ev:nw}),late); NET.evSeen[f]=app.G.ev.map(evKey); }
+ }
 }
+const evKey=e=>e.k+':'+(e.i===undefined?'':e.i)+':'+(e.c===undefined?'':e.c)+':'+(e.mv||'')+':'+(e.pk||'');
 export let netStallBudget=0;
 export function netTick(){
  if(!NET.started) return;
@@ -68,7 +75,7 @@ export function netTick(){
  const lr2=minRemote();
  while(NET.nextHash<lr2&&NET.nextHash+1<NET.frame){ const cf=NET.nextHash; NET.nextHash+=60; if(!NET.states[cf+1]) continue; const h=hashG(NET.states[cf+1]); NET.hashes[cf]=h; if(NET.hashes['r'+cf]!==undefined&&NET.hashes['r'+cf]!==h) NET.desync=true; NET.out&&NET.out({t:'h',f:cf,h,slot:NET.slot}); }
  // limpeza
- const old=Math.min(lr2,NET.frame)-30; for(const k in NET.states) if(+k<old) delete NET.states[k];
+ const old=Math.min(lr2,NET.frame)-30; for(const k in NET.states) if(+k<old) delete NET.states[k]; for(const k in NET.evSeen) if(+k<old) delete NET.evSeen[k];
  if(NET.frame%120===0){ for(let s=0;s<NET.n;s++){ const Q=NET.inp[s], lim2=(s===NET.slot?NET.frame:NET.last[s])-200; for(const k in Q) if(+k<lim2) delete Q[k]; } }
  if(NET.frame%60===0&&NET.out) NET.out({t:'ping',ts:performance.now(),slot:NET.slot});
  netSend();

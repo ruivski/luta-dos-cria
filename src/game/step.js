@@ -12,7 +12,10 @@ import { ev, newGame, rnd, startRound } from './state.js';
 export function recordInput(f,k,G){
  const pr=k&~f.pk; f.pk=k; f.k=k;
  if(pr&B.G){ f.gprev=f.gpt; f.gpt=0; } else f.gpt=Math.min(99,f.gpt+1);
- if(G.fr-f.blkT>60&&f.gm<100) f.gm=Math.min(100,f.gm+0.75);
+ // guarda: desce devagar enquanto estás a defender (sem nunca partir só por isso: pára nos 25)
+ // e só recupera quando largas a defesa ~1 s. Assim ficar sempre a defender deixa de ser seguro.
+ if(f.st==='shield'||f.st==='guard'){ if(f.gm>25) f.gm=Math.max(25,f.gm-0.12); }
+ else if(G.fr-f.blkT>60&&f.gm<100) f.gm=Math.min(100,f.gm+0.75);
  const d=dirOf(k,f.f);
  if(f.stop>0||G.freeze>0){ // durante o hitstop o buffer não envelhece (dá para cancelar com calma)
   if(f.h[f.h.length-1]!==d){ f.h.push(d); f.h.shift(); }
@@ -54,7 +57,7 @@ export function step(G,inp){
  if(G.screen==='over'){ G.pt++;
   if(G.pt>100&&!G.queue){
    // online os dois votam (soco = desforra, pontapé = escolher outros); nos outros modos basta um
-   G.rm=G.rm||[0,0];
+   G.rm=G.rm||[0,0]; // (newGame volta a pôr [0,0]: antes ficava o voto antigo e a 2.ª desforra começava sozinha)
    for(let i=0;i<2;i++){ if(pressed[i]&(B.P|B.ENT)) G.rm[i]=1; else if(pressed[i]&B.K) G.rm[i]=2; }
    const online=G.mode==='online', go=online?(G.rm[0]&&G.rm[1]):(G.rm[0]||G.rm[1]);
    if(go){ const same=online?(G.rm[0]===1&&G.rm[1]===1):(G.rm[0]||G.rm[1])===1;

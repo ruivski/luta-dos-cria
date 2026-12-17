@@ -7,7 +7,7 @@ import { moveOf } from '../game/moves.js';
 import { cam, ctx, fx } from './core.js';
 
 // ===================== EFEITOS / PARTÍCULAS =====================
-export function spawn(o){ fx.parts.push(Object.assign({vx:0,vy:0,g:0,life:20,t:0,size:4,col:'#fff',k:'dot',rot:0,vr:0},o)); }
+export function spawn(o){ if(fx.parts.length>=420) return; fx.parts.push(Object.assign({vx:0,vy:0,g:0,life:20,t:0,size:4,col:'#fff',k:'dot',rot:0,vr:0},o)); }
 export function fxHit(e){
  const big=e.lv>=2, n=10+e.lv*6, col=e.ch?'#ff3b30':'#ffd23a';
  spawn({k:'flash',x:e.x,y:e.y,life:7,size:40+e.lv*22,col:'#fff'});
@@ -46,7 +46,7 @@ export function drawParts(){
 export function starPath(x,y,r){ ctx.beginPath(); for(let i=0;i<10;i++){ const a=i*Math.PI/5-Math.PI/2, rr=i%2?r/2.2:r; ctx.lineTo(x+Math.cos(a)*rr,y+Math.sin(a)*rr);} ctx.closePath(); }
 
 // eventos da simulação -> efeitos visuais/sons (só frames novos)
-export function handleEvents(G){
+export function handleEvents(G,late){
  for(const e of G.ev){
   switch(e.k){
    case 'hit': fxHit(e); sfx(e.lv>=2?'big':'hit',e.lv); break;
@@ -72,7 +72,7 @@ export function handleEvents(G){
    case 'clash': fxHit({x:e.x,y:e.y,lv:1,dir:1}); sfx('big'); break;
    case 'txt': fx.popups.push({s:e.s,x:e.x,y:e.y,t:0,c:e.c||'#ffcf3a',sz:28}); break;
    case 'tag': if(e.s==='PUNISH') fx.popups.push({s:'CASTIGO!',x:G.p[1-e.i].x,y:-240,t:0,c:'#ffb13a',sz:28}); break;
-   case 'super': fx.superFx={i:e.i,c:e.c,t:0}; sfx('super'); fx.crowdHype=1; break;
+   case 'super': fx.superFx={i:e.i,c:e.c,t:Math.min(30,late|0)}; sfx('super'); fx.crowdHype=1; break;
    case 'ko': fx.koFlash=1; sfx('ko'); fx.crowdHype=1; fx.koTags={list:e.tags||[],t0:performance.now()}; break;
    case 'announce': break;
    case 'go': sfx('go'); break;
@@ -85,7 +85,7 @@ export function handleEvents(G){
   if(e.k==='hit'&&e.mv==='SU'&&e.c!==undefined&&e.lv>=3){ const q={ze:'ESCORREGOU NO XIXI!',rui:'BLEEEARGH!',falcao:'BOM MENINO!',tomas:'MATCH POINT!'}[CHARS[e.c].id]; if(q) fx.popups.push({s:q,x:e.x,y:e.y-110,t:0,c:'#ffd23a',sz:30}); }
  }
  // efeitos contínuos por estado
- if(G.p) for(const f of G.p){ if(f.st==='atk'&&!f.stop){ const m=moveOf(f.c,f.mv);
+ if(G.p&&late===undefined) for(const f of G.p){ if(f.st==='atk'&&!f.stop){ const m=moveOf(f.c,f.mv);
    if(m.an==='build'&&f.t===m.s-2){ sfx('build'); for(let i=0;i<10;i++) spawn({k:'dot',x:f.x+f.f*(40+Math.random()*110),y:-Math.random()*200,vx:0,vy:-2,life:20,size:3,col:'#9ad8ff'}); }
    if(m.an==='smash'&&f.t===m.s) sfx('racket');
    if(m.an==='toilet'&&f.t<m.s-4&&f.t%8===1){ fx.popups.push({s:'GLUG!',x:f.x+f.f*60,y:-200,t:0,c:'#7dd3fc',sz:22}); sfx('land'); }

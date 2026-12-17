@@ -13,7 +13,7 @@ import { drawParts, updParts } from './effects.js';
 import { ALT, drawEmotes, setAlt } from './fighter.js';
 import { bigText, drawAnnounce, drawHud, drawPopups, drawSuperFx } from './hud.js';
 import { drawProj } from './projectiles.js';
-import { drawFighterWorld, drawSofia, drawTrails } from './props.js';
+import { OFF, OS, drawFighterWorld, drawSofia, drawTrails, renderFighterOff } from './props.js';
 import { drawSelect, drawVS, keyChip, metalText, roundRect } from './screens.js';
 import { KEY_LABELS } from '../input/controls.js';
 import { LAY, buildStage, drawStage, setWorld } from './stage.js';
@@ -22,7 +22,7 @@ import { LAY, buildStage, drawStage, setWorld } from './stage.js';
 export function render(G){
  if(!LAY) buildStage();
  ctx.setTransform(1,0,0,1,0,0);
- if(!G){ drawMenuBg(); return; }
+ if(!G){ drawMenuBg(); drawLobbyFigs(); return; }
  setAlt(G);
  if(G.screen==='select'){ drawSelect(G); return; }
  if(G.screen==='vs'){ drawVS(G); return; }
@@ -59,17 +59,32 @@ function drawQueue(G){
   if(act!==NET.slot){ const later=L.indexOf(NET.slot)>Math.min(G.di[NET.me],L.length-1); ctx.textAlign='center'; ctx.font='900 italic 20px system-ui'; const t=later?'ESPERA A TUA VEZ: ENTRAS QUANDO O TEU COLEGA CAIR':'JÁ CAÍSTE: AGORA É O TEU COLEGA';
    const w=ctx.measureText(t).width+36; ctx.fillStyle='rgba(14,6,22,0.8)'; roundRect(W/2-w/2,H-86,w,34,10); ctx.fill(); ctx.fillStyle='#ffcf3a'; ctx.fillText(t,W/2,H-62); ctx.textAlign='left'; } }
  if(app.mode==='spec'){ ctx.font='800 14px system-ui'; ctx.fillStyle='rgba(255,207,58,0.9)'; ctx.textAlign='center'; ctx.fillText('A VER EM DIRETO · Esc para sair da sala',W/2,H-14); ctx.textAlign='left'; }
- if(R&&R.tour&&!R.tour.champ){ const t=R.tour; ctx.textAlign='center'; ctx.font='900 italic 15px system-ui'; const lab='TORNEIO · '+t.label;
-  const w0=ctx.measureText(lab).width+28; ctx.fillStyle='rgba(14,6,22,0.75)'; roundRect(W/2-w0/2,H-44,w0,26,8); ctx.fill(); ctx.fillStyle='#ffcf3a'; ctx.fillText(lab,W/2,H-26); ctx.textAlign='left';
+ // torneio e fila ficam no topo, por baixo do relógio (em baixo tapavam as barras do super)
+ const pill=(txt,y,font,col)=>{ ctx.textAlign='center'; ctx.font=font; const w=ctx.measureText(txt).width+28; ctx.fillStyle='rgba(14,6,22,0.78)'; roundRect(W/2-w/2,y-18,w,26,8); ctx.fill(); ctx.fillStyle=col; ctx.fillText(txt,W/2,y); ctx.textAlign='left'; };
+ if(G.screen!=='fight') return;
+ if(R&&R.tour&&!R.tour.champ){ const t=R.tour;
+  pill('TORNEIO · '+t.label,124,'900 italic 15px system-ui','#ffcf3a');
   const parts=[]; if(t.next.length) parts.push('A SEGUIR: '+t.next.join(', ')); if(t.waiting.length) parts.push('APURADOS: '+t.waiting.join(', '));
-  if(parts.length){ const txt=parts.join('   '); ctx.font='800 13px system-ui'; const w=ctx.measureText(txt).width+24; ctx.fillStyle='rgba(14,6,22,0.75)'; roundRect(14,H-76,w,26,8); ctx.fill(); ctx.fillStyle='#f3e6d6'; ctx.fillText(txt,26,H-58); }
+  if(parts.length) pill(parts.join('   '),154,'800 13px system-ui','#f3e6d6');
   return; }
  if(!R||!R.queue.length) return;
- const txt='FILA: '+R.queue.map((n,i)=>(i+1)+'. '+n).join('   ');
- ctx.font='800 13px system-ui'; const w=ctx.measureText(txt).width+24;
- ctx.fillStyle='rgba(14,6,22,0.75)'; roundRect(14,H-40,w,26,8); ctx.fill(); ctx.fillStyle='#f3e6d6'; ctx.fillText(txt,26,H-22);
+ pill('FILA: '+R.queue.map((n,i)=>(i+1)+'. '+n).join('   '),124,'800 13px system-ui','#f3e6d6');
 }
 
+// lobby: cada cartão mostra o lutador inteiro, a respirar (não só a cara)
+let lobbyT=0;
+function drawLobbyFigs(){
+ const el=document.getElementById('lobby'); if(!el||el.classList.contains('hidden')) return;
+ if((++lobbyT)%2) return; // 30 por segundo chega
+ for(const cv of el.querySelectorAll('canvas.lfig')){
+  const ci=+cv.dataset.c, dir=+cv.dataset.f||1, t=lobbyT+(+cv.dataset.j)*17+ci*29;
+  const f={c:ci,C:CHARS[ci],x:0,y:0,f:dir,st:'idle',t,vx:0,vy:0,hitT:-99,chT:-99,blkT:-99,stun:1,cr:0};
+  renderFighterOff(0,f,{fr:t},true);
+  const g=cv.getContext('2d'); g.clearRect(0,0,220,330);
+  g.fillStyle='rgba(0,0,0,0.35)'; g.beginPath(); g.ellipse(110,312,62,10,0,0,7); g.fill();
+  g.drawImage(OFF[0],170*OS,130*OS,220*OS,330*OS,0,0,220,330);
+ }
+}
 export function drawKoTags(G){ if(!fx.koTags||!fx.koTags.list.length) return; const age=(performance.now()-fx.koTags.t0)/1000; if(age>4.5||G.phase!=='ko'){ if(G.phase!=='ko') fx.koTags=null; return; }
  ctx.setTransform(1,0,0,1,0,0);
  fx.koTags.list.forEach((s,k)=>{ const a=age-0.7-k*0.45; if(a<0) return; const sc=a<0.15?2-a/0.15:1; const al=age>3.8?Math.max(0,1-(age-3.8)/0.7):1;

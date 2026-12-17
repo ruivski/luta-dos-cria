@@ -14,7 +14,7 @@ export const NORMALS={
  '5K2':{nm:'Pontapé rodado',s:9,a:4,r:20,dmg:85,hs:22,bs:14,lv:2,g:'m',box:[24,-190,158,-110],push:10,cn:'sp',an:'roundhouse',kd:1},
  '2K':{nm:'Pontapé baixo',s:6,a:3,r:14,dmg:50,hs:16,bs:12,lv:1,g:'l',box:[26,-36,148,0],push:7,cn:'sp',ch:[],an:'low',crouch:1},
  '3K':{nm:'Rasteira',s:10,a:4,r:24,dmg:85,hs:20,bs:14,lv:2,g:'l',box:[24,-34,162,0],push:8,cn:'sp',ch:[],an:'sweep',crouch:1,kd:1},
- '6P':{nm:'Martelada',s:19,a:3,r:17,dmg:80,hs:20,bs:12,lv:1,g:'h',box:[22,-214,124,-120],push:6,cn:null,an:'over',vx:[[3,17,2.4]]},
+ '6P':{nm:'Martelada',s:14,a:3,r:16,dmg:80,hs:20,bs:12,lv:1,g:'h',box:[22,-214,124,-120],push:6,cn:null,an:'over',vx:[[1,14,7]]}, // avança ~100 px a correr (antes era lento e quase parado),
  '6K':{nm:'Pontapé forte',s:12,a:4,r:20,dmg:100,hs:24,bs:14,lv:2,g:'m',box:[30,-196,156,-124],push:10,cn:'su',an:'hkick',launch:-13.5},
  'jP':{nm:'Soco aéreo',s:5,a:7,r:4,dmg:56,hs:17,bs:11,lv:1,g:'h',box:[8,-170,108,-100],push:5,air:1,an:'apunch'},
  'jK':{nm:'Pontapé aéreo',s:7,a:8,r:4,dmg:70,hs:18,bs:12,lv:1,g:'h',box:[6,-112,122,-46],push:6,air:1,an:'akick'},
@@ -25,7 +25,7 @@ export const SPECIALS={
  tomas:{
   QCF:{s:13,a:1,r:31,an:'drone',cn:'su',proj:{at:13,k:'drone',vx:9,vy:0,y:-180,w:64,h:34,dmg:75,hs:20,bs:15,lv:1,chip:4,g:'m',dur:1,push:6}},
   DP:{s:4,a:10,r:0,dmg:85,hs:30,bs:18,lv:2,g:'m',box:[6,-250,100,-70],inv:7,launch:-12.5,kd:1,jump:[4,-15.5,2.6],lr:18,an:'smash',push:4,cn:'su'},
-  QCB:{s:10,a:18,r:16,dmg:30,hs:18,bs:10,lv:1,g:'m',box:[0,-130,110,-20],hits:3,re:6,vx:[[8,27,5.6],[28,40,1]],push:4,an:'hopak',crouch:1,cn:'su',kd:1},
+  QCB:{s:10,a:18,r:16,dmg:31,hs:18,bs:10,lv:1,g:'m',box:[0,-130,110,-20],hits:3,re:6,vx:[[8,27,5.6],[28,40,1]],push:4,an:'hopak',crouch:1,cn:'su',kd:1},
   SU:{s:10,a:1,r:44,an:'serve',inv:18,projs:[
     {at:10,k:'ball',vx:15,vy:0.3,y:-180,w:34,h:34,dmg:28,hs:26,bs:8,lv:1,chip:6,g:'m',dur:9,push:1},
     {at:15,k:'ball',vx:15,vy:0.3,y:-150,w:34,h:34,dmg:28,hs:26,bs:8,lv:1,chip:6,g:'m',dur:9,push:1},
@@ -34,9 +34,9 @@ export const SPECIALS={
     {at:34,k:'bigball',vx:16,vy:0,y:-170,w:70,h:70,dmg:100,hs:30,bs:12,lv:3,chip:16,g:'m',dur:9,launch:-15,kd:1,push:6}]}
  },
  rui:{
-  QCF:{s:13,a:1,r:31,an:'shoot',cn:'su',proj:{at:13,k:'futsal',vx:10,vy:-2.5,ay:0.12,bounce:1,y:-60,w:40,h:40,dmg:75,hs:20,bs:15,lv:1,chip:4,g:'m',dur:1,push:6}},
+  QCF:{s:13,a:1,r:31,an:'shoot',cn:'su',proj:{at:13,k:'futsal',vx:12,vy:-2.5,ay:0.12,bounce:1,y:-60,w:40,h:40,dmg:75,hs:20,bs:15,lv:1,chip:4,g:'m',dur:1,push:6}},
   DP:{s:6,a:10,r:22,dmg:85,hs:30,bs:18,lv:2,g:'m',box:[16,-270,130,-90],inv:7,launch:-13,kd:1,an:'booze',push:4,cn:'su'},
-  QCB:{s:9,a:14,r:18,dmg:80,hs:22,bs:12,lv:1,g:'l',box:[-10,-60,90,0],kd:1,vx:[[6,22,10],[23,32,2]],push:6,an:'dribble',crouch:1,cn:'su',pass:1},
+  QCB:{s:9,a:14,r:12,dmg:85,hs:22,bs:12,lv:1,g:'l',box:[-10,-60,90,0],kd:1,vx:[[6,22,10],[23,32,2]],push:6,an:'dribble',crouch:1,cn:'su',pass:1},
   SU:{s:24,a:1,r:36,an:'toilet',inv:26,projs:[
     {at:24,k:'spit',vx:16,vy:0,y:-176,w:50,h:40,dmg:25,hs:26,bs:8,lv:1,chip:6,g:'m',dur:9,push:1},
     {at:28,k:'spit',vx:16,vy:0,y:-168,w:50,h:40,dmg:25,hs:26,bs:8,lv:1,chip:6,g:'m',dur:9,push:1},
@@ -47,7 +47,7 @@ export const SPECIALS={
  ze:{
   QCF:{s:13,a:1,r:31,an:'toss',cn:'su',proj:{at:13,k:'pan',vx:8.5,vy:-7,ay:0.38,fall:1,y:-170,w:48,h:40,dmg:80,hs:20,bs:15,lv:1,chip:4,g:'h',dur:1,push:6}},
   DP:{s:5,a:10,r:22,dmg:85,hs:30,bs:18,lv:2,g:'m',box:[0,-262,112,-70],inv:7,launch:-13,kd:1,an:'keyboard',push:4,cn:'su'},
-  QCB:{s:12,a:1,r:30,an:'call',cn:'su',proj:{at:12,k:'sib',vx:12,vy:0,y:-95,back:0,w:60,h:180,dmg:80,hs:22,bs:15,lv:2,chip:10,g:'m',dur:1,kd:1,push:6}},
+  QCB:{s:12,a:1,r:30,an:'call',cn:'su',proj:{at:12,k:'sib',vx:11,vy:0,y:-95,back:0,w:60,h:180,dmg:75,hs:22,bs:15,lv:2,chip:10,g:'m',dur:1,kd:1,push:6}},
   SU:{s:20,a:1,r:44,an:'pee',inv:22,projs:[
     {at:20,k:'puddle',vx:9,vy:0,y:-10,w:150,h:28,dmg:50,hs:30,bs:8,lv:2,chip:6,g:'l',dur:9,push:1},
     {at:30,k:'puddle',vx:9,vy:0,y:-10,w:150,h:28,dmg:50,hs:30,bs:8,lv:2,chip:6,g:'l',dur:9,push:1},
@@ -56,7 +56,7 @@ export const SPECIALS={
  falcao:{
   QCF:{s:12,a:1,r:31,an:'inject',cn:'su',proj:{at:12,k:'syringe',vx:12,vy:0,y:-165,w:56,h:20,dmg:75,hs:20,bs:15,lv:1,chip:4,g:'m',dur:1,push:6}},
   DP:{s:4,a:10,r:0,dmg:85,hs:30,bs:18,lv:2,g:'m',box:[6,-250,100,-70],inv:7,launch:-12.5,kd:1,jump:[4,-15,2.4],lr:18,an:'horn',push:4,cn:'su'},
-  QCB:{s:12,a:1,r:30,an:'call',cn:'su',proj:{at:12,k:'cow',vx:12,vy:0,y:-70,back:0,w:110,h:130,dmg:80,hs:22,bs:15,lv:2,chip:10,g:'m',dur:1,kd:1,push:6}},
+  QCB:{s:12,a:1,r:30,an:'call',cn:'su',proj:{at:12,k:'cow',vx:11,vy:0,y:-70,back:0,w:96,h:120,dmg:75,hs:22,bs:15,lv:2,chip:10,g:'m',dur:1,kd:1,push:6}},
   SU:{s:12,a:35,r:30,an:'dog',inv:16,dmg:25,hs:22,bs:8,lv:2,chip:6,g:'m',box:[10,-120,124,-10],hits:5,re:7,vx:[[10,46,8.5],[47,66,-5]],push:1,fin:{dmg:100,launch:-14,kd:1,lv:3,push:6,chip:16}}
  }
 };
