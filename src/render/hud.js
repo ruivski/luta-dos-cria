@@ -1,4 +1,5 @@
 // HUD: barras de vida, guarda e super, anúncios e animação do super.
+import { app } from '../app/state.js';
 import { CHARS } from '../game/characters.js';
 import { H, W } from '../game/constants.js';
 import { IMG, ctx, ease, fx } from './core.js';
@@ -30,6 +31,7 @@ export function hpBar(f,side,G){
  ctx.restore();
  ctx.font='900 italic 22px system-ui,Arial'; ctx.textAlign=side?'right':'left'; ctx.lineWidth=5; ctx.strokeStyle='#000';
  const nx=side?W-96:96; const nm=C.name+(ALT[1]&&side?' (2)':''); ctx.strokeText(nm,nx,92); ctx.fillStyle='#fff'; ctx.fillText(nm,nx,92);
+ if(app.names&&app.names[side]){ const w=ctx.measureText(nm).width; ctx.font='800 15px system-ui'; ctx.lineWidth=4; const px2=side?nx-w-10:nx+w+10; ctx.strokeText(app.names[side],px2,91); ctx.fillStyle=side?'#ffb0a0':'#a8d0ff'; ctx.fillText(app.names[side],px2,91); }
  // barra de guarda
  { const gw=150, gx=side?W-96-gw:96, gy=100; ctx.fillStyle='rgba(0,0,0,0.6)'; ctx.fillRect(gx-2,gy-2,gw+4,9); const gv=f.gm/100; ctx.fillStyle=gv<0.3?'#ff7a3a':'#9fe0ff'; ctx.fillRect(side?gx+gw*(1-gv):gx,gy,gw*gv,5); ctx.font='bold 10px system-ui'; ctx.textAlign=side?'right':'left'; ctx.fillStyle='#cfe8ff'; ctx.fillText('GUARDA',side?gx+gw:gx,gy+18); }
  // modo dupla: as duas caras da equipa (a que já caiu fica riscada)

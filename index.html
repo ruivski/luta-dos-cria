@@ -27,6 +27,7 @@
    <div class="lbl">COM AMIGOS</div>
    <div class="row"><button class="btn" id="bHost">Criar sala online</button><button class="btn" id="bLocal">No mesmo PC</button></div>
    <div class="row"><input id="code" maxlength="4" placeholder="CÓDIGO" aria-label="Código da sala"><button class="btn" id="bJoin">Entrar na sala</button></div>
+   <div class="nickline">No online és <b id="nickName"></b> <button class="link" id="bNick">mudar</button></div>
    <div id="status" role="status"></div>
    <button class="btn alt hidden" id="bCopy">Copiar convite para o amigo</button>
 
@@ -63,6 +64,14 @@
    <button class="btn alt hidden" id="bLogout">Sair</button>
   </div>
  </div>
+
+ <!-- ALCUNHA -->
+ <div id="nickBox" class="hidden" role="dialog" aria-label="Alcunha"><div class="tbox nbox">
+  <h2>Como te chamas no online?</h2>
+  <p>Aparece na fila, por cima da barra de vida e no ecrã de vitória. Fica guardado neste browser.</p>
+  <input id="nickIn" maxlength="20" placeholder="A tua alcunha" aria-label="Alcunha">
+  <div class="row"><button class="btn" id="nickOk">Feito (Enter)</button><button class="btn alt" id="nickCancel">Cancelar</button></div>
+ </div></div>
 
  <!-- PRIMEIRA VEZ -->
  <div id="tutorial" class="hidden" role="dialog" aria-label="Como se joga"><div class="tbox">

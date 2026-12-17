@@ -59,7 +59,8 @@ Para mudar teclas: `src/input/controls.js` (tabela `BINDINGS` e textos em `KEY_L
 - **Escolha de lutador**: cada um escolhe no seu lado (`J` escolhe, `K` desfaz). Quando os dois estão prontos aparece COMEÇAR e só o jogador 1 (ou quem criou a sala) arranca. Se escolherem o mesmo, o segundo leva cores alternativas.
 - **Desforra online**: os dois têm de aceitar (`J`); `K` volta à escolha.
 - **Modo dupla** (caixa no menu): cada um escolhe 2 lutadores. Quem perde o combate passa ao segundo; quem ganha continua com a vida que tinha (+10%). Ganha quem deitar abaixo os dois do outro. Funciona contra o CPU, a dois no mesmo PC e online (quem cria a sala decide).
-- **Online**: um cria a sala, o outro escreve o código. Os dois têm de ter a mesma versão.
+- **Online**: um cria a sala e os outros escrevem o código (até 5 pessoas). Dois lutam e os outros veem em direto; quem ganha fica e quem perde vai para o fim da fila ("rei da mesa"). Com só 2 pessoas há desforra (os dois aceitam). Cada um tem uma alcunha (com sessão usa o nome da conta). Todos têm de ter a mesma versão.
+- **Mapas**: Rua à noite, Sala de aula e Parque de dia (escolhe-se no menu; no online vale o de quem cria a sala).
 
 ## Regras importantes do código
 

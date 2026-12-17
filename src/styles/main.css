@@ -137,3 +137,13 @@ table.rank td{padding:8px 12px;border-bottom:1px solid rgba(255,255,255,.07)}
 table.rank tr.me td{background:rgba(255,207,58,.1)}
 table.rank .pos{font-weight:900;font-style:italic;font-size:22px;color:var(--gold);width:40px}
 table.rank img{width:30px;height:30px;border-radius:50%;vertical-align:middle;margin-right:10px;object-fit:cover}
+
+.nickline{font-size:clamp(11px,1.6vh,13px);opacity:.8}
+.nickline b{color:var(--gold)}
+.link{all:unset;cursor:pointer;text-decoration:underline;opacity:.8;margin-left:4px}
+.link:hover,.link:focus-visible{opacity:1;color:var(--gold)}
+#nickBox{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;background:rgba(8,2,16,.85);backdrop-filter:blur(4px);z-index:30}
+.nbox{background:rgba(16,6,24,.98);border:2px solid var(--gold);border-radius:16px;padding:24px 30px;max-width:480px;width:90vw;box-sizing:border-box}
+.nbox h2{margin:0 0 6px;color:var(--gold);font-style:italic;font-size:clamp(22px,3.4vh,30px)}
+.nbox p{margin:0 0 8px;opacity:.85;line-height:1.4}
+.nbox input{width:100%;text-transform:none;letter-spacing:1px;margin:6px 0 14px;text-align:left}

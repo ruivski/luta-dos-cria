@@ -52,7 +52,7 @@ export function step(G,inp){
  }
  if(G.screen==='vs'){ G.pt++; if(G.pt>170||(G.pt>45&&((pressed[0]|pressed[1])&(B.P|B.K|B.ENT)))){ G.screen='fight'; G.round=1; G.p=[]; startRound(G); } return; }
  if(G.screen==='over'){ G.pt++;
-  if(G.pt>100){
+  if(G.pt>100&&!G.queue){
    // online os dois votam (soco = desforra, pontapé = escolher outros); nos outros modos basta um
    G.rm=G.rm||[0,0];
    for(let i=0;i<2;i++){ if(pressed[i]&(B.P|B.ENT)) G.rm[i]=1; else if(pressed[i]&B.K) G.rm[i]=2; }

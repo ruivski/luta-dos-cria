@@ -49,7 +49,16 @@ export function render(G){
  if(G.screen!=='over'){ drawHud(G); drawAnnounce(G); drawKoTags(G); }
  if(G.train) drawTraining(G);
  if(app.mode==='host'||app.mode==='guest') drawNetInfo();
- if(G.screen==='over') drawOver(G);
+ if(G.screen==='over') drawOver(G); else drawQueue(G);
+}
+// sala com mais gente: quem está na fila (e aviso para quem está só a ver)
+function drawQueue(G){
+ const R=app.roomInfo; ctx.setTransform(1,0,0,1,0,0); ctx.textAlign='left';
+ if(app.mode==='spec'){ ctx.font='800 14px system-ui'; ctx.fillStyle='rgba(255,207,58,0.9)'; ctx.textAlign='center'; ctx.fillText('A VER EM DIRETO · Esc para sair da sala',W/2,H-14); ctx.textAlign='left'; }
+ if(!R||!R.queue.length) return;
+ const txt='FILA: '+R.queue.map((n,i)=>(i+1)+'. '+n).join('   ');
+ ctx.font='800 13px system-ui'; const w=ctx.measureText(txt).width+24;
+ ctx.fillStyle='rgba(14,6,22,0.75)'; roundRect(14,H-40,w,26,8); ctx.fill(); ctx.fillStyle='#f3e6d6'; ctx.fillText(txt,26,H-22);
 }
 
 export function drawKoTags(G){ if(!fx.koTags||!fx.koTags.list.length) return; const age=(performance.now()-fx.koTags.t0)/1000; if(age>4.5||G.phase!=='ko'){ if(G.phase!=='ko') fx.koTags=null; return; }
@@ -98,6 +107,7 @@ function drawOver(G){
  const im=IMG[c.id]; if(im.naturalWidth){ const h=290+Math.sin(t*2)*4,w=h*im.naturalWidth/im.naturalHeight; ctx.shadowColor=col; ctx.shadowBlur=40; ctx.drawImage(im,W/2-w/2,70,w,h); ctx.shadowBlur=0; }
  ctx.restore();
  bigText(c.name+' É O MAIOR CRIA',440,58);
+ if(app.names&&app.names[G.champ]) metalText(app.names[G.champ],W/2,392,34,'center',col==='#ff4a3a'?'#ffb0a0':'#a8d0ff');
  ctx.font='italic 600 22px system-ui'; ctx.fillStyle='#f3e6d6'; ctx.textAlign='center'; ctx.fillText('"'+c.win+'"',W/2,484);
  metalText('PLACAR  '+G.score[0]+' - '+G.score[1],W/2,532,28);
  if(G.pt<=100) return;
@@ -107,6 +117,13 @@ function drawOver(G){
   let kx=x+22; for(const k of keys.split(' ou ')) kx+=keyChip(k,kx,622,24)+6;
   ctx.font='900 italic 24px system-ui'; ctx.fillStyle='#fff'; ctx.textAlign='left'; ctx.fillText(title,kx+10,610); ctx.font='600 16px system-ui'; ctx.fillStyle='#d8c8b8'; ctx.fillText(sub,kx+10,636); ctx.restore(); };
  const online=app.mode==='host'||app.mode==='guest', rm=G.rm||[0,0];
+ if(G.queue||app.mode==='spec'){ // sala com fila: o anfitrião passa ao combate seguinte sozinho
+  const R=app.roomInfo, left=Math.max(0,Math.ceil((300-G.pt)/60));
+  ctx.save(); ctx.fillStyle='rgba(14,6,22,0.88)'; roundRect(W/2-360,560,720,110,14); ctx.fill(); ctx.strokeStyle='rgba(255,207,58,0.4)'; ctx.lineWidth=1.2; roundRect(W/2-360,560,720,110,14); ctx.stroke();
+  ctx.textAlign='center'; ctx.font='900 italic 26px system-ui'; ctx.fillStyle='#ffcf3a'; ctx.fillText(G.queue?'PRÓXIMO COMBATE EM '+left+' s':'À ESPERA DO PRÓXIMO COMBATE',W/2,598);
+  ctx.font='700 16px system-ui'; ctx.fillStyle='#f3e6d6'; ctx.fillText('Quem ganha fica. Quem perde vai para o fim da fila.',W/2,624);
+  if(R&&R.queue.length){ ctx.fillStyle='#a8d0ff'; ctx.fillText('Na fila: '+R.queue.map((n,i)=>(i+1)+'. '+n).join('   '),W/2,650); }
+  ctx.restore(); return; }
  if(online){ const me=NET.me, mine=rm[me], his=rm[1-me];
   card(cx(0),k1,'DESFORRA','mesmos lutadores',mine!==2); card(cx(1),k2,'OUTROS','voltar à escolha',mine===2); card(cx(2),'Esc','MENU','sair do online',false);
   ctx.font='700 18px system-ui'; ctx.textAlign='center';

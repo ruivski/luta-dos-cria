@@ -14,7 +14,9 @@ export function newFighter(c,side){
 export function newGame(mode,seed,opt){
  opt=opt||{};
  // opt.team: modo dupla (cada um escolhe 2 lutadores; quando um cai entra o outro)
- return {mode, train:mode==='train'?1:0, team:opt.team&&mode!=='train'?1:0, di:[0,0], carry:[null,null], screen:'select', sel:[{i:0,ok:0,t:[]},{i:1,ok:0,t:[]}], fr:0, rng:seed|0||12345,
+ // opt.queue: sala com fila (no fim não há desforra; quem manda é o anfitrião). opt.presel: cursores começam nos lutadores da partida anterior
+ const ps=opt.presel||[0,1];
+ return {mode, train:mode==='train'?1:0, team:opt.team&&mode!=='train'?1:0, queue:opt.queue?1:0, di:[0,0], carry:[null,null], screen:'select', sel:[{i:ps[0]|0,ok:0,t:[]},{i:ps[1]|0,ok:0,t:[]}], fr:0, rng:seed|0||12345,
   p:[], pr:[], ev:[], pi:[0,0], round:1, timer:ROUND_TIME, phase:'intro', pt:0, msg:'', msg2:'', msgT:0,
   freeze:0, frz:-1, slow:0, rw:-1, champ:-1, adv:null, fa:null, pid:0, roll:0, score:[0,0]};
 }

@@ -27,7 +27,7 @@ export function buildRecord(G) {
 }
 
 export function onMatchEnd(G) {
-  if (!accountsEnabled || !account.user || !app.mode || app.mode === 'train' || G.train) return;
+  if (!accountsEnabled || !account.user || !app.mode || app.mode === 'train' || app.mode === 'spec' || G.train) return;
   const rec = buildRecord(G);
   const u = account.user;
   account.lastSave = saveMatch(u.uid, rec).then(() => publishRanking(u)).catch(e => console.warn('histórico: não gravou', e));

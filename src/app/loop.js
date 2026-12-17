@@ -7,6 +7,7 @@ import { step } from '../game/step.js';
 import { readP1, readP2, readPad, readSolo } from '../input/controls.js';
 import { tapped } from '../input/keyboard.js';
 import { NET, hashG, netTick } from '../net/rollback.js';
+import { specTick } from '../net/spectate.js';
 import { handleEvents } from '../render/effects.js';
 import { logInput, render } from '../render/index.js';
 import { startMode } from '../ui/menu.js';
@@ -20,6 +21,7 @@ export function frame(now){
 }
 export function tick(){
  if(!app.G||!app.mode) return;
+ if(app.mode==='spec'){ specTick(); return; }
  if(app.paused&&!(app.mode==='host'||app.mode==='guest')) return;
  if(app.mode==='host'||app.mode==='guest'){ netTick(); return; }
  let i1,i2;
