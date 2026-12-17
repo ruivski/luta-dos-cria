@@ -38,7 +38,7 @@ O `README.md` tem teclas, modos e formatos online em detalhe. **Não leias o rep
 ## Regras técnicas
 
 - `src/game/` **não** pode usar `Math.random`, `Math.sin`, `Date`, `performance` nem nada do browser: o rollback precisa que todos os PCs calculem igual.
-- Mudaste algo em `src/game/` (ou no protocolo de rede)? Sobe o `PREFIX` em `src/net/lobby.js` (agora `lutadoscria-v55-`).
+- Mudaste algo em `src/game/` (ou no protocolo de rede)? Sobe o `PREFIX` em `src/net/lobby.js` (agora `lutadoscria-v56-`).
 - Só visual (partículas, tremor, animação) fica em `src/render/`.
 - localStorage usa chaves `ldc.*` (`ldc.mapa`, `ldc.alcunha`, `ldc.salaCfg`, `ldc.tutorialVisto`, `ldc.som`...).
 
