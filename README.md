@@ -60,6 +60,7 @@ Para mudar teclas: `src/input/controls.js` (tabela `BINDINGS` e textos em `KEY_L
 - **Desforra online**: os dois têm de aceitar (`J`); `K` volta à escolha.
 - **Modo dupla** (caixa no menu): cada um escolhe 2 lutadores. Quem perde o combate passa ao segundo; quem ganha continua com a vida que tinha (+10%). Ganha quem deitar abaixo os dois do outro. Funciona contra o CPU, a dois no mesmo PC e online (quem cria a sala decide).
 - **Online**: um cria a sala e os outros escrevem o código (até 5 pessoas). Dois lutam e os outros veem em direto; quem ganha fica e quem perde vai para o fim da fila ("rei da mesa"). Com só 2 pessoas há desforra (os dois aceitam). Cada um tem uma alcunha (com sessão usa o nome da conta). Todos têm de ter a mesma versão.
+- **Torneio rápido**: no menu, em "Sala online", escolhe "torneio" antes de criar a sala. Quando estiverem todos (3 a 5), o anfitrião carrega em "Começar torneio": eliminatórias sorteadas, quem fica sem par passa à ronda seguinte, e no fim aparece o campeão. Uns segundos depois começa outro com quem estiver na sala. Teste: `node tests/net-tour.js` (precisa do servidor peer local, como o `net-room.js`).
 - **Mapas**: Rua à noite, Sala de aula e Parque de dia (escolhe-se no menu; no online vale o de quem cria a sala).
 
 ## Regras importantes do código

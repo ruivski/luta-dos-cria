@@ -1,7 +1,7 @@
 // Teste de equilíbrio: vantagem em frames de cada golpe (a defender e a acertar) e bots a "spamar" contra um defensor perfeito.
 // Correr: node tests/balance.js
 import * as S from './sim-api.js'; const {B,CHARS,ACTIONABLE}=S;
-function fight(c0,c1,seed){ const G=S.newGame('local',seed||1); G.sel=[{i:c0,ok:1},{i:c1,ok:1}];
+function fight(c0,c1,seed){ const G=S.newGame('local',seed||1); G.sel=[{i:c0,ok:1,t:[]},{i:c1,ok:1,t:[]}];
  let n=0; while((G.screen!=='fight'||G.phase!=='fight')&&n++<2000) S.step(G,[n%20===0?B.P:0,n%20===0?B.P:0]); return G; }
 const free=f=>ACTIONABLE[f.st]||(f.st==='atk'&&false);
 const MOVES={'5P':B.P,'2P':B.D|B.P,'5K':B.K,'2K':B.D|B.K,'3K':(B.D|B.R)|B.K,'6P':B.R|B.P,'6K':B.R|B.K,'QCF':B.S,'DP':B.D|B.S,'QCB':B.R|B.S,'SU':B.X};
