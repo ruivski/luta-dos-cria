@@ -5,7 +5,7 @@ import { audioInit } from '../audio/sfx.js';
 import { newGame } from '../game/state.js';
 import { NET } from '../net/rollback.js';
 import { fx } from '../render/core.js';
-import { STAGES } from '../render/stage.js';
+import { STAGES, stageThumb } from '../render/stage.js';
 import { pauseEl } from './pause.js';
 
 // ===================== MENU / MODOS =====================
@@ -33,8 +33,10 @@ document.getElementById('bFull').onclick=()=>{ if(document.fullscreenElement) do
 
 // escolha de mapa (o fundo do menu muda logo para se ver)
 const MAP_ART={rua:'linear-gradient(#3d1f58,#b8465a 55%,#f08a4b 70%,#2a1a12 72%)',escola:'linear-gradient(#efe4c8 0 30%,#24483a 30% 62%,#5f8f6e 62% 78%,#b9824e 78%)',parque:'linear-gradient(#3d8fe0,#8cc8f5 50%,#3f9a46 52% 74%,#5fae45 76%)'};
+// miniatura feita a partir do cenário verdadeiro (o gradiente fica de reserva)
+function mapArt(id){ const u=stageThumb(id); return u?`url(${u}) center/cover no-repeat, ${MAP_ART[id]}`:MAP_ART[id]; }
 const mapList=document.querySelector('#maps .map-list');
 function setStage(id){ app.stage=id; try{ localStorage.setItem('ldc.mapa',id); }catch(e){} drawMaps(); }
-function drawMaps(){ mapList.innerHTML=STAGES.map(s=>`<button class="map${app.stage===s.id?' sel':''}" role="radio" aria-checked="${app.stage===s.id}" data-id="${s.id}"><i style="background:${MAP_ART[s.id]}"></i><span>${s.name}</span></button>`).join(''); }
+function drawMaps(){ mapList.innerHTML=STAGES.map(s=>`<button class="map${app.stage===s.id?' sel':''}" role="radio" aria-checked="${app.stage===s.id}" data-id="${s.id}"><i style="background:${mapArt(s.id)}"></i><span>${s.name}</span></button>`).join(''); }
 mapList.onclick=e=>{ const b=e.target.closest('.map'); if(b) setStage(b.dataset.id); };
 drawMaps();
