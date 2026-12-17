@@ -39,6 +39,11 @@ export function keyChip(label,x,y,size){
  ctx.fillStyle='#8a5a00'; roundRect(x,y-h*0.78+3,w,h,5); ctx.fill();
  ctx.fillStyle='#ffcf3a'; roundRect(x,y-h*0.78,w,h,5); ctx.fill();
  ctx.fillStyle='#2a1200'; ctx.textAlign='center'; ctx.fillText(label,x+w/2,y); ctx.restore(); return w; }
+// palavra de direção (frente/baixo) com moldura amarela, sem enchimento
+export function dirChip(label,x,y,size){
+ ctx.save(); ctx.font=`700 ${size}px system-ui,Arial`; const w=ctx.measureText(label).width+size*0.9, h=size*1.55;
+ ctx.strokeStyle='#ffcf3a'; ctx.lineWidth=1.5; roundRect(x+0.75,y-h*0.78+0.75,w-1.5,h-1.5,5); ctx.stroke();
+ ctx.fillStyle='#ffcf3a'; ctx.textAlign='center'; ctx.fillText(label,x+w/2,y); ctx.restore(); return w; }
 export function roundRect(x,y,w,h,r){ ctx.beginPath(); ctx.moveTo(x+r,y); ctx.arcTo(x+w,y,x+w,y+h,r); ctx.arcTo(x+w,y+h,x,y+h,r); ctx.arcTo(x,y+h,x,y,r); ctx.arcTo(x,y,x+w,y,r); ctx.closePath(); }
 // linha "tecla(s) + texto" (para ajudas); devolve o x final
 export function keyLine(parts,x,y,size,col){
@@ -109,9 +114,9 @@ function selColumn(G,p,t,auto,online,need){
  metalText(c.name,ix,by+46,38,'left',soft);
  ctx.font='15px system-ui'; ctx.fillStyle='#f3e6d6'; ctx.textAlign='left'; wrapText(c.bio,ix,by+74,iw,19);
  ctx.font='800 13px system-ui'; ctx.fillStyle='#ffcf3a'; ctx.fillText('GOLPES ESPECIAIS',ix,by+150);
- const rows=[[[K.sp],'QCF'],[['frente',K.sp],'QCB'],[['baixo',K.sp],'DP'],[[K.su],'SU']];
+ const rows=[[[K.sp],'QCF'],[[K.sp,'frente'],'QCB'],[[K.sp,'baixo'],'DP'],[[K.su],'SU']];
  rows.forEach((r,k)=>{ const yy=by+180+k*32; let x=ix;
-  if(!isCpu){ for(const part of r[0]){ if(part==='frente'||part==='baixo'){ ctx.font='600 14px system-ui'; ctx.fillStyle='#d8c8b8'; ctx.fillText(part,x,yy); x+=ctx.measureText(part).width+4; ctx.fillText('+',x,yy); x+=12; } else for(const kk of part.split(' ou ')) x+=keyChip(kk,x,yy,14)+4; } }
+  if(!isCpu){ for(const part of r[0]){ if(part==='frente'||part==='baixo'){ ctx.font='600 14px system-ui'; ctx.fillStyle='#d8c8b8'; ctx.textAlign='left'; ctx.fillText('+',x+2,yy); x+=16; x+=dirChip(part,x,yy,14)+4; } else for(const kk of part.split(' ou ')) x+=keyChip(kk,x,yy,14)+4; } }
   ctx.font=(k===3?'900 italic ':'700 ')+'16px system-ui'; ctx.fillStyle=k===3?'#7cf6ff':'#fff'; ctx.fillText(c.sp[r[1]],isCpu?ix:ix+128,yy); });
  // estado / ajuda
  const hy=H-44;

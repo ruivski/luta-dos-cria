@@ -102,15 +102,16 @@ function drawOver(G){
  metalText('PLACAR  '+G.score[0]+' - '+G.score[1],W/2,532,28);
  if(G.pt<=100) return;
  const scheme=app.mode==='local'?null:KEY_LABELS.solo, k1=scheme?scheme.p:KEY_LABELS.p1.p+' ou '+KEY_LABELS.p2.p, k2=scheme?scheme.k:KEY_LABELS.p1.k+' ou '+KEY_LABELS.p2.k;
- const card=(x,keys,title,sub,hl)=>{ ctx.save(); ctx.fillStyle=hl?'rgba(255,207,58,0.14)':'rgba(255,255,255,0.07)'; ctx.strokeStyle=hl?'#ffcf3a':'rgba(255,255,255,0.35)'; ctx.lineWidth=3; roundRect(x,566,300,96,12); ctx.fill(); ctx.stroke();
+ const CW=280, X0=W/2-(3*CW+40)/2, cx=i=>X0+i*(CW+20);
+ const card=(x,keys,title,sub,hl)=>{ ctx.save(); ctx.fillStyle=hl?'rgba(255,207,58,0.14)':'rgba(255,255,255,0.07)'; ctx.strokeStyle=hl?'#ffcf3a':'rgba(255,255,255,0.35)'; ctx.lineWidth=3; roundRect(x,566,CW,96,12); ctx.fill(); ctx.stroke();
   let kx=x+22; for(const k of keys.split(' ou ')) kx+=keyChip(k,kx,622,24)+6;
   ctx.font='900 italic 24px system-ui'; ctx.fillStyle='#fff'; ctx.textAlign='left'; ctx.fillText(title,kx+10,610); ctx.font='600 16px system-ui'; ctx.fillStyle='#d8c8b8'; ctx.fillText(sub,kx+10,636); ctx.restore(); };
  const online=app.mode==='host'||app.mode==='guest', rm=G.rm||[0,0];
  if(online){ const me=NET.me, mine=rm[me], his=rm[1-me];
-  card(W/2-316,k1,'DESFORRA','mesmos lutadores',mine!==2); card(W/2+16,k2,'OUTROS','voltar à escolha',mine===2);
+  card(cx(0),k1,'DESFORRA','mesmos lutadores',mine!==2); card(cx(1),k2,'OUTROS','voltar à escolha',mine===2); card(cx(2),'Esc','MENU','sair do online',false);
   ctx.font='700 18px system-ui'; ctx.textAlign='center';
   ctx.fillStyle=mine?'#4f4':'#ffcf3a'; ctx.fillText(mine?('Escolheste '+(mine===1?'desforra':'outros')+' · '+(his?'o amigo também já escolheu':'à espera do amigo...')):(his?'O amigo quer '+(his===1?'desforra':'escolher outros')+'!':'Os dois têm de escolher'),W/2,700); return; }
- card(W/2-316,k1,'DESFORRA','mesmos lutadores',true);
- card(W/2+16,k2,'OUTROS','voltar à escolha',false);
- ctx.font='600 14px system-ui'; ctx.fillStyle='rgba(255,255,255,0.55)'; ctx.textAlign='center'; ctx.fillText('Esc para pausa ou sair',W/2,692);
+ card(cx(0),k1,'DESFORRA','mesmos lutadores',true);
+ card(cx(1),k2,'OUTROS','voltar à escolha',false);
+ card(cx(2),'Esc','MENU','menu principal',false);
 }

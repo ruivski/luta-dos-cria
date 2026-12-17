@@ -36,11 +36,14 @@
   <aside id="help" class="card" aria-label="Controlos">
    <h3>CONTROLOS</h3>
    <div class="keys">
-    <span><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd></span><span>mexer · saltar · agachar</span>
+    <span><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd></span><span>mexer, saltar e agachar</span>
     <span><kbd>J</kbd></span><span>soco</span>
     <span><kbd>K</kbd></span><span>pontapé</span>
-    <span><kbd>L</kbd></span><span>especial <em>(sozinho, frente + L, baixo + L)</em></span>
-    <span><kbd>Shift</kbd></span><span>defender <em>(+ frente/trás para rolar)</em></span>
+    <span><kbd>L</kbd></span><span>especial</span>
+    <span><kbd>L</kbd><i>+</i><kbd class="dir">frente</kbd></span><span>2.º especial</span>
+    <span><kbd>L</kbd><i>+</i><kbd class="dir">baixo</kbd></span><span>3.º especial</span>
+    <span><kbd>Shift</kbd></span><span>defender <em>(mesmo a tempo: parry)</em></span>
+    <span><kbd>Shift</kbd><i>+</i><kbd class="dir">frente</kbd><i>/</i><kbd class="dir">trás</kbd></span><span>rolar</span>
     <span><kbd>R</kbd><i>ou</i><kbd>I</kbd></span><span>super <em>(com a barra cheia)</em></span>
     <span><kbd>E</kbd><i>ou</i><kbd>U</kbd></span><span>arremesso <em>(encostado ao outro)</em></span>
     <span><kbd>Esc</kbd></span><span>pausa</span>
@@ -65,7 +68,7 @@
   <div class="tkeys">
    <div><span><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd></span><b>Mexer</b><small>W salta, S agacha</small></div>
    <div><span><kbd>J</kbd><kbd>K</kbd></span><b>Soco e pontapé</b><small>carrega várias vezes para combos</small></div>
-   <div><span><kbd>L</kbd></span><b>Especial</b><small>sozinho, frente + L ou baixo + L</small></div>
+   <div><span><kbd>L</kbd></span><b>Especial</b><small>sozinho, ou com <kbd class="dir">frente</kbd> / <kbd class="dir">baixo</kbd></small></div>
    <div><span><kbd>Shift</kbd></span><b>Defender</b><small>mesmo a tempo faz parry</small></div>
    <div><span><kbd>R</kbd><kbd>I</kbd></span><b>Super</b><small>quando a barra azul enche</small></div>
   </div>
@@ -78,24 +81,27 @@
   <h2>PAUSA</h2>
   <div id="pOnline" class="warn hidden">Online o jogo não pára: o teu amigo continua a jogar.</div>
   <table id="pSolo" class="ctl">
-   <tr><td>Mexer · saltar · agachar</td><td><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd></td></tr>
-   <tr><td>Soco · pontapé</td><td><kbd>J</kbd> · <kbd>K</kbd></td></tr>
-   <tr><td>Especial</td><td><kbd>L</kbd> · frente + <kbd>L</kbd> · baixo + <kbd>L</kbd></td></tr>
+   <tr><td>Mexer, saltar e agachar</td><td><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd></td></tr>
+   <tr><td>Soco</td><td><kbd>J</kbd></td></tr>
+   <tr><td>Pontapé</td><td><kbd>K</kbd></td></tr>
+   <tr><td>Especial</td><td><span class="cmbs"><span class="cmb"><kbd>L</kbd></span><span class="cmb"><kbd>L</kbd><i>+</i><kbd class="dir">frente</kbd></span><span class="cmb"><kbd>L</kbd><i>+</i><kbd class="dir">baixo</kbd></span></span></td></tr>
    <tr><td>Defender <small>(parry se for mesmo a tempo)</small></td><td><kbd>Shift</kbd></td></tr>
-   <tr><td>Rolar</td><td><kbd>Shift</kbd> + frente/trás</td></tr>
-   <tr><td>Super <small>(barra cheia)</small></td><td><kbd>R</kbd> ou <kbd>I</kbd></td></tr>
-   <tr><td>Arremesso <small>(encostado)</small></td><td><kbd>E</kbd> ou <kbd>U</kbd></td></tr>
-   <tr><td>Bocas</td><td><kbd>1</kbd> a <kbd>4</kbd></td></tr>
+   <tr><td>Rolar</td><td><span class="cmbs"><span class="cmb"><kbd>Shift</kbd><i>+</i><kbd class="dir">frente</kbd><i>/</i><kbd class="dir">trás</kbd></span></span></td></tr>
+   <tr><td>Super <small>(barra cheia)</small></td><td><kbd>R</kbd><i>ou</i><kbd>I</kbd></td></tr>
+   <tr><td>Arremesso <small>(encostado)</small></td><td><kbd>E</kbd><i>ou</i><kbd>U</kbd></td></tr>
+   <tr><td>Bocas</td><td><kbd>1</kbd><i>a</i><kbd>4</kbd></td></tr>
   </table>
   <table id="pLocal" class="ctl hidden">
    <tr><th></th><th>Jogador 1</th><th>Jogador 2</th></tr>
-   <tr><td>Mexer · saltar · agachar</td><td><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd></td><td>setas</td></tr>
-   <tr><td>Soco · pontapé</td><td><kbd>F</kbd> · <kbd>G</kbd></td><td><kbd>,</kbd> · <kbd>.</kbd></td></tr>
-   <tr><td>Especial</td><td><kbd>H</kbd> · frente + <kbd>H</kbd> · baixo + <kbd>H</kbd></td><td><kbd>-</kbd> · frente + <kbd>-</kbd> · baixo + <kbd>-</kbd></td></tr>
-   <tr><td>Defender · rolar</td><td><kbd>Shift esq.</kbd> (+ frente/trás)</td><td><kbd>Shift dir.</kbd> (+ frente/trás)</td></tr>
+   <tr><td>Mexer, saltar e agachar</td><td><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd></td><td><kbd>←</kbd><kbd>↑</kbd><kbd>↓</kbd><kbd>→</kbd></td></tr>
+   <tr><td>Soco</td><td><kbd>F</kbd></td><td><kbd>,</kbd></td></tr>
+   <tr><td>Pontapé</td><td><kbd>G</kbd></td><td><kbd>.</kbd></td></tr>
+   <tr><td>Especial</td><td><span class="cmbs"><span class="cmb"><kbd>H</kbd></span><span class="cmb"><kbd>H</kbd><i>+</i><kbd class="dir">frente</kbd></span><span class="cmb"><kbd>H</kbd><i>+</i><kbd class="dir">baixo</kbd></span></span></td><td><span class="cmbs"><span class="cmb"><kbd>-</kbd></span><span class="cmb"><kbd>-</kbd><i>+</i><kbd class="dir">frente</kbd></span><span class="cmb"><kbd>-</kbd><i>+</i><kbd class="dir">baixo</kbd></span></span></td></tr>
+   <tr><td>Defender</td><td><kbd>Shift esq.</kbd></td><td><kbd>Shift dir.</kbd></td></tr>
+   <tr><td>Rolar</td><td><span class="cmbs"><span class="cmb"><kbd>Shift esq.</kbd><i>+</i><kbd class="dir">frente</kbd><i>/</i><kbd class="dir">trás</kbd></span></span></td><td><span class="cmbs"><span class="cmb"><kbd>Shift dir.</kbd><i>+</i><kbd class="dir">frente</kbd><i>/</i><kbd class="dir">trás</kbd></span></span></td></tr>
    <tr><td>Super</td><td><kbd>R</kbd></td><td><kbd>L</kbd></td></tr>
    <tr><td>Arremesso</td><td><kbd>E</kbd></td><td><kbd>K</kbd></td></tr>
-   <tr><td>Bocas</td><td><kbd>1</kbd> a <kbd>4</kbd></td><td><kbd>7</kbd> a <kbd>0</kbd></td></tr>
+   <tr><td>Bocas</td><td><kbd>1</kbd><i>a</i><kbd>4</kbd></td><td><kbd>7</kbd><i>a</i><kbd>0</kbd></td></tr>
   </table>
   <div class="btns"><button class="btn" id="pResume">Continuar (Esc)</button><button class="btn alt" id="pQuit">Sair para o menu</button>
    <span id="pConfirm" class="hidden confirm"><b>Sair mesmo? O combate perde-se.</b><button class="btn" id="pYes">Sim, sair</button><button class="btn alt" id="pNo">Não</button></span></div>
@@ -125,17 +131,17 @@
   <div class="basics">
    <div class="tile"><h4>Defender</h4><p>Segura <kbd>Shift</kbd> (ou <kbd>Espaço</kbd>). Carregar mesmo antes do golpe faz <b>PARRY</b> e o outro fica atordoado. Se defenderes demais, a barra de guarda parte-se.</p></div>
    <div class="tile"><h4>Combos automáticos</h4><p><kbd>J</kbd> <kbd>J</kbd> <kbd>J</kbd>: o último atira o adversário ao ar. <kbd>K</kbd> <kbd>K</kbd>: pontapé rodado que o deita.</p></div>
-   <div class="tile"><h4>Especiais</h4><p><kbd>L</kbd> sozinho, frente + <kbd>L</kbd> ou baixo + <kbd>L</kbd>. Depois de acertar um soco ou pontapé podes carregar logo no <kbd>L</kbd>.</p></div>
+   <div class="tile"><h4>Especiais</h4><p><span class="cmbs"><span class="cmb"><kbd>L</kbd></span><span class="cmb"><kbd>L</kbd><i>+</i><kbd class="dir">frente</kbd></span><span class="cmb"><kbd>L</kbd><i>+</i><kbd class="dir">baixo</kbd></span></span> Depois de acertar um soco ou pontapé podes carregar logo no <kbd>L</kbd>.</p></div>
    <div class="tile"><h4>Super</h4><p>Com uma barra azul cheia carrega <kbd>R</kbd> ou <kbd>I</kbd>. A barra enche a bater e a levar.</p></div>
    <div class="tile"><h4>Arremesso</h4><p>Encostado ao outro: <kbd>E</kbd> ou <kbd>U</kbd>. Passa pela defesa. Para escapar, carrega logo também.</p></div>
-   <div class="tile"><h4>Rolar e correr</h4><p><kbd>Shift</kbd> + frente/trás rola e passa pelo adversário. Duas vezes frente/trás para correr ou recuar.</p></div>
+   <div class="tile"><h4>Rolar e correr</h4><p><kbd>Shift</kbd><i>+</i><kbd class="dir">frente</kbd> ou <kbd class="dir">trás</kbd> rola e passa pelo adversário. Duas vezes <kbd class="dir">frente</kbd> ou <kbd class="dir">trás</kbd> para correr ou recuar.</p></div>
   </div>
   <h3>Os lutadores</h3>
   <div id="charCards" class="chars"></div>
   <h3>2 jogadores no mesmo PC</h3>
   <div class="two">
-   <div class="tile p1"><h4>Jogador 1</h4><p><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> mexer · <kbd>F</kbd> soco · <kbd>G</kbd> pontapé · <kbd>H</kbd> especial · <kbd>R</kbd> super · <kbd>E</kbd> arremesso · <kbd>Shift esq.</kbd> defender</p></div>
-   <div class="tile p2"><h4>Jogador 2</h4><p>setas mexer · <kbd>,</kbd> soco · <kbd>.</kbd> pontapé · <kbd>-</kbd> especial · <kbd>L</kbd> super · <kbd>K</kbd> arremesso · <kbd>Shift dir.</kbd> defender</p></div>
+   <div class="tile p1"><h4>Jogador 1</h4><dl class="klist"><dt><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd></dt><dd>mexer</dd><dt><kbd>F</kbd></dt><dd>soco</dd><dt><kbd>G</kbd></dt><dd>pontapé</dd><dt><kbd>H</kbd></dt><dd>especial</dd><dt><kbd>R</kbd></dt><dd>super</dd><dt><kbd>E</kbd></dt><dd>arremesso</dd><dt><kbd>Shift esq.</kbd></dt><dd>defender</dd></dl></div>
+   <div class="tile p2"><h4>Jogador 2</h4><dl class="klist"><dt><kbd>←</kbd><kbd>↑</kbd><kbd>↓</kbd><kbd>→</kbd></dt><dd>mexer</dd><dt><kbd>,</kbd></dt><dd>soco</dd><dt><kbd>.</kbd></dt><dd>pontapé</dd><dt><kbd>-</kbd></dt><dd>especial</dd><dt><kbd>L</kbd></dt><dd>super</dd><dt><kbd>K</kbd></dt><dd>arremesso</dd><dt><kbd>Shift dir.</kbd></dt><dd>defender</dd></dl></div>
   </div>
   <p class="note">Os quatro têm a mesma vida, velocidade e força. Só muda o estilo.</p>
  </div>

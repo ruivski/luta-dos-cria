@@ -2,7 +2,7 @@
 import { CHARS } from '../game/characters.js';
 import { FACES } from '../data/faces.js';
 
-const ROWS = [['QCF', '<kbd>L</kbd>'], ['QCB', 'frente + <kbd>L</kbd>'], ['DP', 'baixo + <kbd>L</kbd>'], ['SU', '<kbd>R</kbd> ou <kbd>I</kbd>']];
+const ROWS = [['QCF', '<kbd>L</kbd>'], ['QCB', '<kbd>L</kbd><i>+</i><kbd class="dir">frente</kbd>'], ['DP', '<kbd>L</kbd><i>+</i><kbd class="dir">baixo</kbd>'], ['SU', '<kbd>R</kbd><i>ou</i><kbd>I</kbd>']];
 const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 
 export function initMovesPanel() {
