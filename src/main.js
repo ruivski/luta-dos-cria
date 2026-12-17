@@ -7,8 +7,10 @@ import './net/lobby.js';
 import './app/loop.js';
 
 import { initAccount } from './ui/account.js';
+import { initMovesPanel } from './ui/moves.js';
 import { installTestHooks } from './app/test-hooks.js';
 import { startLoop } from './app/loop.js';
 installTestHooks();
 initAccount();
+initMovesPanel();
 startLoop();

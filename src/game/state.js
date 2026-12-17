@@ -19,7 +19,7 @@ export function newGame(mode,seed,opt){
   freeze:0, frz:-1, slow:0, rw:-1, champ:-1, adv:null, fa:null, pid:0, roll:0, score:[0,0]};
 }
 // lutador em campo do jogador i (no modo dupla vai pela ordem escolhida)
-export function charOf(G,i){ const s=G.sel[i]; return G.team&&s.t.length===2?s.t[Math.min(G.di[i],1)]:s.i; }
+export function charOf(G,i){ const s=G.sel[i]; return s.t.length?s.t[Math.min(G.di[i],s.t.length-1)]:s.i; }
 export function startRound(G){
  const w=G.p.length?[G.p[0].wins,G.p[1].wins]:[0,0];
  G.p=[newFighter(charOf(G,0),0),newFighter(charOf(G,1),1)];

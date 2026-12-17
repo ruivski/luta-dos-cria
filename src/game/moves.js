@@ -4,20 +4,21 @@ import { CHARS } from './characters.js';
 // ---------- golpes ----------
 // s=frame do 1º activo, a=frames activos, r=recuperação, dmg (vida=1000), hs=hitstun, bs=blockstun, lv=nível (hitstop/efeito)
 // g: 'm' meio, 'l' baixo, 'h' alto. box=[x0,y0,x1,y1] relativo aos pés, x para a frente
+// v5.1: alcance dos normais aumentado ~25 px para o soco/pontapé valerem a pena contra os especiais
 export const NORMALS={
- '5P':{nm:'Soco',s:4,a:3,r:8,dmg:40,hs:15,bs:10,lv:0,g:'m',box:[18,-172,98,-136],push:5,cn:'sp',ch:['5P2','2P','5K','2K','6K'],an:'jab'},
- '5P2':{nm:'Direto',s:5,a:3,r:10,dmg:45,hs:17,bs:11,lv:1,g:'m',box:[18,-176,108,-138],push:6,cn:'sp',ch:['AP3','5K','6K','2K'],an:'cross'},
- 'AP3':{nm:'Gancho',s:7,a:4,r:22,dmg:85,hs:24,bs:14,lv:2,g:'m',box:[10,-230,96,-120],push:8,cn:'sp',an:'upcut',launch:-12.5},
- '2P':{nm:'Soco baixo',s:4,a:2,r:8,dmg:32,hs:13,bs:9,lv:0,g:'m',box:[18,-112,92,-80],push:5,cn:'sp',ch:['2P','5P','2K','5K'],an:'cjab',crouch:1},
- '5K':{nm:'Pontapé',s:8,a:3,r:15,dmg:70,hs:19,bs:13,lv:1,g:'m',box:[28,-124,124,-82],push:7,cn:'sp',ch:['5K2','6K'],an:'kick'},
- '5K2':{nm:'Pontapé rodado',s:9,a:4,r:20,dmg:85,hs:22,bs:14,lv:2,g:'m',box:[24,-190,132,-110],push:10,cn:'sp',an:'roundhouse',kd:1},
- '2K':{nm:'Pontapé baixo',s:6,a:3,r:14,dmg:50,hs:16,bs:12,lv:1,g:'l',box:[26,-36,124,0],push:7,cn:'sp',ch:[],an:'low',crouch:1},
- '3K':{nm:'Rasteira',s:10,a:4,r:24,dmg:85,hs:20,bs:14,lv:2,g:'l',box:[24,-34,140,0],push:8,cn:'sp',ch:[],an:'sweep',crouch:1,kd:1},
- '6P':{nm:'Martelada',s:19,a:3,r:17,dmg:80,hs:20,bs:12,lv:1,g:'h',box:[22,-214,104,-120],push:6,cn:null,an:'over',vx:[[3,17,2.4]]},
- '6K':{nm:'Pontapé forte',s:12,a:4,r:20,dmg:100,hs:24,bs:14,lv:2,g:'m',box:[30,-196,134,-124],push:10,cn:'su',an:'hkick',launch:-13.5},
- 'jP':{nm:'Soco aéreo',s:5,a:7,r:4,dmg:56,hs:17,bs:11,lv:1,g:'h',box:[8,-170,88,-100],push:5,air:1,an:'apunch'},
- 'jK':{nm:'Pontapé aéreo',s:7,a:8,r:4,dmg:70,hs:18,bs:12,lv:1,g:'h',box:[6,-112,100,-46],push:6,air:1,an:'akick'},
- 'TH':{nm:'Agarrão',s:5,a:3,r:24,throw:1,dmg:120,box:[0,-180,96,0],an:'grab'},
+ '5P':{nm:'Soco',s:4,a:3,r:8,dmg:40,hs:15,bs:10,lv:0,g:'m',box:[18,-172,128,-136],push:5,cn:'sp',ch:['5P2','2P','5K','2K','6K'],an:'jab'},
+ '5P2':{nm:'Direto',s:5,a:3,r:10,dmg:45,hs:17,bs:11,lv:1,g:'m',box:[18,-176,138,-138],push:6,cn:'sp',ch:['AP3','5K','6K','2K'],an:'cross'},
+ 'AP3':{nm:'Gancho',s:7,a:4,r:22,dmg:85,hs:24,bs:14,lv:2,g:'m',box:[10,-230,112,-120],push:8,cn:'sp',an:'upcut',launch:-12.5},
+ '2P':{nm:'Soco baixo',s:4,a:2,r:8,dmg:32,hs:13,bs:9,lv:0,g:'m',box:[18,-112,118,-80],push:5,cn:'sp',ch:['2P','5P','2K','5K'],an:'cjab',crouch:1},
+ '5K':{nm:'Pontapé',s:8,a:3,r:15,dmg:70,hs:19,bs:13,lv:1,g:'m',box:[28,-124,150,-82],push:7,cn:'sp',ch:['5K2','6K'],an:'kick'},
+ '5K2':{nm:'Pontapé rodado',s:9,a:4,r:20,dmg:85,hs:22,bs:14,lv:2,g:'m',box:[24,-190,158,-110],push:10,cn:'sp',an:'roundhouse',kd:1},
+ '2K':{nm:'Pontapé baixo',s:6,a:3,r:14,dmg:50,hs:16,bs:12,lv:1,g:'l',box:[26,-36,148,0],push:7,cn:'sp',ch:[],an:'low',crouch:1},
+ '3K':{nm:'Rasteira',s:10,a:4,r:24,dmg:85,hs:20,bs:14,lv:2,g:'l',box:[24,-34,162,0],push:8,cn:'sp',ch:[],an:'sweep',crouch:1,kd:1},
+ '6P':{nm:'Martelada',s:19,a:3,r:17,dmg:80,hs:20,bs:12,lv:1,g:'h',box:[22,-214,124,-120],push:6,cn:null,an:'over',vx:[[3,17,2.4]]},
+ '6K':{nm:'Pontapé forte',s:12,a:4,r:20,dmg:100,hs:24,bs:14,lv:2,g:'m',box:[30,-196,156,-124],push:10,cn:'su',an:'hkick',launch:-13.5},
+ 'jP':{nm:'Soco aéreo',s:5,a:7,r:4,dmg:56,hs:17,bs:11,lv:1,g:'h',box:[8,-170,108,-100],push:5,air:1,an:'apunch'},
+ 'jK':{nm:'Pontapé aéreo',s:7,a:8,r:4,dmg:70,hs:18,bs:12,lv:1,g:'h',box:[6,-112,122,-46],push:6,air:1,an:'akick'},
+ 'TH':{nm:'Arremesso',s:5,a:3,r:24,throw:1,dmg:120,box:[0,-180,96,0],an:'grab'},
 };
 // Os 3 têm o mesmo "esqueleto" de golpes (projéctil, anti-aéreo, avanço, super) com o mesmo valor; muda o estilo.
 export const SPECIALS={

@@ -28,12 +28,13 @@ export const BINDINGS = {
   ],
 };
 
-// Texto das teclas para os ecrãs de ajuda (seleção, pausa).
+// Texto das teclas para os ecrãs de ajuda (seleção, pausa). As alternativas (F G H, Espaço) funcionam na mesma.
 export const KEY_LABELS = {
-  solo: { sp: 'L', fsp: 'frente + L', dsp: 'baixo + L', su: 'I', g: 'Espaço', grab: 'U', pick: 'A / D escolher · J confirmar · I trocar cor' },
-  p1:   { sp: 'H', fsp: 'frente + H', dsp: 'baixo + H', su: 'R', g: 'Shift esq.', grab: 'E', pick: 'A / D escolher · F confirmar · R trocar cor' },
-  p2:   { sp: '-', fsp: 'frente + -', dsp: 'baixo + -', su: 'L', g: 'Shift dir.', grab: 'K', pick: '← / → escolher · , confirmar · L trocar cor' },
+  solo: { p: 'J', k: 'K', sp: 'L', su: 'R ou I', grab: 'E ou U', g: 'Shift', left: 'A', right: 'D', down: 'S' },
+  p1:   { p: 'F', k: 'G', sp: 'H', su: 'R', grab: 'E', g: 'Shift esq.', left: 'A', right: 'D', down: 'S' },
+  p2:   { p: ',', k: '.', sp: '-', su: 'L', grab: 'K', g: 'Shift dir.', left: '←', right: '→', down: '↓' },
 };
+export const keyScheme = (mode, side) => (mode === 'local' ? (side ? 'p2' : 'p1') : 'solo');
 
 export function readKeys(scheme) {
   let k = 0;

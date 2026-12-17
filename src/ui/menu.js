@@ -22,6 +22,10 @@ document.querySelectorAll('[data-cpu]').forEach(b=>b.onclick=()=>{ app.cpuLevel=
 document.getElementById('bMoves').onclick=()=>document.getElementById('moves').classList.toggle('hidden');
 document.getElementById('bMovesClose').onclick=()=>document.getElementById('moves').classList.add('hidden');
 
-// Modo dupla: cada jogador escolhe 2 lutadores; quando um cai, entra o outro (vale para CPU, 2 jogadores e online)
-const bTeam=document.getElementById('bTeam');
-bTeam.onclick=()=>{ app.team=!app.team; bTeam.setAttribute('aria-pressed',String(app.team)); bTeam.textContent='Modo dupla: '+(app.team?'LIGADO':'desligado'); bTeam.classList.toggle('alt',!app.team); };
+// Modo: duas caixas (Normal / Dupla). Vale para CPU, mesmo PC e online (quem cria a sala decide).
+const modeCards=[...document.querySelectorAll('.mode-card')];
+function setTeam(on){ app.team=on; modeCards.forEach(b=>{ const sel=(b.dataset.team==='1')===on; b.classList.toggle('sel',sel); b.setAttribute('aria-checked',String(sel)); }); }
+modeCards.forEach(b=>b.onclick=()=>setTeam(b.dataset.team==='1'));
+
+// Ecrã inteiro (o mesmo que F11)
+document.getElementById('bFull').onclick=()=>{ if(document.fullscreenElement) document.exitFullscreen(); else document.documentElement.requestFullscreen().catch(()=>{}); };

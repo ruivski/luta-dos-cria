@@ -14,7 +14,8 @@ import { ALT, drawEmotes, setAlt } from './fighter.js';
 import { bigText, drawAnnounce, drawHud, drawPopups, drawSuperFx } from './hud.js';
 import { drawProj } from './projectiles.js';
 import { drawFighterWorld, drawSofia, drawTrails } from './props.js';
-import { drawSelect, drawVS, metalText } from './screens.js';
+import { drawSelect, drawVS, keyChip, metalText, roundRect } from './screens.js';
+import { KEY_LABELS } from '../input/controls.js';
 import { LAY, buildStage, drawStage, setWorld } from './stage.js';
 
 // ===================== RENDER PRINCIPAL =====================
@@ -45,14 +46,10 @@ export function render(G){
  if(fx.flashW>0){ ctx.fillStyle=`rgba(255,255,255,${fx.flashW})`; ctx.fillRect(0,0,W,H); fx.flashW*=0.86; if(fx.flashW<0.02) fx.flashW=0; }
  drawSuperFx(G);
  if(fx.koFlash>0){ ctx.fillStyle=`rgba(255,240,220,${fx.koFlash*0.7})`; ctx.fillRect(0,0,W,H); fx.koFlash*=0.9; if(fx.koFlash<0.02) fx.koFlash=0; }
- drawHud(G);
- drawAnnounce(G);
- drawKoTags(G);
+ if(G.screen!=='over'){ drawHud(G); drawAnnounce(G); drawKoTags(G); }
  if(G.train) drawTraining(G);
  if(app.mode==='host'||app.mode==='guest') drawNetInfo();
- if(G.screen==='over'){ ctx.setTransform(1,0,0,1,0,0); ctx.fillStyle='rgba(0,0,0,0.6)'; ctx.fillRect(0,0,W,H); const c=CHARS[G.p[G.champ].c];
-  const im=IMG[c.id]; if(im.naturalWidth){ const h=300,w=h*im.naturalWidth/im.naturalHeight; ctx.drawImage(im,W/2-w/2,110,w,h); }
-  bigText(c.name+' É O MAIOR CRIA',480,64); ctx.font='18px system-ui'; ctx.fillStyle='#ddd'; ctx.textAlign='center'; metalText('PLACAR '+G.score[0]+' - '+G.score[1],W/2,590,30); if(G.pt>100) ctx.fillText('Soco ou Enter: desforra com os mesmos · Pontapé: escolher outros · Esc: pausa',W/2,540); }
+ if(G.screen==='over') drawOver(G);
 }
 
 export function drawKoTags(G){ if(!fx.koTags||!fx.koTags.list.length) return; const age=(performance.now()-fx.koTags.t0)/1000; if(age>4.5||G.phase!=='ko'){ if(G.phase!=='ko') fx.koTags=null; return; }
@@ -89,4 +86,26 @@ export function logInput(k,f){
  const last=INPUTLOG[INPUTLOG.length-1];
  if(last&&last.raw===k){ return; }
  INPUTLOG.push({s,raw:k}); if(INPUTLOG.length>14) INPUTLOG.shift();
+}
+
+// Fim da partida: só o vencedor, o placar e as duas opções (desforra / escolher outros), bem legíveis.
+function drawOver(G){
+ ctx.setTransform(1,0,0,1,0,0); const t=performance.now()/1000, a=Math.min(1,G.pt/25);
+ ctx.fillStyle=`rgba(6,2,10,${0.82*a})`; ctx.fillRect(0,0,W,H);
+ const c=CHARS[G.p[G.champ].c], col=G.champ?'#ff4a3a':'#3a9dff';
+ ctx.save(); ctx.globalAlpha=a;
+ const gl=ctx.createRadialGradient(W/2,230,20,W/2,230,260); gl.addColorStop(0,G.champ?'rgba(255,80,50,0.45)':'rgba(60,140,255,0.45)'); gl.addColorStop(1,'rgba(0,0,0,0)'); ctx.fillStyle=gl; ctx.fillRect(0,0,W,H);
+ const im=IMG[c.id]; if(im.naturalWidth){ const h=290+Math.sin(t*2)*4,w=h*im.naturalWidth/im.naturalHeight; ctx.shadowColor=col; ctx.shadowBlur=40; ctx.drawImage(im,W/2-w/2,70,w,h); ctx.shadowBlur=0; }
+ ctx.restore();
+ bigText(c.name+' É O MAIOR CRIA',440,58);
+ ctx.font='italic 600 22px system-ui'; ctx.fillStyle='#f3e6d6'; ctx.textAlign='center'; ctx.fillText('"'+c.win+'"',W/2,484);
+ metalText('PLACAR  '+G.score[0]+' - '+G.score[1],W/2,532,28);
+ if(G.pt<=100) return;
+ const scheme=app.mode==='local'?null:KEY_LABELS.solo, k1=scheme?scheme.p:KEY_LABELS.p1.p+' ou '+KEY_LABELS.p2.p, k2=scheme?scheme.k:KEY_LABELS.p1.k+' ou '+KEY_LABELS.p2.k;
+ const card=(x,keys,title,sub,hl)=>{ ctx.save(); ctx.fillStyle=hl?'rgba(255,207,58,0.14)':'rgba(255,255,255,0.07)'; ctx.strokeStyle=hl?'#ffcf3a':'rgba(255,255,255,0.35)'; ctx.lineWidth=3; roundRect(x,566,300,96,12); ctx.fill(); ctx.stroke();
+  let kx=x+22; for(const k of keys.split(' ou ')) kx+=keyChip(k,kx,622,24)+6;
+  ctx.font='900 italic 24px system-ui'; ctx.fillStyle='#fff'; ctx.textAlign='left'; ctx.fillText(title,kx+10,610); ctx.font='600 16px system-ui'; ctx.fillStyle='#d8c8b8'; ctx.fillText(sub,kx+10,636); ctx.restore(); };
+ card(W/2-316,k1,'DESFORRA','mesmos lutadores',true);
+ card(W/2+16,k2,'OUTROS','voltar à escolha',false);
+ ctx.font='600 14px system-ui'; ctx.fillStyle='rgba(255,255,255,0.55)'; ctx.textAlign='center'; ctx.fillText('Esc para pausa ou sair',W/2,692);
 }

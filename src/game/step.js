@@ -25,27 +25,28 @@ export function step(G,inp){
  const pressed=[inp[0]&~G.pi[0], inp[1]&~G.pi[1]];
  G.pi=[inp[0],inp[1]];
  if(G.screen==='select'){
-  const auto=G.mode==='cpu'||G.mode==='train';
+  // Escolha estilo "cada um no seu lado": mexe o cursor, soco escolhe (2x no modo dupla), pontapé desfaz.
+  // Quando os dois estão prontos, o jogador 1 (ou quem criou a sala online) carrega no soco para COMEÇAR.
+  const auto=G.mode==='cpu'||G.mode==='train', need=G.team?2:1;
   for(let i=0;i<2;i++){
    const s=G.sel[i]; if(auto&&i===1) continue;
-   if(s.ok){ if(pressed[i]&B.X){ s.ok=0; if(G.team) s.t.pop(); ev(G,{k:'ui'}); } continue; }
-   if(G.team&&s.t.length&&(pressed[i]&B.X)){ s.t.pop(); ev(G,{k:'ui'}); continue; }
+   if(pressed[i]&B.K){ if(s.t.length){ s.t.pop(); s.ok=0; ev(G,{k:'ui'}); } continue; }
+   if(s.ok) continue;
    if(pressed[i]&B.L){ s.i=(s.i+CHARS.length-1)%CHARS.length; ev(G,{k:'ui'}); }
    if(pressed[i]&B.R){ s.i=(s.i+1)%CHARS.length; ev(G,{k:'ui'}); }
-   if(pressed[i]&(B.P|B.K|B.ENT)){
-    if(G.team){ if(s.t.includes(s.i)) continue; s.t.push(s.i); ev(G,{k:'pick',c:s.i,i});
-     if(s.t.length<2){ s.i=(s.i+1)%CHARS.length; continue; } }
-    else ev(G,{k:'pick',c:s.i,i});
-    s.ok=1; }
+   if(pressed[i]&(B.P|B.ENT)&&!s.t.includes(s.i)){ s.t.push(s.i); ev(G,{k:'pick',c:s.i,i});
+    if(s.t.length>=need){ s.ok=1; G.pt=0; } else s.i=(s.i+1)%CHARS.length; }
   }
   // contra o computador: depois de escolheres, sorteio do adversário
   if(auto){ const s=G.sel[1];
    if(G.sel[0].ok&&!s.ok){ G.roll=(G.roll||0)+1; const iv=2+Math.floor(G.roll/14);
     if(G.roll%iv===0){ s.i=(s.i+1)%CHARS.length; ev(G,{k:'tick'}); }
-    if(G.roll>=90){ s.i=Math.floor(rnd(G)*CHARS.length); s.ok=1; ev(G,{k:'pick',c:s.i,i:1});
-     if(G.team){ s.t=[s.i,(s.i+1+Math.floor(rnd(G)*(CHARS.length-1)))%CHARS.length]; } } }
+    if(G.roll>=90){ s.i=Math.floor(rnd(G)*CHARS.length); s.t=[s.i]; if(G.team) s.t.push((s.i+1+Math.floor(rnd(G)*(CHARS.length-1)))%CHARS.length);
+     s.ok=1; G.pt=0; ev(G,{k:'pick',c:s.i,i:1}); } }
    if(!G.sel[0].ok){ G.roll=0; s.ok=0; s.t=[]; } }
-  if(G.sel[0].ok&&G.sel[1].ok){ G.pt++; if(G.pt>40){ G.screen='vs'; G.pt=0; ev(G,{k:'vs'}); } } else G.pt=0;
+  if(G.sel[0].ok&&G.sel[1].ok){ G.pt++;
+   if(G.pt>20&&(pressed[0]&(B.P|B.ENT))){ G.screen='vs'; G.pt=0; ev(G,{k:'vs'}); } }
+  else G.pt=0;
   return;
  }
  if(G.screen==='vs'){ G.pt++; if(G.pt>170||(G.pt>45&&((pressed[0]|pressed[1])&(B.P|B.K|B.ENT)))){ G.screen='fight'; G.round=1; G.p=[]; startRound(G); } return; }
