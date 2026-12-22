@@ -16,3 +16,16 @@ const [g1,s1]=run(1,40000); const [g2]=run(1,40000);
 const ok=JSON.stringify(g1)===JSON.stringify(g2);
 console.log(s1);
 console.log(ok?'determinista OK':'DESYNC'); if(!ok) process.exit(1);
+// todos os lutadores: cada um usa os especiais e o super, e o combate repete-se igual (com rollback a meio)
+{ const {B,CHARS}=S, K=[B.S,B.D|B.S,B.R|B.S,B.L|B.S,B.X,B.P,B.K,B.U|B.R,B.G,0];
+ for(let c=0;c<CHARS.length;c++){
+  const play=rb=>{ let r=c+5; const R=()=>{ r=(r+0x6D2B79F5)|0; let t=Math.imul(r^r>>>15,1|r); t=t+Math.imul(t^t>>>7,61|t)^t; return ((t^t>>>14)>>>0)/4294967296; };
+   let G=S.newGame('local',c+1,{picks:[[c],[(c+3)%CHARS.length]]}), h=[0,0]; const mv=new Set();
+   for(let i=0;i<9000;i++){ h=h.map(k=>R()<0.2?K[Math.floor(R()*K.length)]:k);
+    if(G.p.length&&i%50===0) for(const f of G.p){ f.meter=200; f.hp=Math.max(f.hp,900); } // barra cheia e vida, para a luta durar
+    if(rb&&i%7===0){ const g=structuredClone(G); S.step(G,[B.P,B.K]); G=g; } // previsão errada: volta atrás
+    S.step(G,h.slice()); if(G.p.length&&G.p[0].st==='atk') mv.add(G.p[0].mv); }
+   return [JSON.stringify(G),mv]; };
+  const [a,mv]=play(false),[b]=play(true), falta=['QCF','DP','QCB','SU'].filter(m=>!mv.has(m));
+  if(a!==b||falta.length){ console.log('FALHOU',CHARS[c].name,a!==b?'dessincronizou':'não usou '+falta); process.exit(1); } }
+ console.log('todos os lutadores OK ('+CHARS.length+')'); }

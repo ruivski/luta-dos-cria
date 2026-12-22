@@ -20,7 +20,7 @@ export const NORMALS={
  'jK':{nm:'Pontapé aéreo',s:7,a:8,r:4,dmg:70,hs:18,bs:12,lv:1,g:'h',box:[6,-112,122,-46],push:6,air:1,an:'akick'},
  'TH':{nm:'Arremesso',s:5,a:3,r:24,throw:1,dmg:120,box:[0,-180,96,0],an:'grab'},
 };
-// Os 3 têm o mesmo "esqueleto" de golpes (projéctil, anti-aéreo, avanço, super) com o mesmo valor; muda o estilo.
+// Todos têm o mesmo "esqueleto" de golpes (projéctil, anti-aéreo, avanço, super) com o mesmo valor; muda o estilo.
 export const SPECIALS={
  tomas:{
   QCF:{s:13,a:1,r:31,an:'drone',cn:'su',proj:{at:13,k:'drone',vx:9,vy:0,y:-180,w:64,h:34,dmg:75,hs:20,bs:15,lv:1,chip:4,g:'m',dur:1,push:6}},
@@ -58,6 +58,48 @@ export const SPECIALS={
   DP:{s:4,a:10,r:0,dmg:85,hs:30,bs:18,lv:2,g:'m',box:[6,-250,100,-70],inv:7,launch:-12.5,kd:1,jump:[4,-15,2.4],lr:18,an:'horn',push:4,cn:'su'},
   QCB:{s:12,a:1,r:30,an:'call',cn:'su',proj:{at:12,k:'cow',vx:11,vy:0,y:-70,back:0,w:96,h:120,dmg:75,hs:22,bs:15,lv:2,chip:10,g:'m',dur:1,kd:1,push:6}},
   SU:{s:12,a:35,r:30,an:'dog',inv:16,dmg:25,hs:22,bs:8,lv:2,chip:6,g:'m',box:[10,-120,124,-10],hits:5,re:7,vx:[[10,46,8.5],[47,66,-5]],push:1,fin:{dmg:100,launch:-14,kd:1,lv:3,push:6,chip:16}}
+ },
+ rosa:{
+  QCF:{s:13,a:1,r:31,an:'slipper',cn:'su',proj:{at:13,k:'slipper',vx:9,vy:-6.5,ay:0.36,fall:1,y:-170,w:48,h:36,dmg:78,hs:20,bs:15,lv:1,chip:4,g:'h',dur:1,push:6}},
+  DP:{s:5,a:10,r:22,dmg:85,hs:30,bs:18,lv:2,g:'m',box:[0,-262,112,-70],inv:7,launch:-13,kd:1,an:'rollpin',push:4,cn:'su'},
+  QCB:{s:12,a:1,r:34,an:'cart',cn:'su',proj:{at:12,k:'cart',vx:11,vy:0,y:-60,back:0,w:90,h:110,dmg:75,hs:22,bs:15,lv:2,chip:10,g:'m',dur:1,kd:1,push:6}},
+  SU:{s:16,a:1,r:42,an:'soup',inv:20,projs:[
+    {at:16,k:'soup',vx:15,vy:0,y:-170,w:50,h:40,dmg:25,hs:26,bs:8,lv:1,chip:6,g:'m',dur:9,push:1},
+    {at:21,k:'soup',vx:15,vy:0,y:-150,w:50,h:40,dmg:25,hs:26,bs:8,lv:1,chip:6,g:'m',dur:9,push:1},
+    {at:26,k:'soup',vx:15,vy:0,y:-170,w:50,h:40,dmg:25,hs:26,bs:8,lv:1,chip:6,g:'m',dur:9,push:1},
+    {at:31,k:'soup',vx:15,vy:0,y:-150,w:50,h:40,dmg:25,hs:26,bs:8,lv:1,chip:6,g:'m',dur:9,push:1},
+    {at:38,k:'pot',vx:14,vy:0,y:-150,w:100,h:100,dmg:100,hs:30,bs:12,lv:3,chip:16,g:'m',dur:9,launch:-14,kd:1,push:6}]}
+ },
+ vito:{
+  QCF:{s:13,a:1,r:31,an:'rim',cn:'su',proj:{at:13,k:'rim',vx:11.5,vy:0,y:-30,w:52,h:56,dmg:75,hs:20,bs:15,lv:1,chip:4,g:'m',dur:1,push:6}},
+  DP:{s:6,a:10,r:22,dmg:85,hs:30,bs:18,lv:2,g:'m',box:[16,-270,130,-90],inv:7,launch:-13,kd:1,an:'exhaust',push:4,cn:'su'},
+  QCB:{s:9,a:14,r:12,dmg:85,hs:22,bs:12,lv:1,g:'l',box:[-10,-60,90,0],kd:1,vx:[[6,22,10],[23,32,2]],push:6,an:'drift',crouch:1,cn:'su',pass:1},
+  SU:{s:24,a:1,r:36,an:'subw',inv:26,projs:[
+    {at:24,k:'bass',vx:16,vy:0,y:-120,w:46,h:110,dmg:25,hs:26,bs:8,lv:1,chip:6,g:'m',dur:9,push:1},
+    {at:28,k:'bass',vx:16,vy:0,y:-120,w:46,h:110,dmg:25,hs:26,bs:8,lv:1,chip:6,g:'m',dur:9,push:1},
+    {at:32,k:'bass',vx:16,vy:0,y:-120,w:46,h:110,dmg:25,hs:26,bs:8,lv:1,chip:6,g:'m',dur:9,push:1},
+    {at:36,k:'bass',vx:16,vy:0,y:-120,w:46,h:110,dmg:25,hs:26,bs:8,lv:1,chip:6,g:'m',dur:9,push:1},
+    {at:42,k:'bigbass',vx:15,vy:0,y:-110,w:70,h:190,dmg:100,hs:30,bs:12,lv:3,chip:16,g:'m',dur:9,launch:-14,kd:1,push:6}]}
+ },
+ pica:{
+  QCF:{s:12,a:1,r:31,an:'fine',cn:'su',proj:{at:12,k:'fine',vx:12,vy:0,y:-165,w:54,h:24,dmg:75,hs:20,bs:15,lv:1,chip:4,g:'m',dur:1,push:6}},
+  DP:{s:4,a:10,r:0,dmg:85,hs:30,bs:18,lv:2,g:'m',box:[6,-250,100,-70],inv:7,launch:-12.5,kd:1,jump:[4,-15.2,2.5],lr:18,an:'clipper',push:4,cn:'su'},
+  QCB:{s:10,a:18,r:16,dmg:31,hs:18,bs:10,lv:1,g:'m',box:[0,-130,110,-20],hits:3,re:6,vx:[[8,27,5.6],[28,40,1]],push:4,an:'inspect',crouch:1,cn:'su',kd:1},
+  SU:{s:20,a:1,r:44,an:'whistle',inv:22,projs:[
+    {at:20,k:'fine',vx:14,vy:0,y:-150,w:54,h:40,dmg:50,hs:30,bs:8,lv:2,chip:6,g:'m',dur:9,push:1},
+    {at:28,k:'fine',vx:14,vy:0,y:-130,w:54,h:40,dmg:50,hs:30,bs:8,lv:2,chip:6,g:'m',dur:9,push:1},
+    {at:38,k:'bus',vx:14,vy:0,y:-90,w:190,h:180,dmg:100,hs:30,bs:12,lv:3,chip:16,g:'m',dur:9,launch:-14,kd:1,push:6}]}
+ },
+ kika:{
+  QCF:{s:13,a:1,r:31,an:'like',cn:'su',proj:{at:13,k:'like',vx:9,vy:0,y:-150,w:50,h:46,dmg:75,hs:20,bs:15,lv:1,chip:4,g:'m',dur:1,push:6}},
+  DP:{s:5,a:10,r:22,dmg:85,hs:30,bs:18,lv:2,g:'m',box:[4,-266,118,-80],inv:7,launch:-13,kd:1,an:'ringlight',push:4,cn:'su'},
+  QCB:{s:11,a:14,r:16,dmg:85,hs:22,bs:12,lv:1,g:'m',box:[-10,-150,86,0],kd:1,vx:[[8,24,9.5],[25,36,2]],push:6,an:'scooter',cn:'su'},
+  SU:{s:12,a:1,r:44,an:'cancel',inv:18,projs:[
+    {at:12,k:'dislike',vx:15,vy:0,y:-172,w:44,h:44,dmg:25,hs:26,bs:8,lv:1,chip:6,g:'m',dur:9,push:1},
+    {at:17,k:'dislike',vx:15,vy:0,y:-140,w:44,h:44,dmg:25,hs:26,bs:8,lv:1,chip:6,g:'m',dur:9,push:1},
+    {at:22,k:'dislike',vx:15,vy:0,y:-172,w:44,h:44,dmg:25,hs:26,bs:8,lv:1,chip:6,g:'m',dur:9,push:1},
+    {at:27,k:'dislike',vx:15,vy:0,y:-140,w:44,h:44,dmg:25,hs:26,bs:8,lv:1,chip:6,g:'m',dur:9,push:1},
+    {at:34,k:'cancel',vx:14,vy:0,y:-150,w:150,h:70,dmg:100,hs:30,bs:12,lv:3,chip:16,g:'m',dur:9,launch:-14,kd:1,push:6}]}
  }
 };
 for(const c in SPECIALS){ const su=SPECIALS[c].SU; if(su){ su.su=1; if(su.projs) su.projs.forEach(q=>q.su=1); } }

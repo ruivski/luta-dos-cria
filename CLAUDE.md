@@ -4,7 +4,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## Luta dos Cria
 
-Jogo de luta 2D original entre amigos (Rui, Tomás, Zé, Falcão) no browser. Vite + ES modules, canvas, sem framework. Online por rollback próprio sobre PeerJS. Site: https://ojogodoscria.web.app
+Jogo de luta 2D original entre amigos (Rui, Tomás, Zé, Falcão) no browser, mais quatro personagens inventadas (Dona Rosa, Vito, O Pica, Kika). Vite + ES modules, canvas, sem framework. Online por rollback próprio sobre PeerJS. Site: https://ojogodoscria.web.app
 
 O `README.md` tem teclas, modos e formatos online em detalhe. **Não leias o repositório todo**: usa o mapa abaixo e abre só os ficheiros da tarefa.
 
@@ -28,7 +28,7 @@ O `README.md` tem teclas, modos e formatos online em detalhe. **Não leias o rep
 | `src/render/fighter.js` | desenho do corpo (`drawBody`, braços/pernas IK) e `ALTC` (cores alternativas em espelho) |
 | `src/render/poses.js` | poses por golpe/estado |
 | `src/render/stage.js`, `stages2.js` | mapas `rua`, `escola`, `parque` (`app.stage`) |
-| `src/render/hud.js`, `screens.js`, `effects.js`, `props.js`, `projectiles.js`, `camera.js` | HUD, ecrãs escolha/VS, partículas (`fx.*`), adereços |
+| `src/render/hud.js`, `screens.js`, `effects.js`, `props.js`, `props2.js` (adereços e projécteis das personagens inventadas), `projectiles.js`, `camera.js` | HUD, ecrãs escolha/VS, partículas (`fx.*`), adereços |
 | `src/input/controls.js` | `BINDINGS` (esquemas `solo`, `p1`, `p2`) e `KEY_LABELS`; o jogador pode mudá-las (`src/ui/keys.js`, `ldc.teclas`) |
 | `src/audio/` | `music.js`, `sfx.js` (tudo gerado por código), `settings.js` (volumes, `ldc.som`) |
 | `src/ai/cpu.js` | CPU (3 níveis) e boneco de treino |
@@ -51,7 +51,7 @@ O `README.md` tem teclas, modos e formatos online em detalhe. **Não leias o rep
 ## Regras técnicas
 
 - `src/game/` **não** pode usar `Math.random`, `Math.sin`, `Date`, `performance` nem nada do browser: o rollback precisa que todos os PCs calculem igual.
-- Mudaste algo em `src/game/` (ou no protocolo de rede)? Sobe o `PREFIX` em `src/net/lobby.js` (agora `lutadoscria-v60-`).
+- Mudaste algo em `src/game/` (ou no protocolo de rede)? Sobe o `PREFIX` em `src/net/lobby.js` (agora `lutadoscria-v61-`).
 - Só visual (partículas, tremor, animação) fica em `src/render/`.
 - localStorage usa chaves `ldc.*` (`ldc.mapa`, `ldc.alcunha`, `ldc.salaCfg`, `ldc.lobbyPick`, `ldc.teclas`, `ldc.tutorialVisto`, `ldc.som`).
 

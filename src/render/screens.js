@@ -3,7 +3,7 @@ import { charOf } from '../game/state.js';
 import { KEY_LABELS, keyScheme } from '../input/controls.js';
 import { app } from '../app/state.js';
 import { CHARS } from '../game/characters.js';
-import { H, W } from '../game/constants.js';
+import { H, SEL_COLS, W } from '../game/constants.js';
 import { NET } from '../net/rollback.js';
 import { IMG, cam, ctx, ease } from './core.js';
 import { SW } from '../game/constants.js';
@@ -91,16 +91,17 @@ export function drawSelect(G){
   ctx.restore();
  }
 }
-// grelha 2x2 com as caras; cursores azul (J1) e vermelho (J2)
+// grelha 4x2 com as caras; cursores azul (J1) e vermelho (J2)
 function selGrid(G,t,auto){
- const n=CHARS.length, cols=2, cs=138, gap=14, gx=W/2-(cols*cs+(cols-1)*gap)/2, gy=128;
+ const cols=SEL_COLS, cs=G.team?112:132, gap=12, // no modo dupla as caras são menores (os lugares ficam por baixo)
+  gx=W/2-(cols*cs+(cols-1)*gap)/2, gy=128;
  const waiting1=auto&&!G.sel[0].ok;
  CHARS.forEach((c,i)=>{ const x=gx+(i%cols)*(cs+gap), y=gy+Math.floor(i/cols)*(cs+gap);
   const on=[0,1].filter(p=>G.sel[p].i===i&&!(p===1&&waiting1)), picked=[0,1].filter(p=>G.sel[p].t.includes(i));
   ctx.save(); ctx.fillStyle='rgba(255,255,255,0.06)'; roundRect(x,y,cs,cs,10); ctx.fill();
   ctx.save(); roundRect(x,y,cs,cs,10); ctx.clip(); const im=IMG[c.id]; if(im.naturalWidth){ const h=cs*1.12,w=h*im.naturalWidth/im.naturalHeight; ctx.globalAlpha=on.length||picked.length?1:0.6; ctx.drawImage(im,x+cs/2-w/2,y+4,w,h); }
   ctx.globalAlpha=1; const g2=ctx.createLinearGradient(0,y+cs-44,0,y+cs); g2.addColorStop(0,'rgba(0,0,0,0)'); g2.addColorStop(1,'rgba(0,0,0,0.88)'); ctx.fillStyle=g2; ctx.fillRect(x,y,cs,cs); ctx.restore();
-  ctx.font='900 italic 18px system-ui'; ctx.textAlign='center'; ctx.fillStyle='#fff'; ctx.fillText(c.name,x+cs/2,y+cs-10);
+  ctx.font='900 italic 18px system-ui'; ctx.textAlign='center'; ctx.fillStyle='#fff'; ctx.fillText(c.name,x+cs/2,y+cs-10,cs-14);
   // moldura: normal / cursor(es)
   if(!on.length){ ctx.strokeStyle='rgba(255,255,255,0.18)'; ctx.lineWidth=2; roundRect(x+1,y+1,cs-2,cs-2,10); ctx.stroke(); }
   on.forEach((p,k)=>{ const col=p?'#ff4a3a':'#3a9dff', ins=k*6; ctx.save(); ctx.shadowColor=col; ctx.shadowBlur=16+6*Math.sin(t*8+p); ctx.strokeStyle=col; ctx.lineWidth=4; roundRect(x+2+ins,y+2+ins,cs-4-ins*2,cs-4-ins*2,9); ctx.stroke(); ctx.restore();

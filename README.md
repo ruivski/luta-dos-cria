@@ -1,6 +1,6 @@
 # Luta dos Cria
 
-Jogo de luta 2D entre amigos (Rui, Tomás, Zé e Falcão), no browser, com online entre dois PCs.
+Jogo de luta 2D entre amigos (Rui, Tomás, Zé e Falcão, mais quatro personagens inventadas: Dona Rosa, Vito, O Pica e Kika), no browser, com online entre dois PCs.
 
 ## Começar
 
@@ -37,7 +37,7 @@ src/
   config/firebase.js    configuração da app web do Firebase
   app/                  estado partilhado, ciclo de jogo, ganchos para testes
   data/faces.js         caras dos lutadores
-  assets/faces/         fotos recortadas (só de amigos que deram autorização)
+  assets/faces/         fotos recortadas (só de amigos que deram autorização) e caras desenhadas das personagens inventadas (originais em desenhos/*.svg)
   styles/main.css
 tests/                  testes (Node e Playwright)
 firebase.json           alojamento + regras
