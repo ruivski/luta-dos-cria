@@ -61,7 +61,7 @@ export function step(G,inp){
    for(let i=0;i<2;i++){ if(pressed[i]&(B.P|B.ENT)) G.rm[i]=1; else if(pressed[i]&B.K) G.rm[i]=2; }
    const online=G.mode==='online', go=online?(G.rm[0]&&G.rm[1]):(G.rm[0]||G.rm[1]);
    if(go){ const same=online?(G.rm[0]===1&&G.rm[1]===1):(G.rm[0]||G.rm[1])===1;
-    const m=G.mode, s=G.rng, sel=G.sel, sc=G.score, tm=G.team; Object.assign(G,newGame(m,s,{team:tm})); G.score=sc;
+    const m=G.mode, s=G.rng, sel=G.sel, sc=G.score, tm=G.team; Object.assign(G,newGame(m,s,{team:tm,ft:G.ft,rt:G.rt,ctl:G.ctl})); G.score=sc;
     G.sel=[0,1].map(k=>({i:sel[k].i,ok:same?1:0,t:same?sel[k].t:[]})); if(same){ G.screen='vs'; G.pt=0; ev(G,{k:'vs'}); } }
   }
   return; }

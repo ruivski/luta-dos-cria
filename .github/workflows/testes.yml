@@ -1,0 +1,24 @@
+# Testes em cada PR: simulação (Node) e uma luta CPU contra CPU no browser.
+# Os testes online (tests/net*.js) são mais demorados e correm-se à mão (ver CLAUDE.md).
+name: Testes
+on: pull_request
+permissions:
+  contents: read
+concurrency:
+  group: testes-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  testes:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npm test
+      - run: npm run build:single
+      - run: npx playwright install --with-deps --only-shell chromium
+      - run: npm run test:browser

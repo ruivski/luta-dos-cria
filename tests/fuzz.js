@@ -13,5 +13,6 @@ function run(seed,n){
  return [G,stats];
 }
 const [g1,s1]=run(1,40000); const [g2]=run(1,40000);
-console.log(JSON.stringify(g1)===JSON.stringify(g2)?'determinista OK':'DESYNC');
+const ok=JSON.stringify(g1)===JSON.stringify(g2);
 console.log(s1);
+console.log(ok?'determinista OK':'DESYNC'); if(!ok) process.exit(1);

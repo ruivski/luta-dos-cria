@@ -1,4 +1,4 @@
-// Teste online: precisa de um servidor PeerJS local (npx peerjs --port 9000) e simula 70 ms de atraso.
+// Teste online: precisa de um servidor PeerJS local (npx -y -p peer peerjs --host 127.0.0.1 --port 9000) e simula 70 ms de atraso.
 import { chromium } from 'playwright'; import path from 'path'; import { fileURLToPath } from 'url';
 const LAUNCH=process.env.CHROME_PATH?{executablePath:process.env.CHROME_PATH}:{};
 const __dirname=path.dirname(fileURLToPath(import.meta.url));
