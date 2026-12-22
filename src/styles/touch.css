@@ -20,6 +20,7 @@
 #touch .ta{width:var(--u);height:var(--u);line-height:calc(var(--u) - 4px);border-radius:50%;font-size:calc(var(--u)*.19);letter-spacing:-.2px;color:#fff;background:rgba(14,6,22,.5);border:2px solid rgba(255,255,255,.45);text-shadow:0 1px 3px #000;pointer-events:none}
 #touch .ta-p,#touch .ta-k{border-color:var(--gold)} #touch .ta-s{border-color:#ff8a3a} #touch .ta-g{border-color:#9fe0ff}
 #touch .ta-x{opacity:.55}#touch .ta-x.ready{opacity:1;border-color:var(--cyan);background:rgba(26,106,255,.65);box-shadow:0 0 16px var(--cyan)}
+.tzone,.tpad{transition:opacity .12s}.sup .tzone,.sup .tpad{opacity:.18}
 #touch .ta.on{background:var(--gold);color:var(--ink);text-shadow:none;transform:scale(.93)}
 .play .tside,.spec .tside.l{display:flex;flex-direction:column;gap:8px;position:absolute;top:var(--top)}
 .tside.l{left:var(--sl);align-items:flex-start}.tside.r{right:var(--sr);align-items:flex-end}
