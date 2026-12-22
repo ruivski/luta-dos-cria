@@ -91,10 +91,6 @@ export function drawAnnounce(G){
  bigText(G.msg,H/2-10,size,null,sc);
  if(G.msg2){ ctx.setTransform(1,0,0,1,0,0); ctx.font='italic bold 28px system-ui'; ctx.textAlign='center'; ctx.lineWidth=6; ctx.strokeStyle='#000'; ctx.strokeText(G.msg2,W/2,H/2+50); ctx.fillStyle='#fff'; ctx.fillText(G.msg2,W/2,H/2+50); }
 }
-export function drawPopups(){
- for(const p of fx.popups){ const a=p.t<40?1:1-(p.t-40)/20; const sc=p.t<6?1.6-0.6*p.t/6:1;
-  ctx.save(); ctx.globalAlpha=a; ctx.translate(p.x,p.y-p.t*0.8); ctx.scale(sc,sc); ctx.font=`900 italic ${p.sz}px system-ui,Arial`; ctx.textAlign='center'; ctx.lineWidth=6; ctx.strokeStyle='#000'; ctx.strokeText(p.s,0,0); ctx.fillStyle=p.c; ctx.fillText(p.s,0,0); ctx.restore(); }
-}
 // retrato do super com sombra, feito uma vez por lutador (shadowBlur em cada frame pesava)
 const SP={};
 function superPortrait(id){ if(SP[id]) return SP[id]; const im=IMG[id]; if(!im||!im.naturalWidth) return null;

@@ -1,6 +1,7 @@
 // Desenho do lutador (corpo, roupa, cara) e cores alternativas em espelho.
 import { CHARS } from '../game/characters.js';
-import { IMG, ctx, fx, shade } from './core.js';
+import { W } from '../game/constants.js';
+import { IMG, cam, ctx, fx, shade } from './core.js';
 
 // ===================== DESENHO DO LUTADOR =====================
 export function ik(ax,ay,bx,by,l1,l2,bend,st){
@@ -11,13 +12,22 @@ export function ik(ax,ay,bx,by,l1,l2,bend,st){
 }
 export const OUT='#140b10';
 export let emotes=[];
-export function drawEmotes(G){ const now=performance.now(); emotes=emotes.filter(e=>now-e.t<1800);
- for(const e of emotes){ const f=G.p[e.i]; if(!f) continue; const age=(now-e.t)/1000; const a=age<1.4?1:1-(age-1.4)/0.4; const pop=age<0.12?0.6+age/0.3:1;
-  ctx.save(); ctx.globalAlpha=Math.max(0,a); ctx.translate(f.x,f.y-300-age*10); ctx.scale(pop,pop);
-  ctx.font='900 italic 24px system-ui'; const w=ctx.measureText(e.s).width+28;
+// Bocas em balão, por cima de cada lutador. Devolve as caixas ocupadas no ecrã, para os outros textos se desviarem.
+export function drawEmotes(G,toX,toY,top){ const now=performance.now(), z=cam.z; emotes=emotes.filter(e=>now-e.t<1800);
+ // uma boca por lutador: a mais recente
+ const L=emotes.filter((e,k)=>G.p[e.i]&&!emotes.some((o,m)=>m>k&&o.i===e.i)).map(e=>{ const f=G.p[e.i], age=(now-e.t)/1000; ctx.font='900 italic 24px system-ui'; const w=ctx.measureText(e.s).width+28;
+  return {e,age,w,x:toX(f.x),y:Math.max(top+28*z,toY(f.y-300-age*10))}; }).sort((a,b)=>a.x-b.x);
+ // lutadores encostados: os dois balões afastam-se para os lados
+ if(L.length===2){ const need=(L[0].w+L[1].w)/2*z+12-(L[1].x-L[0].x); if(need>0){ L[0].x-=need/2; L[1].x+=need/2; } }
+ for(const o of L){ const hw=o.w*z/2+4; o.x=Math.max(hw,Math.min(W-hw,o.x)); }
+ if(L.length===2){ const need=(L[0].w+L[1].w)/2*z+12-(L[1].x-L[0].x); if(need>0){ if(L[0].x<W/2) L[1].x+=need; else L[0].x-=need; } }
+ for(const {e,age,w,x,y} of L){ const a=age<1.4?1:1-(age-1.4)/0.4; const pop=(age<0.12?0.6+age/0.3:1)*z;
+  ctx.save(); ctx.setTransform(1,0,0,1,0,0); ctx.globalAlpha=Math.max(0,a); ctx.translate(x,y); ctx.scale(pop,pop);
+  ctx.font='900 italic 24px system-ui';
   ctx.fillStyle='#fff'; ctx.strokeStyle=e.i?'#ff4a3a':'#3a9dff'; ctx.lineWidth=4; ctx.beginPath(); ctx.roundRect(-w/2,-24,w,40,12); ctx.fill(); ctx.stroke();
   ctx.beginPath(); ctx.moveTo(-8,16); ctx.lineTo(0,30); ctx.lineTo(8,16); ctx.closePath(); ctx.fill();
-  ctx.fillStyle='#1b0f22'; ctx.textAlign='center'; ctx.fillText(e.s,0,4); ctx.restore(); } }
+  ctx.fillStyle='#1b0f22'; ctx.textAlign='center'; ctx.fillText(e.s,0,4); ctx.restore(); }
+ return L.map(o=>({x:o.x-o.w*z/2-2,y:o.y-26*z,w:o.w*z+4,h:56*z})); }
 export const ALTC={tomas:{shirt:'#1d2b5a',shirt2:'#ffd23a',pants:'#1d2b5a',acc:'#ffd23a',shoes:'#ffd23a'},
  rui:{shirt:'#f97316',shirt2:'#111111',stripes:0,pants:'#111111',sock:'#f97316',shoes:'#ffffff',acc:'#111111'},
  ze:{shirt:'#8a3412',shirt2:'#5a200c',pants:'#3f3f46',shoes:'#fbbf24'},
