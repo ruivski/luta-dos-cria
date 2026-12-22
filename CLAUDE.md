@@ -28,7 +28,7 @@ O `README.md` tem teclas, modos e formatos online em detalhe. **Não leias o rep
 | `src/render/fighter.js` | desenho do corpo (`drawBody`, braços/pernas IK) e `ALTC` (cores alternativas em espelho) |
 | `src/render/poses.js` | poses por golpe/estado |
 | `src/render/stage.js`, `stages2.js` | mapas `rua`, `escola`, `parque` (`app.stage`) |
-| `src/render/hud.js`, `screens.js`, `effects.js`, `props.js`, `props2.js` (adereços e projécteis das personagens inventadas), `projectiles.js`, `camera.js` | HUD, ecrãs escolha/VS, partículas (`fx.*`), adereços |
+| `src/render/hud.js`, `screens.js`, `popups.js` (textos que saltam: usa sempre `popup()`, que os arruma), `layout.js`, `effects.js`, `props.js`, `props2.js` (adereços e projécteis das personagens inventadas), `projectiles.js`, `camera.js` | HUD, ecrãs escolha/VS, partículas (`fx.*`), adereços |
 | `src/input/controls.js` | `BINDINGS` (esquemas `solo`, `p1`, `p2`) e `KEY_LABELS`; o jogador pode mudá-las (`src/ui/keys.js`, `ldc.teclas`) |
 | `src/audio/` | `music.js`, `sfx.js` (tudo gerado por código), `settings.js` (volumes, `ldc.som`) |
 | `src/ai/cpu.js` | CPU (3 níveis) e boneco de treino |
@@ -59,7 +59,7 @@ O `README.md` tem teclas, modos e formatos online em detalhe. **Não leias o rep
 
 ```bash
 npm run dev            # http://localhost:5173 (é assim que o Rui testa)
-npm test               # fuzz (determinismo) + team (modo dupla) + rematch (desforra) + balance — correr depois de mexer em src/game
+npm test               # fuzz (determinismo) + team (modo dupla) + rematch (desforra) + textos (sobreposições) + balance — correr depois de mexer em src/game
 node tests/team.js     # um teste só: corre o ficheiro diretamente (não há framework nem lint)
 npm run build          # dist/ (site)
 npm run build:single   # dist-single/index.html (ficheiro único, sem contas)
