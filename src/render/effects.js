@@ -5,6 +5,7 @@ import { CHARS } from '../game/characters.js';
 import { SW } from '../game/constants.js';
 import { moveOf } from '../game/moves.js';
 import { cam, ctx, fx } from './core.js';
+import { popup } from './popups.js';
 
 // ===================== EFEITOS / PARTÍCULAS =====================
 export function spawn(o){ if(fx.parts.length>=420) return; fx.parts.push(Object.assign({vx:0,vy:0,g:0,life:20,t:0,size:4,col:'#fff',k:'dot',rot:0,vr:0},o)); }
@@ -16,7 +17,7 @@ export function fxHit(e){
  for(let i=0;i<4+e.lv*3;i++) spawn({k:'dot',x:e.x,y:e.y,vx:e.dir*(2+Math.random()*7),vy:-Math.random()*8,g:0.5,life:24,size:3+Math.random()*3,col:'#fff2c0'});
  if(e.lv>=2||e.ch) cam.shake=Math.max(cam.shake,[0,3,8,13][e.lv]+(e.ch?3:0));
  fx.crowdHype=Math.min(1,fx.crowdHype+0.15+e.lv*0.1);
- if(e.ch) fx.popups.push({s:'CONTRA!',x:e.x,y:e.y-90,t:0,c:'#ff4a3a',sz:30});
+ if(e.ch) popup({s:'CONTRA!',x:e.x,y:e.y-90,c:'#ff4a3a',sz:30});
 }
 export function fxBlock(e){
  spawn({k:'shield',x:e.x,y:e.y,life:12,size:40+e.lv*8,col:'#7fd4ff',dir:e.dir});
@@ -50,10 +51,10 @@ export function handleEvents(G,late){
  for(const e of G.ev){
   switch(e.k){
    case 'hit': fxHit(e); sfx(e.lv>=2?'big':'hit',e.lv); break;
-   case 'burst': fx.popups.push({s:'FUGA!',x:e.x,y:e.y-80,t:0,c:'#7cf6ff',sz:36}); fx.flashW=0.3; cam.shake=8; sfx('parry'); sfx('big'); spawn({k:'ring',x:e.x,y:e.y,vx:0,vy:0,life:22,size:30,col:'#7cf6ff'}); spawn({k:'ring',x:e.x,y:e.y,vx:0,vy:0,life:30,size:10,col:'#ffffff'}); break;
-   case 'wall': fx.popups.push({s:'PAREDE!',x:e.x,y:e.y-40,t:0,c:'#ffcf3a',sz:26}); cam.shake=9; sfx('thud'); for(let i=0;i<10;i++) spawn({k:'dot',x:e.x,y:e.y+Math.random()*80,vx:(e.x<SW/2?1:-1)*(2+Math.random()*5),vy:-Math.random()*4,life:24,size:3+Math.random()*3,col:'#d8c3a0'}); break;
-   case 'parry': fx.popups.push({s:'PARRY!',x:e.x,y:e.y-60,t:0,c:'#ffffff',sz:34}); fx.flashW=0.25; sfx('parry'); for(let i=0;i<16;i++){ const a=i/16*Math.PI*2; spawn({k:'line',x:e.x,y:e.y,vx:Math.cos(a)*11,vy:Math.sin(a)*11,life:12,size:3,col:'#ffffff'}); } spawn({k:'ring',x:e.x,y:e.y,life:16,size:30,col:'#fff'}); break;
-   case 'gbreak': fx.popups.push({s:'GUARDA PARTIDA!',x:e.x,y:e.y,t:0,c:'#ff7a3a',sz:30}); cam.shake=10; sfx('big'); break;
+   case 'burst': popup({s:'FUGA!',x:e.x,y:e.y-80,c:'#7cf6ff',sz:36}); fx.flashW=0.3; cam.shake=8; sfx('parry'); sfx('big'); spawn({k:'ring',x:e.x,y:e.y,vx:0,vy:0,life:22,size:30,col:'#7cf6ff'}); spawn({k:'ring',x:e.x,y:e.y,vx:0,vy:0,life:30,size:10,col:'#ffffff'}); break;
+   case 'wall': popup({s:'PAREDE!',x:e.x,y:e.y-40,c:'#ffcf3a',sz:26}); cam.shake=9; sfx('thud'); for(let i=0;i<10;i++) spawn({k:'dot',x:e.x,y:e.y+Math.random()*80,vx:(e.x<SW/2?1:-1)*(2+Math.random()*5),vy:-Math.random()*4,life:24,size:3+Math.random()*3,col:'#d8c3a0'}); break;
+   case 'parry': popup({s:'PARRY!',x:e.x,y:e.y-60,c:'#ffffff',sz:34}); fx.flashW=0.25; sfx('parry'); for(let i=0;i<16;i++){ const a=i/16*Math.PI*2; spawn({k:'line',x:e.x,y:e.y,vx:Math.cos(a)*11,vy:Math.sin(a)*11,life:12,size:3,col:'#ffffff'}); } spawn({k:'ring',x:e.x,y:e.y,life:16,size:30,col:'#fff'}); break;
+   case 'gbreak': popup({s:'GUARDA PARTIDA!',x:e.x,y:e.y,c:'#ff7a3a',sz:30}); cam.shake=10; sfx('big'); break;
    case 'tick': sfx('ui'); break;
    case 'vs': sfx('super'); break;
    case 'block': fxBlock(e); sfx('block'); break;
@@ -61,17 +62,17 @@ export function handleEvents(G,late){
    case 'spw': sfx('whoosh',2); break;
    case 'grabw': sfx('whoosh',0); break;
    case 'grab': sfx('grab'); break;
-   case 'tech': fx.popups.push({s:'TÉCNICA!',x:e.x,y:e.y,t:0,c:'#7fd4ff',sz:30}); sfx('block'); for(let i=0;i<12;i++){ const a=Math.random()*7; spawn({k:'line',x:e.x,y:e.y,vx:Math.cos(a)*8,vy:Math.sin(a)*8,life:10,size:3,col:'#bfeaff'}); } break;
+   case 'tech': popup({s:'TÉCNICA!',x:e.x,y:e.y,c:'#7fd4ff',sz:30}); sfx('block'); for(let i=0;i<12;i++){ const a=Math.random()*7; spawn({k:'line',x:e.x,y:e.y,vx:Math.cos(a)*8,vy:Math.sin(a)*8,life:10,size:3,col:'#bfeaff'}); } break;
    case 'jump': dust(e.x,0,3); break;
    case 'land': dust(e.x,0,4); sfx('land'); break;
    case 'thud': dust(e.x,0,10); cam.shake=Math.max(cam.shake,6); sfx('thud'); break;
    case 'dash': dust(e.x,e.dir,6); sfx('dash'); break;
-   case 'spname': { const f=G.p[e.i]; fx.popups.push({s:e.s.toUpperCase(),x:f.x,y:-280,t:0,c:'#3ad0ff',sz:19}); sfx('sp'); break; }
+   case 'spname': { const f=G.p[e.i]; popup({own:e.i,s:e.s.toUpperCase(),x:f.x,y:-280,c:'#3ad0ff',sz:19}); sfx('sp'); break; }
    case 'proj': sfx(e.pk==='sib'||e.pk==='cow'?'run':e.pk==='puddle'||e.pk==='bigpuddle'?'land':e.pk==='futsal'?'kickball':'throw'); break;
    case 'splash': for(let i=0;i<16;i++){ const a=Math.random()*7; spawn({k:'beer',x:e.x,y:e.y,vx:Math.cos(a)*6,vy:Math.sin(a)*6-3,g:0.4,life:28,size:3+Math.random()*4}); } sfx('glass'); break;
    case 'clash': fxHit({x:e.x,y:e.y,lv:1,dir:1}); sfx('big'); break;
-   case 'txt': fx.popups.push({s:e.s,x:e.x,y:e.y,t:0,c:e.c||'#ffcf3a',sz:28}); break;
-   case 'tag': if(e.s==='PUNISH') fx.popups.push({s:'CASTIGO!',x:G.p[1-e.i].x,y:-240,t:0,c:'#ffb13a',sz:28}); break;
+   case 'txt': popup({s:e.s,x:e.x,y:e.y,c:e.c||'#ffcf3a',sz:28}); break;
+   case 'tag': if(e.s==='PUNISH') popup({s:'CASTIGO!',x:G.p[1-e.i].x,y:-240,c:'#ffb13a',sz:28}); break;
    case 'super': fx.superFx={i:e.i,c:e.c,t:Math.min(30,late|0)}; sfx('super'); fx.crowdHype=1; break;
    case 'ko': fx.koFlash=1; sfx('ko'); fx.crowdHype=1; fx.koTags={list:e.tags||[],t0:performance.now()}; break;
    case 'announce': break;
@@ -80,18 +81,18 @@ export function handleEvents(G,late){
    case 'pick': sfx('go'); break;
    case 'champ': sfx('go'); onMatchEnd(G); break;
   }
-  if(e.k==='hit'&&e.proj===0&&e.mv==='QCB'&&CHARS[e.c].id==='tomas') fx.popups.push({s:'HOPAK!',x:e.x,y:e.y-70,t:0,c:'#ffd23a',sz:22});
-  if(e.k==='hit'&&e.mv==='DP'&&e.c!==undefined){ const q={ze:'CTRL+ALT+DEL!',rui:'BAGAÇO!',falcao:'MUUU!',tomas:'SMASH!'}[CHARS[e.c].id]; if(q) fx.popups.push({s:q,x:e.x,y:e.y-80,t:0,c:'#fff',sz:24}); }
-  if(e.k==='hit'&&e.mv==='SU'&&e.c!==undefined&&e.lv>=3){ const q={ze:'ESCORREGOU NO XIXI!',rui:'BLEEEARGH!',falcao:'BOM MENINO!',tomas:'MATCH POINT!'}[CHARS[e.c].id]; if(q) fx.popups.push({s:q,x:e.x,y:e.y-110,t:0,c:'#ffd23a',sz:30}); }
+  if(e.k==='hit'&&e.proj===0&&e.mv==='QCB'&&CHARS[e.c].id==='tomas') popup({s:'HOPAK!',x:e.x,y:e.y-70,c:'#ffd23a',sz:22});
+  if(e.k==='hit'&&e.mv==='DP'&&e.c!==undefined){ const q={ze:'CTRL+ALT+DEL!',rui:'BAGAÇO!',falcao:'MUUU!',tomas:'SMASH!'}[CHARS[e.c].id]; if(q) popup({s:q,x:e.x,y:e.y-80,c:'#fff',sz:24}); }
+  if(e.k==='hit'&&e.mv==='SU'&&e.c!==undefined&&e.lv>=3){ const q={ze:'ESCORREGOU NO XIXI!',rui:'BLEEEARGH!',falcao:'BOM MENINO!',tomas:'MATCH POINT!'}[CHARS[e.c].id]; if(q) popup({s:q,x:e.x,y:e.y-110,c:'#ffd23a',sz:30}); }
  }
  // efeitos contínuos por estado
  if(G.p&&late===undefined) for(const f of G.p){ if(f.st==='atk'&&!f.stop){ const m=moveOf(f.c,f.mv);
    if(m.an==='build'&&f.t===m.s-2){ sfx('build'); for(let i=0;i<10;i++) spawn({k:'dot',x:f.x+f.f*(40+Math.random()*110),y:-Math.random()*200,vx:0,vy:-2,life:20,size:3,col:'#9ad8ff'}); }
    if(m.an==='smash'&&f.t===m.s) sfx('racket');
-   if(m.an==='toilet'&&f.t<m.s-4&&f.t%8===1){ fx.popups.push({s:'GLUG!',x:f.x+f.f*60,y:-200,t:0,c:'#7dd3fc',sz:22}); sfx('land'); }
+   if(m.an==='toilet'&&f.t<m.s-4&&f.t%8===1){ popup({s:'GLUG!',x:f.x+f.f*60,y:-200,c:'#7dd3fc',sz:22}); sfx('land'); }
    if(m.an==='booze'&&f.t===m.s) sfx('super');
-   if(m.an==='pee'&&f.t===2){ fx.popups.push({s:'Ups...',x:f.x,y:-260,t:0,c:'#fde047',sz:26}); }
-   if(m.an==='dog'&&f.t===8){ fx.popups.push({s:'AU AU!',x:f.x,y:-220,t:0,c:'#fff',sz:28}); sfx('run'); }
+   if(m.an==='pee'&&f.t===2){ popup({s:'Ups...',x:f.x,y:-260,c:'#fde047',sz:26}); }
+   if(m.an==='dog'&&f.t===8){ popup({s:'AU AU!',x:f.x,y:-220,c:'#fff',sz:28}); sfx('run'); }
    if(m.an==='keyboard'&&f.t===m.s){ for(let i=0;i<8;i++) spawn({k:'dot',x:f.x+f.f*60,y:-200,vx:(Math.random()-0.5)*10,vy:-Math.random()*8,g:0.5,life:26,size:4,col:'#cfd6e0'}); }
    if(m.an==='serve'&&f.t===m.s) sfx('racket');
    if((m.an==='hopak'||m.an==='dribble'||m.an==='swim')&&f.t%4===0&&f.t>=m.s&&f.t<m.s+m.a) dust(f.x,f.f,1);

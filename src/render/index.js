@@ -10,8 +10,9 @@ import { NET, drawNetInfo } from '../net/rollback.js';
 import { updCamera } from './camera.js';
 import { IMG, cam, ctx, fx } from './core.js';
 import { drawParts, updParts } from './effects.js';
-import { ALT, drawEmotes, setAlt } from './fighter.js';
-import { bigText, drawAnnounce, drawHud, drawPopups, drawSuperFx } from './hud.js';
+import { ALT, setAlt } from './fighter.js';
+import { bigText, drawAnnounce, drawHud, drawSuperFx } from './hud.js';
+import { drawTexts } from './popups.js';
 import { drawProj } from './projectiles.js';
 import { OFF, OS, drawFighterWorld, drawSofia, drawTrails, renderFighterOff } from './props.js';
 import { drawSelect, drawVS, keyChip, metalText, roundRect } from './screens.js';
@@ -37,9 +38,8 @@ export function render(G){
  for(const i of order) drawFighterWorld(i,G.p[i],G);
  for(const p of G.pr) drawProj(p,G);
  ctx.globalCompositeOperation='lighter'; drawParts(); ctx.globalCompositeOperation='source-over';
- drawPopups();
- drawEmotes(G);
  if(fx.showBoxes) drawBoxes(G);
+ drawTexts(G);
  ctx.setTransform(1,0,0,1,0,0);
  // vinheta
  const vg=ctx.createRadialGradient(W/2,H/2,H*0.35,W/2,H/2,H*0.95); vg.addColorStop(0,'rgba(0,0,0,0)'); vg.addColorStop(1,'rgba(10,0,20,0.55)'); ctx.fillStyle=vg; ctx.fillRect(0,0,W,H);
@@ -108,9 +108,9 @@ export function drawTraining(G){
  ctx.font='bold 15px system-ui'; ctx.textAlign='center'; ctx.fillStyle='#ffcf3a';
  ctx.fillText('TREINO · F2 caixas · F3 boneco: '+DUMMY_NAMES[app.dummyMode]+' · F4 repor',W/2,132);
  if(G.adv){ const v=G.adv.v; const who=G.adv.a===0?'Tu':'Boneco'; ctx.font='900 20px system-ui'; ctx.fillStyle=v>0?'#4f4':v<0?'#f66':'#fff'; ctx.fillText(`Vantagem (${who} atacou): ${v>0?'+':''}${v} frames`,W/2,158); }
- // histórico de inputs
+ // histórico de inputs (por baixo do contador de golpes)
  ctx.textAlign='left'; ctx.font='bold 15px system-ui';
- for(let i=0;i<INPUTLOG.length;i++){ const e=INPUTLOG[INPUTLOG.length-1-i]; ctx.fillStyle=i===0?'#fff':'rgba(255,255,255,0.6)'; ctx.fillText(e.s,20,140+i*20); }
+ for(let i=0;i<INPUTLOG.length;i++){ const e=INPUTLOG[INPUTLOG.length-1-i]; ctx.fillStyle=i===0?'#fff':'rgba(255,255,255,0.6)'; ctx.fillText(e.s,20,346+i*20); }
 }
 export const ARROWS={1:'↙',2:'↓',3:'↘',4:'←',5:'•',6:'→',7:'↖',8:'↑',9:'↗'};
 export function logInput(k,f){
