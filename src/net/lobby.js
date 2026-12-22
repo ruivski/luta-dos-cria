@@ -5,6 +5,7 @@
 import { account } from '../services/history.js';
 import { listRooms, publishRoom, unpublishRoom } from '../services/firebase.js';
 import { app } from '../app/state.js';
+import { touch } from '../input/touch.js';
 import { audioInit } from '../audio/sfx.js';
 import { CHARS } from '../game/characters.js';
 import { charOf, newGame } from '../game/state.js';
@@ -301,7 +302,12 @@ export const API={
  kick(id){ if(!ROOM.host||id==='H') return; sendTo(id,{t:'kicked'}); setTimeout(()=>{ try{ CONN[id]&&CONN[id].close(); }catch(e){} hostRemove(id); },200); },
  start(){ hostStart(); },
  leave(){ toMenu(); setStatus(''); },
- copy(){ const t='Bora à Luta dos Cria! Abre o jogo, escreve o código '+ROOM.code+' e carrega em Entrar na sala.'; return navigator.clipboard?navigator.clipboard.writeText(t):Promise.reject(); },
+ // convite com link (no site); no telemóvel abre o menu de partilha (WhatsApp, etc.). Devolve true se copiou.
+ copy(){ const url=location.protocol.startsWith('http')?location.origin+location.pathname+'?sala='+ROOM.code:'';
+  const t=url?'Bora à Luta dos Cria! Entra na minha sala ('+ROOM.code+'), no PC ou no telemóvel:':'Bora à Luta dos Cria! Abre o jogo, escreve o código '+ROOM.code+' e carrega em Entrar na sala.';
+  const clip=()=>navigator.clipboard?navigator.clipboard.writeText(url?t+' '+url:t).then(()=>true):Promise.reject();
+  if(touch.on&&url&&navigator.share) return navigator.share({text:t,url}).then(()=>false,e=>e&&e.name==='AbortError'?false:clip());
+  return clip(); },
  lobby(){ if(ROOM.host&&ROOM.playing) backToLobby(''); },
  problem:startProblem, sides:sidesOf,
 };

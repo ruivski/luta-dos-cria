@@ -4,6 +4,7 @@ import { GYS, cam, ctx, fx } from './core.js';
 import { H, W } from '../game/constants.js';
 import { drawEmotes } from './fighter.js';
 import { place } from './layout.js';
+import { touch } from '../input/touch.js';
 
 const RISE = 0.8, SIDE = 200; // SIDE: margem dos lados, onde fica o contador de golpes
 const toX = x => W / 2 + (x - cam.x) * cam.z + cam.shx, toY = y => GYS + (y - cam.y) * cam.z + cam.shy;
@@ -25,6 +26,7 @@ function hudBottom(G) {
   const R = app.roomInfo;
   if (G.train) return 176;
   if (R && R.tour) return 170;
+  if (touch.on) return 182; // a barra do super está em cima
   return R && R.queue && R.queue.length ? 140 : 128;
 }
 

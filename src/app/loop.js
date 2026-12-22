@@ -5,26 +5,28 @@ import { musicTick } from '../audio/music.js';
 import { app } from './state.js';
 import { B } from '../game/constants.js';
 import { step } from '../game/step.js';
+import { touch } from '../input/touch.js';
 import { readP1, readP2, readPad, readSolo } from '../input/controls.js';
 import { tapped } from '../input/keyboard.js';
 import { NET, hashG, netTick } from '../net/rollback.js';
 import { specTick } from '../net/spectate.js';
 import { handleEvents } from '../render/effects.js';
 import { logInput, render } from '../render/index.js';
-import { startMode } from '../ui/menu.js';
+import { touchTick } from '../ui/touch.js';
 
 // ===================== CICLO =====================
 export let acc=0, last=performance.now();
 export function frame(now){
  acc+=Math.min(100,now-last); last=now;
  while(acc>=1000/60){ acc-=1000/60; tick(); tapped.clear(); }
- render(app.G); musicTick(app.G); requestAnimationFrame(frame);
+ touchTick(); render(app.G); musicTick(app.G); requestAnimationFrame(frame);
 }
 export function tick(){
  if(!app.G||!app.mode) return;
  if(app.mode==='spec'){ specTick(); return; }
  if(app.paused&&!(app.mode==='host'||app.mode==='guest')) return;
  if(app.mode==='host'||app.mode==='guest'){ netTick(); return; }
+ if(touch.turn) return; // telemóvel ao alto: o jogo espera que o rodes (online não pode parar)
  let i1,i2;
  // 2 jogadores no mesmo PC: cada um no seu lado do teclado. Nos outros modos: teclas solo (WASD + J K L I U).
  if(app.mode==='local'){ i1=readP1()|readPad(0); i2=readP2()|readPad(1); }

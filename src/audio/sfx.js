@@ -7,7 +7,7 @@ export const au={AC:null,MASTER:null,SFX:null,MUSIC:null};
 export function applySom(){ if(!au.AC) return; const t=au.AC.currentTime;
  au.MASTER.gain.setTargetAtTime(som.mute?0:0.8,t,0.03); au.SFX.gain.setTargetAtTime(som.sfx,t,0.03); au.MUSIC.gain.setTargetAtTime(som.music,t,0.03); }
 onSom(applySom);
-export function audioInit(){ if(au.AC){ if(au.AC.state==='suspended') au.AC.resume(); return; } try{ au.AC=new (window.AudioContext||window.webkitAudioContext)(); au.MASTER=au.AC.createGain(); const comp=au.AC.createDynamicsCompressor(); au.MASTER.connect(comp); comp.connect(au.AC.destination);
+export function audioInit(){ if(au.AC){ if(au.AC.state!=='running') au.AC.resume().catch(()=>{}); /* no iPhone também pode ficar 'interrupted' */ return; } try{ au.AC=new (window.AudioContext||window.webkitAudioContext)(); au.MASTER=au.AC.createGain(); const comp=au.AC.createDynamicsCompressor(); au.MASTER.connect(comp); comp.connect(au.AC.destination);
  au.SFX=au.AC.createGain(); au.SFX.connect(au.MASTER); au.MUSIC=au.AC.createGain(); au.MUSIC.connect(au.MASTER); au.MASTER.gain.value=som.mute?0:0.8; au.SFX.gain.value=som.sfx; au.MUSIC.gain.value=som.music; }catch(e){ au.AC=null; } }
 // ruído: um só buffer de 1 s feito uma vez (antes gerava milhares de amostras em cada som, pesado nos supers)
 let NOISE=null;

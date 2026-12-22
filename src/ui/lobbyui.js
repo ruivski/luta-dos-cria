@@ -1,6 +1,7 @@
 // Lobby da sala online (opção C): cartões dos jogadores em linha, barra com as regras e botões em baixo.
 // Só desenha; as ações vêm de lobby.js (api) para não haver imports circulares.
 import { app } from '../app/state.js';
+import { touch } from '../input/touch.js';
 import { CHARS } from '../game/characters.js';
 
 const el=document.getElementById('lobby'), menuEl=document.getElementById('menu');
@@ -60,7 +61,7 @@ export function renderLobby(room,a){
   +'<div class="lcards">'+cards+'</div>'
   +'<div class="lsets'+(host?'':' ro')+'">'+sets+'</div>'
   +(host?'':'<div class="lro">Só o anfitrião muda as regras.</div>')
-  +'<div class="lbottom"><button class="btn alt" id="lCopy">'+(performance.now()-copied<2500?'Convite copiado!':'Copiar convite')+'</button><button class="btn alt" id="lLeave">Sair da sala</button><span class="lsp"></span>'+right+'</div>';
+  +'<div class="lbottom"><button class="btn alt" id="lCopy">'+(performance.now()-copied<2500?'Convite copiado!':(touch.on&&navigator.share?'Convidar':'Copiar convite'))+'</button><button class="btn alt" id="lLeave">Sair da sala</button><span class="lsp"></span>'+right+'</div>';
 }
 function cycle(k,d){ const c=R.cfg; if(k==='max'){ const hi=c.fmt==='duplas'?4:5; let v=c.max+d; if(v>hi) v=2; if(v<2) v=hi; api.setCfg('max',v); return; }
  const L=ORD[k]; const i=L.indexOf(c[k]); api.setCfg(k,L[(i+d+L.length)%L.length]); }
@@ -73,5 +74,5 @@ el.addEventListener('click',e=>{
  if(b.id==='lStart'){ api.start(); return; }
  if(b.id==='lReady'){ api.ready(!R.ready[R.myId]); return; }
  if(b.id==='lLeave'){ api.leave(); return; }
- if(b.id==='lCopy'){ api.copy().then(()=>{ copied=performance.now(); renderLobby(R); setTimeout(()=>renderLobby(R),2600); },()=>{}); return; }
+ if(b.id==='lCopy'){ api.copy().then(ok=>{ if(!ok) return; copied=performance.now(); renderLobby(R); setTimeout(()=>renderLobby(R),2600); },()=>{}); return; }
 });

@@ -1,0 +1,95 @@
+/* ---------- telemóvel: tudo o que depende de body.touch ---------- */
+#touch{display:none}
+.touch .k-only,.touch [data-teclado],.touch #help{display:none!important}
+.touch{--sl:max(12px,env(safe-area-inset-left));--sr:max(12px,env(safe-area-inset-right));--st:max(10px,env(safe-area-inset-top));--sb:max(12px,env(safe-area-inset-bottom));
+ position:fixed;inset:0;overscroll-behavior:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent;-webkit-text-size-adjust:100%}
+.touch button{touch-action:manipulation}
+.touch input{-webkit-user-select:text;user-select:text;font-size:max(16px,2.1vh)} /* abaixo de 16px o iPhone faz zoom ao escrever */
+.touch #c{touch-action:none}
+
+/* controlos por cima do jogo */
+.touch #touch{--u:clamp(50px,17vh,84px);--top:27vh;display:block;position:absolute;inset:0;pointer-events:none;font-weight:900}
+#touch button{all:unset;box-sizing:border-box;pointer-events:auto;cursor:pointer;text-align:center;-webkit-tap-highlight-color:transparent}
+.tzone,.tpad,.tside,.temos{display:none}
+.play .tzone{display:block;position:absolute;left:0;bottom:0;width:44%;height:64%;pointer-events:auto;touch-action:none}
+.tstick{position:absolute;left:calc(var(--sl) + var(--u)*1.12);top:calc(100% - var(--sb) - var(--u)*1.12);width:calc(var(--u)*2.1);height:calc(var(--u)*2.1);transform:translate(-50%,-50%);border-radius:50%;background:rgba(14,6,22,.42);border:2px solid rgba(255,255,255,.35);box-sizing:border-box}
+.tstick i{position:absolute;inset:4px;font-style:normal;font-size:calc(var(--u)*.2);color:rgba(255,255,255,.6);text-align:center;pointer-events:none}
+.tstick i:nth-child(2){transform:rotate(90deg)}.tstick i:nth-child(3){transform:rotate(180deg)}.tstick i:nth-child(4){transform:rotate(270deg)}
+.tstick b{position:absolute;left:50%;top:50%;width:46%;height:46%;margin:-23%;border-radius:50%;background:rgba(255,207,58,.75);box-shadow:0 3px 10px rgba(0,0,0,.4)}
+.play .tpad{display:grid;grid-template-columns:repeat(3,var(--u));gap:calc(var(--u)*.12);position:absolute;right:0;bottom:0;padding:14px var(--sr) var(--sb) 14px;pointer-events:auto;touch-action:none}
+#touch .ta{width:var(--u);height:var(--u);line-height:calc(var(--u) - 4px);border-radius:50%;font-size:calc(var(--u)*.19);letter-spacing:-.2px;color:#fff;background:rgba(14,6,22,.5);border:2px solid rgba(255,255,255,.45);text-shadow:0 1px 3px #000;pointer-events:none}
+#touch .ta-p,#touch .ta-k{border-color:var(--gold)} #touch .ta-s{border-color:#ff8a3a} #touch .ta-g{border-color:#9fe0ff}
+#touch .ta-x{opacity:.55}#touch .ta-x.ready{opacity:1;border-color:var(--cyan);background:rgba(26,106,255,.65);box-shadow:0 0 16px var(--cyan)}
+#touch .ta.on{background:var(--gold);color:var(--ink);text-shadow:none;transform:scale(.93)}
+.play .tside,.spec .tside.l{display:flex;flex-direction:column;gap:8px;position:absolute;top:var(--top)}
+.tside.l{left:var(--sl);align-items:flex-start}.tside.r{right:var(--sr);align-items:flex-end}
+#touch .ti{min-width:44px;height:40px;line-height:38px;padding:0 8px;border-radius:10px;background:rgba(14,6,22,.6);border:1px solid rgba(255,255,255,.35);font-size:14px;color:#fff}
+#touch .tr{display:none}#touch.train .tr{display:block}#touch.train .em{display:none}
+.play .temos:not(.hidden){display:flex;flex-direction:column;gap:6px;position:absolute;top:var(--top);right:calc(var(--sr) + 54px)}
+.tbar{position:absolute;left:var(--sl);right:var(--sr);bottom:var(--sb);display:flex;gap:10px;align-items:flex-end}
+.tsp{flex:1}
+#touch .tb{min-height:46px;padding:11px 18px;border-radius:10px;background:rgba(30,16,42,.94);border:1.5px solid rgba(255,255,255,.35);color:#fff;font-size:16px;font-style:italic}
+#touch .tb.go{background:var(--gold);color:var(--ink);border-color:var(--gold)}
+[data-ecra=over] .tbar{justify-content:center;bottom:9%}
+.trot{display:none}
+
+@media (orientation:portrait){
+ /* o jogo só se joga deitado: ao alto tapa tudo e pede para rodar (os menus funcionam das duas maneiras) */
+ .touch:not([data-ecra=menu]) .trot{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;position:absolute;inset:0;padding:24px;box-sizing:border-box;background:var(--bg);text-align:center;pointer-events:auto;touch-action:none}
+ .trot b{font-size:26px;font-style:italic;color:var(--gold)}.trot p{margin:0;max-width:300px;font-size:16px;font-weight:400;line-height:1.4}
+ .trot i{width:44px;height:78px;border:4px solid var(--gold);border-radius:10px;animation:rodar 2.2s ease-in-out infinite}
+}
+@keyframes rodar{0%,20%{transform:none}60%,100%{transform:rotate(90deg)}}
+
+/* ---------- menus em ecrãs pequenos ---------- */
+.touch #menu{padding:var(--st) var(--sr) var(--sb) var(--sl);align-items:flex-start;gap:14px 24px;flex-wrap:wrap;justify-content:center;touch-action:pan-y;background:rgba(8,2,16,.72)}
+.touch #account{position:static;order:-1;width:100%;box-sizing:border-box;flex-wrap:wrap;justify-content:flex-end}
+.touch #accName{margin-right:auto}
+.touch .menu-left{width:min(460px,56%);gap:8px}
+.touch .menu-right{width:min(420px,36%);align-self:flex-start}
+.touch h1{font-size:clamp(52px,16vmin,110px);margin-bottom:8px}
+.touch .lbl{font-size:12px}
+.touch .btn{padding-top:11px;padding-bottom:11px;font-size:16px}
+.touch .row.small .btn{font-size:14px;white-space:normal}
+.touch .mode-card b{font-size:19px}.touch .mode-card small{font-size:13px}
+.touch .map{font-size:13px}.touch .map i{height:54px}
+.touch .nickline,.touch #status{font-size:14px}.touch .link{padding:8px 4px}
+.touch .som{font-size:14px}
+.touch .rooms .room{padding:9px 12px}
+.touch .overlay{inset:0;border-radius:0;border-width:0;padding:var(--st) var(--sr) var(--sb) var(--sl);-webkit-overflow-scrolling:touch}
+.touch .ov-head{position:sticky;top:calc(-1*var(--st));padding:8px 0;background:rgb(10,4,18);z-index:1}
+.touch .overlay h2{font-size:24px}
+.touch #pause .box,.touch #tutorial .tbox{max-height:calc(100% - 16px);overflow:auto;padding:14px 20px}
+.touch #pause .box{min-width:min(560px,94vw);display:flex;flex-direction:column}
+.touch #pause .btns{order:-1;margin:6px 0 10px}.touch #pause h2,.touch #pause .warn{order:-2}.touch #pause h2{font-size:30px} /* botões à vista sem deslizar */
+.touch #tutorial .tbox{width:min(900px,94vw)}
+.touch .tkeys{margin:10px 0;gap:8px}.touch .tkeys div{padding:10px 6px}.touch .tkeys span kbd{font-size:16px;padding:2px 7px}
+
+/* lobby */
+.touch #lobby{padding:var(--st) var(--sr) var(--sb) var(--sl);gap:10px;overflow-y:auto;touch-action:pan-y}
+.touch .ltitle{font-size:32px}.touch .lcode b{font-size:30px}
+.touch .lcards{flex:none;flex-wrap:wrap}
+.touch .lcard{width:150px;max-height:none;padding:12px 6px 8px}
+.touch .lfig{height:120px}.touch .lfaces.two .lfig{height:92px;width:auto}
+.touch .lface,.touch .lfaces.two .lface{width:64px;height:64px}
+.touch .lcard.empty{width:110px}
+.touch .larr{width:38px;height:38px;font-size:24px}
+.touch .lpick{width:100%;justify-content:space-between}.touch .lcard .lpick span{margin:auto}
+.touch .lsets{flex:none;grid-template-columns:repeat(auto-fill,minmax(150px,1fr))}
+.touch .lset{border-bottom:1px solid #ffffff14}.touch .lset b{font-size:15px;flex:1;text-align:center}.touch .lset:not(:has(.larr)) b{text-align:left}
+.touch .lbottom{position:sticky;bottom:calc(-1*var(--sb));margin-top:auto;padding:8px 0;flex-wrap:wrap;background:rgb(12,4,20)}
+.touch .lnote{font-size:13px}.touch .btn.lbig{font-size:19px;padding:12px 26px}
+@media (orientation:portrait){
+ .touch .menu-left,.touch .menu-right{width:min(520px,100%)}
+ .touch .basics,.touch .chars{grid-template-columns:1fr}
+ .touch .char li{grid-template-columns:140px 1fr}
+ .touch .lcard{width:calc(50% - 8px)}.touch .lcard.empty{width:calc(33% - 8px)}.touch .lcard.empty b{font-size:15px}
+ .touch .lsets{grid-template-columns:1fr 1fr}
+ .touch .lnote{width:100%;text-align:center;order:-1}.touch .lbottom .btn{flex:1;padding-left:8px;padding-right:8px;text-align:center}.touch .lsp{display:none}.touch .lbottom .lbig{flex:1 1 100%}
+}
+@media (orientation:landscape){
+ [data-ecra=select] #touch .tb[data-a=esc]{position:fixed;left:var(--sl);top:var(--st)}
+ .touch .tkeys{grid-template-columns:repeat(5,1fr)}
+ .touch #tutorial .tbox{padding:10px 16px}.touch #tutorial p{margin:4px 0}.touch .tkeys b{font-size:14px}.touch .tkeys small{font-size:12px}.touch .tkeys span kbd{font-size:12px;padding:2px 5px}
+ .touch .lbottom{flex-wrap:nowrap;gap:8px}.touch .lbottom .btn{font-size:14px;padding:11px 14px;white-space:nowrap}.touch .lbottom .lbig{font-size:17px;padding:11px 20px}
+}

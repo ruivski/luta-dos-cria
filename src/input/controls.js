@@ -3,6 +3,7 @@
 // P1 / P2: dois jogadores no mesmo teclado (cada um no seu lado).
 import { B } from '../game/constants.js';
 import { has, keys } from './keyboard.js';
+import { onTouchMode, readTouch, touch } from './touch.js';
 
 const GRAB = B.P | B.K;
 
@@ -26,6 +27,12 @@ const store = typeof localStorage !== 'undefined' ? localStorage : null;
 export const KEYMAP = (() => { const m = clone(DEFAULTS); try { const c = JSON.parse(store.getItem('ldc.teclas') || '{}') || {};
   for (const sc in m) for (const a in m[sc]) if (c[sc] && Array.isArray(c[sc][a]) && c[sc][a].length) m[sc][a] = c[sc][a].filter(x => typeof x === 'string').slice(0, 4); } catch (e) {} return m; })();
 
+// no telemóvel as ajudas mostram os nomes dos botões do ecrã em vez das teclas
+export const TOUCH_NAMES = { u: '↑', d: '↓', l: '←', r: '→', p: 'SOCO', k: 'PONTAPÉ', s: 'ESP', x: 'SUPER', grab: 'AGARRA', g: 'DEFESA' };
+const onScreen = sc => touch.on && sc === 'solo';
+const mainKey = (sc, a) => onScreen(sc) ? TOUCH_NAMES[a] : keyName(KEYMAP[sc][a][0]);
+const twoKeys = (sc, a) => onScreen(sc) ? [TOUCH_NAMES[a]] : KEYMAP[sc][a].slice(0, 2).map(keyName);
+
 export const BINDINGS = { solo: [], p1: [], p2: [] };
 // Texto das teclas para os ecrãs de ajuda (seleção, pausa, fim de partida); atualiza quando mudas as teclas
 export const KEY_LABELS = { solo: {}, p1: {}, p2: {} };
@@ -44,7 +51,7 @@ export function keyName(code) {
 function rebuild() {
   for (const sc in KEYMAP) {
     BINDINGS[sc] = ACTS.map(([a, , bit]) => [bit, KEYMAP[sc][a]]).concat([[B.ENT, ENTER[sc]]]);
-    const n = a => keyName(KEYMAP[sc][a][0]), two = a => KEYMAP[sc][a].slice(0, 2).map(keyName).join(' ou ');
+    const n = a => mainKey(sc, a), two = a => twoKeys(sc, a).join(' ou ');
     Object.assign(KEY_LABELS[sc], { p: n('p'), k: n('k'), sp: n('s'), su: two('x'), grab: two('grab'), g: n('g'), left: n('l'), right: n('r'), down: n('d'), up: n('u') });
   }
   applyKeyLabels();
@@ -53,9 +60,9 @@ function rebuild() {
 export function applyKeyLabels() {
   if (typeof document === 'undefined') return;
   const safe = s => s.replace(/[&<>]/g, '');
-  for (const el of document.querySelectorAll('[data-key]')) { const [sc, a] = el.dataset.key.split('.'); el.textContent = keyName(KEYMAP[sc][a][0]); }
+  for (const el of document.querySelectorAll('[data-key]')) { const [sc, a] = el.dataset.key.split('.'); el.textContent = mainKey(sc, a); }
   for (const el of document.querySelectorAll('[data-keys]')) { const [sc, a] = el.dataset.keys.split('.');
-    el.innerHTML = KEYMAP[sc][a].slice(0, 2).map(c => '<kbd>' + safe(keyName(c)) + '</kbd>').join('<i>ou</i>'); }
+    el.innerHTML = twoKeys(sc, a).map(c => '<kbd>' + safe(c) + '</kbd>').join('<i>ou</i>'); }
 }
 function save() { const out = {}; for (const sc in KEYMAP) for (const a in KEYMAP[sc]) if (JSON.stringify(KEYMAP[sc][a]) !== JSON.stringify(DEFAULTS[sc][a])) (out[sc] = out[sc] || {})[a] = KEYMAP[sc][a];
   try { store.setItem('ldc.teclas', JSON.stringify(out)); } catch (e) {} }
@@ -70,7 +77,7 @@ export function setKey(sc, act, code) {
 }
 export function resetKeys(sc) { KEYMAP[sc] = clone(DEFAULTS[sc]); save(); rebuild(); }
 export function changedKeys(sc) { return JSON.stringify(KEYMAP[sc]) !== JSON.stringify(DEFAULTS[sc]); }
-rebuild();
+rebuild(); onTouchMode(rebuild);
 
 export const keyScheme = (mode, side) => (mode === 'local' ? (side ? 'p2' : 'p1') : 'solo');
 
@@ -79,7 +86,7 @@ export function readKeys(scheme) {
   for (const [bit, codes] of BINDINGS[scheme]) if (codes.some(has)) k |= bit;
   return k;
 }
-export const readSolo = () => readKeys('solo');
+export const readSolo = () => readKeys('solo') | readTouch();
 export const readP1 = () => readKeys('p1');
 export const readP2 = () => readKeys('p2');
 

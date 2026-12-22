@@ -1,6 +1,7 @@
 // Ecrãs de escolha de lutador e VS.
 import { charOf } from '../game/state.js';
 import { KEY_LABELS, keyScheme } from '../input/controls.js';
+import { touch } from '../input/touch.js';
 import { app } from '../app/state.js';
 import { CHARS } from '../game/characters.js';
 import { H, SEL_COLS, W } from '../game/constants.js';
@@ -53,6 +54,7 @@ export function keyLine(parts,x,y,size,col){
  for(const p of parts){ if(p.k){ for(const k of p.k.split(' ou ')){ x+=keyChip(k,x,y,size)+5; } x+=3; } if(p.t){ ctx.font=`600 ${size}px system-ui,Arial`; ctx.fillStyle=col||'#f3e6d6'; ctx.fillText(p.t,x,y); x+=ctx.measureText(p.t).width+14; } }
  ctx.restore(); return x; }
 
+const TAP='Toca numa cara; outra vez escolhe.';
 // Ecrã de escolha (grelha central), com o mesmo aspeto do menu: mapa por trás, painéis escuros com moldura dourada.
 const GOLD='#ffcf3a', PANEL='rgba(14,6,22,0.9)';
 function panel(x,y,w,h,border){ ctx.save(); ctx.shadowColor='rgba(0,0,0,0.45)'; ctx.shadowBlur=30; ctx.shadowOffsetY=8; ctx.fillStyle=PANEL; roundRect(x,y,w,h,12); ctx.fill(); ctx.restore(); ctx.save(); ctx.strokeStyle=border||'rgba(255,207,58,0.35)'; ctx.lineWidth=1.2; roundRect(x+0.5,y+0.5,w-1,h-1,12); ctx.stroke(); ctx.restore(); }
@@ -75,7 +77,7 @@ export function drawSelect(G){
  if(app.mode==='spec') sub+=' · ESTÁS A VER'; else if(online) sub+=' · ONLINE: TU ÉS O '+(NET.me===0?'AZUL':'VERMELHO');
  if(G.score&&(G.score[0]||G.score[1])) sub+=' · PLACAR '+G.score[0]+' - '+G.score[1];
  lbl(sub,W/2,92,'center','#ffd88a');
- { const kw=keyChip('Esc',26,42,15); ctx.font='700 15px system-ui'; ctx.fillStyle='#f3e6d6'; ctx.textAlign='left'; ctx.fillText('menu principal',26+kw+8,42); }
+ if(!touch.on){ const kw=keyChip('Esc',26,42,15); ctx.font='700 15px system-ui'; ctx.fillStyle='#f3e6d6'; ctx.textAlign='left'; ctx.fillText('menu principal',26+kw+8,42); }
  for(let p=0;p<2;p++) selSide(G,p,t,auto,online,need);
  selGrid(G,t,auto);
  ctx.save(); ctx.translate(W/2,572); ctx.rotate(-0.08); metalText('VS',0,14,44); ctx.restore();
@@ -85,18 +87,20 @@ export function drawSelect(G){
   ctx.translate(W/2,H/2); ctx.scale(pulse,pulse); panel(-300,-84,600,168,GOLD);
   menuTitle('COMEÇAR!',0,6,72);
   const iStart=online?(app.mode!=='spec'&&NET.me===0):true, K0=KEY_LABELS[keyScheme(app.mode,0)];
-  if(iStart){ const l=app.mode==='local'?'jogador 1 carrega':'carrega'; ctx.font='700 20px system-ui'; const w1=ctx.measureText(l+' ').width, w2=ctx.measureText(' para começar').width;
+  if(iStart&&touch.on){ ctx.font='700 20px system-ui'; ctx.fillStyle='#fff'; ctx.textAlign='center'; ctx.fillText('toca para começar',0,52); }
+  else if(iStart){ const l=app.mode==='local'?'jogador 1 carrega':'carrega'; ctx.font='700 20px system-ui'; const w1=ctx.measureText(l+' ').width, w2=ctx.measureText(' para começar').width;
    const x0=-(w1+40+w2)/2; ctx.fillStyle='#fff'; ctx.textAlign='left'; ctx.fillText(l,x0,52); const kw=keyChip(K0.p,x0+w1,52,20); ctx.fillStyle='#fff'; ctx.fillText(' para começar',x0+w1+kw,52); }
   else { ctx.font='700 20px system-ui'; ctx.fillStyle='#ddd'; ctx.textAlign='center'; ctx.fillText('à espera que '+((app.names&&app.names[0])||'o outro')+' comece...',0,52); }
   ctx.restore();
  }
 }
+// quadrado da cara i na grelha (também serve para o toque)
+export function selCell(G,i){ const s=G.team?112:132, gap=12, x0=W/2-(SEL_COLS*s+(SEL_COLS-1)*gap)/2; // no modo dupla as caras são menores (os lugares ficam por baixo)
+ return {x:x0+(i%SEL_COLS)*(s+gap),y:128+Math.floor(i/SEL_COLS)*(s+gap),s}; }
 // grelha 4x2 com as caras; cursores azul (J1) e vermelho (J2)
 function selGrid(G,t,auto){
- const cols=SEL_COLS, cs=G.team?112:132, gap=12, // no modo dupla as caras são menores (os lugares ficam por baixo)
-  gx=W/2-(cols*cs+(cols-1)*gap)/2, gy=128;
  const waiting1=auto&&!G.sel[0].ok;
- CHARS.forEach((c,i)=>{ const x=gx+(i%cols)*(cs+gap), y=gy+Math.floor(i/cols)*(cs+gap);
+ CHARS.forEach((c,i)=>{ const {x,y,s:cs}=selCell(G,i);
   const on=[0,1].filter(p=>G.sel[p].i===i&&!(p===1&&waiting1)), picked=[0,1].filter(p=>G.sel[p].t.includes(i));
   ctx.save(); ctx.fillStyle='rgba(255,255,255,0.06)'; roundRect(x,y,cs,cs,10); ctx.fill();
   ctx.save(); roundRect(x,y,cs,cs,10); ctx.clip(); const im=IMG[c.id]; if(im.naturalWidth){ const h=cs*1.12,w=h*im.naturalWidth/im.naturalHeight; ctx.globalAlpha=on.length||picked.length?1:0.6; ctx.drawImage(im,x+cs/2-w/2,y+4,w,h); }
@@ -144,8 +148,9 @@ function selSide(G,p,t,auto,online,need){
  const hy=py+ph-16; ctx.textAlign='left';
  if(isCpu){ ctx.font='800 16px system-ui'; ctx.fillStyle=rolling?'#ff8a7a':'#4f4'; ctx.fillText(rolling?'A SORTEAR...':'ESCOLHIDO!',ix,hy); return; }
  if(online&&(spec||p!==NET.me)){ ctx.font='700 15px system-ui'; ctx.fillStyle=s.ok?'#4f4':'#bba'; ctx.fillText(s.ok?'PRONTO!':(nm||'o amigo')+' está a escolher...',ix,hy); return; }
- if(s.ok){ ctx.font='900 18px system-ui'; ctx.fillStyle='#4f4'; const w=ctx.measureText('PRONTO!  ').width; ctx.fillText('PRONTO!',ix,hy); keyLine([{k:K.k,t:'desfazer'}],ix+w,hy,13,'#bba'); return; }
+ if(s.ok){ ctx.font='900 18px system-ui'; ctx.fillStyle='#4f4'; const w=ctx.measureText('PRONTO!  ').width; ctx.fillText('PRONTO!',ix,hy); if(!touch.on) keyLine([{k:K.k,t:'desfazer'}],ix+w,hy,13,'#bba'); return; }
  const verb='escolher';
+ if(touch.on){ keyLine([{t:TAP}],ix,hy,14); return; }
  keyLine([{k:K.left},{k:K.right,t:'mudar'},{k:K.p,t:verb}].concat(s.t.length?[{k:K.k,t:'desfazer'}]:[]),ix,hy,12);
 }
 export let vsStart=0;
@@ -168,7 +173,7 @@ export function drawVS(G){
  for(let p=0;p<2;p++){ const c=CHARS[charOf(G,p)]; const x=p?W-60:60; const off=(1-sl)*(p?400:-400);
   metalText(c.name,x+off,H-90,64,p?'right':'left',p?'#ffb0a0':'#b0d4ff');
   ctx.font='bold 16px system-ui'; ctx.textAlign=p?'right':'left'; ctx.fillStyle='#fff'; ctx.fillText('Super: '+c.sp.SU,x+off,H-56); }
- ctx.font='14px system-ui'; ctx.textAlign='center'; ctx.fillStyle='rgba(255,255,255,0.7)'; if(k>45) ctx.fillText('soco para começar',W/2,H-16);
+ ctx.font='14px system-ui'; ctx.textAlign='center'; ctx.fillStyle='rgba(255,255,255,0.7)'; if(k>45) ctx.fillText(touch.on?'toca para começar':'soco para começar',W/2,H-16);
  if(G.score&&(G.score[0]||G.score[1])){ ctx.font='bold 14px system-ui'; ctx.fillStyle='#ffcf3a'; ctx.fillText('PLACAR',W/2,H-180); metalText(G.score[0]+' - '+G.score[1],W/2,H-140,40); }
 }
 export function vsFace(p,ci,x,t){ const im=IMG[CHARS[ci].id]; if(!im.naturalWidth) return; const h=560, w=h*im.naturalWidth/im.naturalHeight;
@@ -194,6 +199,7 @@ function duoSlots(G,p,t,s,K,isCpu,rolling,online,spec,nm){
  const hy=top-14, ix=p?W-40-2*sw-20:40; ctx.textAlign='left';
  if(isCpu){ ctx.font='800 16px system-ui'; ctx.fillStyle=rolling?'#ff8a7a':'#4f4'; ctx.fillText(rolling?'A SORTEAR...':'ESCOLHIDOS!',ix,hy); return; }
  if(online&&(spec||p!==NET.me)){ ctx.font='700 15px system-ui'; ctx.fillStyle=s.ok?'#4f4':'#bba'; ctx.fillText(s.ok?'PRONTOS!':(nm||'o amigo')+' está a escolher...',ix,hy); return; }
- if(s.ok){ ctx.font='900 18px system-ui'; ctx.fillStyle='#4f4'; const w=ctx.measureText('PRONTOS!  ').width; ctx.fillText('PRONTOS!',ix,hy); keyLine([{k:K.k,t:'desfazer'}],ix+w,hy,13,'#bba'); return; }
+ if(s.ok){ ctx.font='900 18px system-ui'; ctx.fillStyle='#4f4'; const w=ctx.measureText('PRONTOS!  ').width; ctx.fillText('PRONTOS!',ix,hy); if(!touch.on) keyLine([{k:K.k,t:'desfazer'}],ix+w,hy,13,'#bba'); return; }
+ if(touch.on){ keyLine([{t:TAP}],ix,hy,15); return; }
  keyLine([{k:K.left},{k:K.right,t:'mudar'},{k:K.p,t:'escolher o '+(s.t.length+1)+'.º'}].concat(s.t.length?[{k:K.k,t:'desfazer'}]:[]),ix,hy,13);
 }

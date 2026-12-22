@@ -1,6 +1,6 @@
 # Luta dos Cria
 
-Jogo de luta 2D entre amigos (Rui, Tomás, Zé e Falcão, mais quatro personagens inventadas: Dona Rosa, Vito, O Pica e Kika), no browser, com online entre dois PCs.
+Jogo de luta 2D entre amigos (Rui, Tomás, Zé e Falcão, mais quatro personagens inventadas: Dona Rosa, Vito, O Pica e Kika), no browser, com online entre PCs e telemóveis.
 
 ## Começar
 
@@ -53,6 +53,13 @@ As teclas antigas (`F G H`) continuam a funcionar.
 **2 jogadores no mesmo PC**: jogador 1 `WASD F G H R E Shift esq.`, jogador 2 `setas , . - L K Shift dir.`.
 
 Para mudar teclas: `src/input/controls.js` (tabela `BINDINGS` e textos em `KEY_LABELS`).
+
+## Telemóvel
+
+Abre o site no telemóvel: ao primeiro toque aparecem o manípulo (esquerda) e os botões (direita). Na escolha toca-se na cara (outra vez para escolher).
+Joga-se deitado; ao alto aparece um aviso para rodar (os menus funcionam das duas maneiras). Na sala, **Convidar** manda um link (`?sala=CÓDIGO`) e tanto faz se o amigo abre no PC ou no telemóvel.
+No Android entra em ecrã inteiro sozinho; no iPhone é com Partilhar > Adicionar ao ecrã principal.
+Com um teclado ligado os botões escondem-se. Teste: `tests/net-toque.js`.
 
 ## Modos
 

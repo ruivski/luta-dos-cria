@@ -30,6 +30,7 @@ O `README.md` tem teclas, modos e formatos online em detalhe. **Não leias o rep
 | `src/render/stage.js`, `stages2.js` | mapas `rua`, `escola`, `parque` (`app.stage`) |
 | `src/render/hud.js`, `screens.js`, `popups.js` (textos que saltam: usa sempre `popup()`, que os arruma), `layout.js`, `effects.js`, `props.js`, `props2.js` (adereços e projécteis das personagens inventadas), `projectiles.js`, `camera.js` | HUD, ecrãs escolha/VS, partículas (`fx.*`), adereços |
 | `src/input/controls.js` | `BINDINGS` (esquemas `solo`, `p1`, `p2`) e `KEY_LABELS`; o jogador pode mudá-las (`src/ui/keys.js`, `ldc.teclas`) |
+| `src/input/touch.js`, `src/ui/touch.js`, `src/styles/touch.css` | telemóvel: estado do toque (entra em `readSolo()`), manípulo/botões por ecrã, estilos só com `body.touch`. Texto só para teclado leva a classe `k-only` |
 | `src/audio/` | `music.js`, `sfx.js` (tudo gerado por código), `settings.js` (volumes, `ldc.som`) |
 | `src/ai/cpu.js` | CPU (3 níveis) e boneco de treino |
 | `src/net/lobby.js` | salas PeerJS, `PREFIX` da versão, API do lobby |
@@ -77,7 +78,7 @@ npx -y -p peer peerjs --host 127.0.0.1 --port 9000 &   # sem --host falha na clo
 CHROME_PATH=/opt/pw-browsers/chromium node tests/net.js   # rollback com atraso simulado
 ```
 
-Os outros: `net-room` (3 pessoas), `net-tour` (torneio), `net-duplas`, `net-sair`, `net-volta` (religar), `net-desforra`.
+Os outros: `net-toque` (telemóvel com toque contra PC), `net-room` (3 pessoas), `net-tour` (torneio), `net-duplas`, `net-sair`, `net-volta` (religar), `net-desforra`.
 
 ## Deploy
 
