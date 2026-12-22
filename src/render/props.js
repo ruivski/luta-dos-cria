@@ -4,6 +4,7 @@ import { isSpecial, moveOf } from '../game/moves.js';
 import { IMG, VIS, ctx, fx } from './core.js';
 import { OUT, drawBody, seg } from './fighter.js';
 import { P, mix, targetPose } from './poses.js';
+import { backProps2, props2 } from './props2.js';
 import { mk } from './stage.js';
 
 // ---------- adereços novos ----------
@@ -36,10 +37,12 @@ export function syringe(c,x,y,a){ c.save(); c.translate(x,y); c.rotate(a); c.fil
 export function backProps(c,f,p){ if(f.st!=='atk') return; const m=moveOf(f.c,f.mv);
  if(m.an==='hopak') uaFlag(c,-96,-236,96,58,f.t);
  if(m.an==='toilet') toiletProp(c,92);
+ backProps2(c,f,m);
 }
 // adereços dos especiais
 export function props(c,f,p,j,G){
  const id=CHARS[f.c].id, h=j.hand;
+ props2(c,f,p,j,id);
  const hx=p.sh[0]+4, mouth=[hx+12,p.sh[1]-22];
  if(f.st==='win'){ if(id==='falcao') syringe(c,h[0],h[1]-6,-1.2); if(id==='tomas') racket(c,h[0],h[1],-0.6); if(id==='rui') ball(c,h[0]+4,h[1]-18,15,'futsal',0); if(id==='ze') pan(c,h[0],h[1],-0.9); return; }
  if(f.st!=='atk') return;

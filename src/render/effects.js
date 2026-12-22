@@ -68,7 +68,7 @@ export function handleEvents(G,late){
    case 'thud': dust(e.x,0,10); cam.shake=Math.max(cam.shake,6); sfx('thud'); break;
    case 'dash': dust(e.x,e.dir,6); sfx('dash'); break;
    case 'spname': { const f=G.p[e.i]; popup({own:e.i,s:e.s.toUpperCase(),x:f.x,y:-280,c:'#3ad0ff',sz:19}); sfx('sp'); break; }
-   case 'proj': sfx(e.pk==='sib'||e.pk==='cow'?'run':e.pk==='puddle'||e.pk==='bigpuddle'?'land':e.pk==='futsal'?'kickball':'throw'); break;
+   case 'proj': sfx(e.pk==='sib'||e.pk==='cow'||e.pk==='cart'?'run':e.pk==='bus'?'honk':e.pk==='bass'||e.pk==='bigbass'?'thud':e.pk==='soup'?'land':e.pk==='puddle'||e.pk==='bigpuddle'?'land':e.pk==='futsal'?'kickball':'throw'); break;
    case 'splash': for(let i=0;i<16;i++){ const a=Math.random()*7; spawn({k:'beer',x:e.x,y:e.y,vx:Math.cos(a)*6,vy:Math.sin(a)*6-3,g:0.4,life:28,size:3+Math.random()*4}); } sfx('glass'); break;
    case 'clash': fxHit({x:e.x,y:e.y,lv:1,dir:1}); sfx('big'); break;
    case 'txt': popup({s:e.s,x:e.x,y:e.y,c:e.c||'#ffcf3a',sz:28}); break;
@@ -82,14 +82,20 @@ export function handleEvents(G,late){
    case 'champ': sfx('go'); onMatchEnd(G); break;
   }
   if(e.k==='hit'&&e.proj===0&&e.mv==='QCB'&&CHARS[e.c].id==='tomas') popup({s:'HOPAK!',x:e.x,y:e.y-70,c:'#ffd23a',sz:22});
-  if(e.k==='hit'&&e.mv==='DP'&&e.c!==undefined){ const q={ze:'CTRL+ALT+DEL!',rui:'BAGAÇO!',falcao:'MUUU!',tomas:'SMASH!'}[CHARS[e.c].id]; if(q) popup({s:q,x:e.x,y:e.y-80,c:'#fff',sz:24}); }
-  if(e.k==='hit'&&e.mv==='SU'&&e.c!==undefined&&e.lv>=3){ const q={ze:'ESCORREGOU NO XIXI!',rui:'BLEEEARGH!',falcao:'BOM MENINO!',tomas:'MATCH POINT!'}[CHARS[e.c].id]; if(q) popup({s:q,x:e.x,y:e.y-110,c:'#ffd23a',sz:30}); }
+  if(e.k==='hit'&&e.mv==='DP'&&e.c!==undefined){ const q={ze:'CTRL+ALT+DEL!',rui:'BAGAÇO!',falcao:'MUUU!',tomas:'SMASH!',rosa:'TOMA LÁ!',vito:'VRUUUM!',pica:'PICADO!',kika:'QUE BRILHO!'}[CHARS[e.c].id]; if(q) popup({s:q,x:e.x,y:e.y-80,c:'#fff',sz:24}); }
+  if(e.k==='hit'&&e.mv==='SU'&&e.c!==undefined&&e.lv>=3){ const q={ze:'ESCORREGOU NO XIXI!',rui:'BLEEEARGH!',falcao:'BOM MENINO!',tomas:'MATCH POINT!',rosa:'E REPETES!',vito:'TUM TUM TUM!',pica:'FIM DA LINHA!',kika:'UNFOLLOW!'}[CHARS[e.c].id]; if(q) popup({s:q,x:e.x,y:e.y-110,c:'#ffd23a',sz:30}); }
  }
  // efeitos contínuos por estado
  if(G.p&&late===undefined) for(const f of G.p){ if(f.st==='atk'&&!f.stop){ const m=moveOf(f.c,f.mv);
    if(m.an==='build'&&f.t===m.s-2){ sfx('build'); for(let i=0;i<10;i++) spawn({k:'dot',x:f.x+f.f*(40+Math.random()*110),y:-Math.random()*200,vx:0,vy:-2,life:20,size:3,col:'#9ad8ff'}); }
    if(m.an==='smash'&&f.t===m.s) sfx('racket');
    if(m.an==='toilet'&&f.t<m.s-4&&f.t%8===1){ popup({s:'GLUG!',x:f.x+f.f*60,y:-200,c:'#7dd3fc',sz:22}); sfx('land'); }
+   if(m.an==='exhaust'&&f.t===m.s) sfx('car');
+   if(m.an==='drift'&&f.t===m.s) sfx('car');
+   if(m.an==='whistle'&&f.t===6) sfx('parry');
+   if((m.an==='ringlight'||m.an==='cancel')&&f.t===m.s) sfx('flash');
+   if(m.an==='soup'&&f.t===2) popup({s:'Abre a boca!',x:f.x,y:-260,c:'#bdf08a',sz:26});
+   if(m.an==='whistle'&&f.t===2) popup({s:'Bilhete?',x:f.x,y:-265,c:'#ffe08a',sz:26});
    if(m.an==='booze'&&f.t===m.s) sfx('super');
    if(m.an==='pee'&&f.t===2){ popup({s:'Ups...',x:f.x,y:-260,c:'#fde047',sz:26}); }
    if(m.an==='dog'&&f.t===8){ popup({s:'AU AU!',x:f.x,y:-220,c:'#fff',sz:28}); sfx('run'); }

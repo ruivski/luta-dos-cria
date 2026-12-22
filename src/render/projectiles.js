@@ -4,11 +4,13 @@ import { ctx } from './core.js';
 import { OUT, drawBody, seg } from './fighter.js';
 import { P } from './poses.js';
 import { ball, drone, pan, syringe, uaFlag } from './props.js';
+import { drawProj2 } from './props2.js';
 
 // ===================== PROJÉCTEIS =====================
 export const SIBCOL=['#16a34a','#9333ea','#ea580c','#0891b2','#be123c'];
 export function drawProj(p,G){
  const dir=p.vx>0?1:p.vx<0?-1:1;
+ if(drawProj2(ctx,p,dir)) return;
  if(p.k==='ball'||p.k==='bigball'){ const r=p.k==='bigball'?32:14;
   for(let i=1;i<6;i++){ ctx.fillStyle=`rgba(217,242,74,${0.35-i*0.06})`; ctx.beginPath(); ctx.arc(p.x-p.vx*i*1.3,p.y-p.vy*i*1.3,r*(1-i*0.12),0,7); ctx.fill(); }
   ball(ctx,p.x,p.y,r,'ball',p.t*0.4*dir); }

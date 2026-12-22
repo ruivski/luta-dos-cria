@@ -7,4 +7,6 @@ export const HIST=32, BUFW=8;
 export const HITSTOP=[6,10,14,16];
 export const ROUND_TIME=99*60;
 export const ACTIONABLE={idle:1,walkf:1,walkb:1,crouch:1,guard:1,shield:1};
+// grelha da escolha: lutadores por linha (cima/baixo salta uma linha)
+export const SEL_COLS=4;
 export const WALK=4.4, PARRY_WIN=6;

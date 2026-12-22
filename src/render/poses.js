@@ -34,6 +34,10 @@ export function targetPose(f,G){
   case 'win': { const C=CHARS[f.c]; const w=Math.sin(t*0.18);
     if(C.id==='tomas') return P({fh:[30,-236+w*6],bh:[-24,-150],sh:[2,-158],hd:0.08});
     if(C.id==='rui') return P({fh:[46,-210],bh:[20,-142],sh:[4,-158],hd:-0.1+w*0.05});
+    if(C.id==='rosa') return P({fh:[44,-206+w*10],bh:[-26,-112],sh:[2,-154],hd:0.05+w*0.04});
+    if(C.id==='vito') return P({fh:[40,-214],bh:[-34,-118],sh:[-4,-158],hd:-0.12+w*0.06});
+    if(C.id==='pica') return P({fh:[62,-196+w*3],bh:[-20,-96],sh:[0,-158],hd:-0.04});
+    if(C.id==='kika') return P({fh:[56,-214+w*4],bh:[22,-186],sh:[-4,-156],ff:[16,0],bf:[-20,0],hd:-0.16});
     return P({fh:[58,-226+w*8],bh:[-34,-140],sh:[2,-158],hd:0.06}); }
   case 'atk': return atkPose(f);
  }
@@ -90,6 +94,26 @@ function atkPose0(f){
   case 'pee': { const w=Math.sin(t*0.7)*3; return mix(P(),P({ff:[12,0],bf:[-8,0],hip:[0,-82],sh:[4+w,-150],fh:[14,-94],bh:[6,-98],hd:0.4}),Math.min(1,t/6)); }
   case 'horn': return mix(CROUCH(),P({fh:[30,-200],bh:[-10,-186],sh:[26,-176],hip:[0,-98],ff:[20,-40],bf:[-16,-12],hd:0.3}),ph===0?e*0.4:e);
   case 'dog': return P();
+  // Dona Rosa
+  case 'slipper': { if(ph===0){ const k=t/m.s; return mix(P(),k<0.5?P({fh:[20,-24],sh:[22,-128],hip:[-6,-78],bh:[-14,-120],hd:0.3}):P({fh:[-46,-206],sh:[-10,-158],hip:[-6,-86]}),ease(k<0.5?k*2:(k-0.5)*2)); } return mix(P(),P({fh:[90,-190],sh:[24,-152],hip:[6,-84],ff:[40,0]}),e); }
+  case 'rollpin': { if(ph===0) return mix(P(),P({fh:[-30,-100],bh:[-24,-120],sh:[-12,-136],hip:[-6,-74],ff:[30,0],bf:[-34,0]}),ease(t/m.s)); return mix(P(),P({fh:[46,-226],bh:[-20,-140],sh:[16,-170],hip:[4,-98],hd:-0.15,ff:[30,-4],bf:[-20,0]}),e); }
+  case 'cart': { if(ph===0) return mix(P(),P({fh:[14,-128],bh:[4,-122],sh:[-14,-150],hip:[-10,-82]}),ease(t/m.s)); return mix(P(),P({fh:[84,-136],bh:[74,-130],sh:[32,-142],hip:[8,-80],ff:[44,0],bf:[-40,0],hd:0.1}),e); }
+  case 'soup': { const s=ph===0?ease(t/m.s):Math.max(e,0.4), w=t>=m.s&&t<m.s+24?Math.sin(t*1.25)*18:0; return mix(P(),P({fh:[70+w,-172+w*0.6],bh:[30,-112],sh:[14,-150],hip:[0,-84],ff:[34,0],bf:[-32,0]}),s); }
+  // Vito
+  case 'rim': { if(ph===0) return mix(P(),P({fh:[-42,-100],sh:[12,-134],hip:[-6,-72],bh:[34,-130],ff:[34,0],bf:[-34,0]}),ease(t/m.s)); return mix(P(),P({fh:[74,-60],sh:[34,-124],hip:[2,-66],bh:[-20,-130],ff:[48,0],bf:[-40,0],hd:0.15}),e); }
+  case 'exhaust': { if(ph===0) return mix(P(),P({fh:[26,-116],bh:[10,-112],sh:[-6,-146],hip:[-6,-78],hd:0.1}),ease(t/m.s)); return mix(P(),P({fh:[44,-182],bh:[26,-164],sh:[2,-156],hip:[-4,-86],ff:[36,0],bf:[-32,0],hd:-0.25}),e); }
+  case 'drift': return mix(CROUCH(),Object.assign(CROUCH(),{hip:[-10,-34],sh:[-22,-102],fh:[22,-92],bh:[18,-80],ff:[74,-6],bf:[42,0],hd:-0.12}),e);
+  case 'subw': { const w=ph===0&&t<m.s-6?0:Math.sin(t*0.8)*5; return mix(P(),P({fh:[52,-176+w],bh:[-34,-206-w],sh:[0,-152+w*0.6],hip:[-6,-84],hd:0.12+w*0.03}),Math.min(1,t/8)*(ph===2?Math.max(e,0.3):1)); }
+  // O Pica
+  case 'fine': { if(ph===0) return mix(P(),P({fh:[34,-146],bh:[28,-138],sh:[0,-154],hd:0.2}),ease(t/m.s)); return mix(P(),P({fh:[96,-170],bh:[-16,-120],sh:[20,-154],hip:[6,-84],ff:[40,0]}),e); }
+  case 'clipper': return mix(CROUCH(),P({fh:[40,-214],bh:[24,-196],sh:[12,-170],hip:[0,-98],ff:[20,-40],bf:[-16,-12]}),ph===0?e*0.4:e);
+  case 'inspect': { const s=Math.sin(t*1.05); const p=P({sh:[24,-140],hip:[4,-76],fh:[72+s*18,-124+s*22],bh:[-26,-140],hd:0.12}); if(ph===1){ p.ff=[34+s*22,s>0?-8:0]; p.bf=[-28-s*22,s<0?-8:0]; } return mix(P(),p,e); }
+  case 'whistle': return mix(P(),t<m.s+18?P({fh:[40,-168],bh:[-44,-216],sh:[-4,-158],hd:-0.12}):P({fh:[92,-160],bh:[-14,-104],sh:[10,-156]}),Math.min(1,t/7)*(ph===2?Math.max(e,0.35):1));
+  // Kika
+  case 'like': { if(ph===0) return mix(P(),P({fh:[24,-190],bh:[-20,-130],sh:[-8,-156],hd:-0.12}),ease(t/m.s)); return mix(P(),P({fh:[80,-178],bh:[10,-200],sh:[8,-154],hip:[-2,-84],ff:[30,0],hd:-0.1}),e); }
+  case 'ringlight': { if(ph===0) return mix(P(),P({fh:[-34,-150],bh:[-28,-130],sh:[-10,-146],hip:[-6,-78]}),ease(t/m.s)); return mix(P(),P({fh:[50,-196],bh:[36,-184],sh:[14,-166],hip:[2,-94],hd:0.1,ff:[34,0],bf:[-26,0]}),e); }
+  case 'scooter': return mix(P(),P({fh:[44,-112],bh:[30,-114],sh:[14,-166],hip:[-10,-100],ff:[16,-20],bf:ph===1&&t%8<4?[-54,-30]:[-22,-20],hd:0.08}),e);
+  case 'cancel': { const w=ph!==0&&t<40?Math.sin(t*1.25)*8:0; return mix(P(),P({fh:[74+w,-184],bh:[-30,-100],sh:[-2,-156],hip:[-6,-84],ff:[28,0],hd:-0.14}),ph===0?ease(t/m.s):Math.max(e,0.4)); }
  }
  return P();
 }
