@@ -1,4 +1,8 @@
-# CLAUDE.md — Luta dos Cria
+# CLAUDE.md
+
+This file provides guidance to Claude Code (claude.ai/code) when working with code in this repository.
+
+## Luta dos Cria
 
 Jogo de luta 2D original entre amigos (Rui, Tomás, Zé, Falcão) no browser. Vite + ES modules, canvas, sem framework. Online por rollback próprio sobre PeerJS. Site: https://ojogodoscria.web.app
 
@@ -25,41 +29,61 @@ O `README.md` tem teclas, modos e formatos online em detalhe. **Não leias o rep
 | `src/render/poses.js` | poses por golpe/estado |
 | `src/render/stage.js`, `stages2.js` | mapas `rua`, `escola`, `parque` (`app.stage`) |
 | `src/render/hud.js`, `screens.js`, `effects.js`, `props.js`, `projectiles.js`, `camera.js` | HUD, ecrãs escolha/VS, partículas (`fx.*`), adereços |
-| `src/input/controls.js` | `BINDINGS` (esquemas `solo`, `p1`, `p2`) e `KEY_LABELS` |
+| `src/input/controls.js` | `BINDINGS` (esquemas `solo`, `p1`, `p2`) e `KEY_LABELS`; o jogador pode mudá-las (`src/ui/keys.js`, `ldc.teclas`) |
+| `src/audio/` | `music.js`, `sfx.js` (tudo gerado por código), `settings.js` (volumes, `ldc.som`) |
 | `src/ai/cpu.js` | CPU (3 níveis) e boneco de treino |
 | `src/net/lobby.js` | salas PeerJS, `PREFIX` da versão, API do lobby |
 | `src/net/rollback.js`, `spectate.js` | rollback em N lugares (`NET.slot`/`NET.n`), espectadores |
-| `src/ui/` | `menu.js`, `lobbyui.js`, `pause.js`, `tutorial.js`, `account.js`, `emotes.js`, `nick.js`, `moves.js` |
-| `src/services/` | `firebase.js` (login Google), `history.js` (combates + ranking) |
+| `src/ui/` | `menu.js`, `lobbyui.js`, `pause.js`, `tutorial.js`, `account.js`, `emotes.js`, `nick.js`, `moves.js`, `rooms.js` (salas abertas), `sound.js`, `keys.js` |
+| `src/services/` | `firebase.js` (login Google/anónimo, salas públicas, Firestore), `history.js` (combates + ranking) |
 | `src/config/firebase.js` | config da app web Firebase (projeto `ojogodoscria`) |
 | `src/app/` | `state.js` (store `app`: G, mode, stage, team...), `loop.js`, `test-hooks.js` (`window.__TEST__`) |
 | `index.html`, `src/styles/main.css` | menu e overlays HTML |
+
+## Como as peças encaixam
+
+- **Ciclo** (`src/app/loop.js`): 60 Hz fixos. Junta os inputs (teclado, comando, CPU) em bits `B`, chama `step(G, [i1, i2])` e depois `render(G)`. Todo o estado do combate está em `app.G`, que tem de ser clonável (`structuredClone`): só dados, sem funções.
+- **Simulação → visual**: `src/game/` não desenha nem toca sons. Emite eventos com `ev(G, {k: ...})` e `handleEvents` (`src/render/effects.js`) transforma-os em partículas e som. Acaso dentro da simulação só com `rnd(G)`.
+- **Rollback** (`rollback.js`): cada PC simula já com as teclas previstas dos outros; se a previsão falhar, volta a `NET.states[f]` e refaz os frames. A cada 60 frames comparam-se hashes (`hashG`), e se diferirem `NET.desync` fica ativo.
+- **Lugares e lados**: um *lugar* (`NET.slot`) é uma pessoa, um *lado* (0/1) é um lutador em campo. Nas duplas há até 4 lugares para 2 lados; `sideInputs` + `G.ctl` fazem a conversão.
+- **Salas** (`lobby.js`): o anfitrião é o centro da ligação e reencaminha tudo. Os espectadores (`spectate.js`) repetem o combate só com inputs confirmados.
 
 ## Regras técnicas
 
 - `src/game/` **não** pode usar `Math.random`, `Math.sin`, `Date`, `performance` nem nada do browser: o rollback precisa que todos os PCs calculem igual.
 - Mudaste algo em `src/game/` (ou no protocolo de rede)? Sobe o `PREFIX` em `src/net/lobby.js` (agora `lutadoscria-v59-`).
 - Só visual (partículas, tremor, animação) fica em `src/render/`.
-- localStorage usa chaves `ldc.*` (`ldc.mapa`, `ldc.alcunha`, `ldc.salaCfg`, `ldc.tutorialVisto`, `ldc.som`...).
+- localStorage usa chaves `ldc.*` (`ldc.mapa`, `ldc.alcunha`, `ldc.salaCfg`, `ldc.lobbyPick`, `ldc.teclas`, `ldc.tutorialVisto`, `ldc.som`).
 
 ## Comandos
 
 ```bash
 npm run dev            # http://localhost:5173 (é assim que o Rui testa)
 npm test               # fuzz (determinismo) + team (modo dupla) + balance — correr depois de mexer em src/game
+node tests/team.js     # um teste só: corre o ficheiro diretamente (não há framework nem lint)
 npm run build          # dist/ (site)
 npm run build:single   # dist-single/index.html (ficheiro único, sem contas)
 npm run test:browser   # smoke Playwright (CHROME_PATH=/opt/pw-browsers/chromium na cloud)
 node tests/winrate.js 400 3   # equilíbrio: % de vitórias CPU vs CPU entre todos (alvo 45–55%)
 ```
 
-Testes online (`tests/net*.js`) usam `dist-single` + servidor peer local em `127.0.0.1:9000` (`?peerhost=&peerport=`): faz `build:single` e arranca um servidor `peer` antes.
+O `balance.js` só imprime tabelas (nunca falha): é preciso ler os números. O `test:browser` abre `dist-single/`, por isso faz `build:single` antes; hoje fica parado no ecrã de escolha (ninguém carrega em COMEÇAR), logo "Sem erros" só prova que o jogo abre, não que se luta.
+
+Testes online (`tests/net*.js`) usam `dist-single/` e um servidor PeerJS local:
+
+```bash
+npm run build:single
+npx -y -p peer peerjs --host 127.0.0.1 --port 9000 &   # sem --host falha na cloud (não há IPv6)
+CHROME_PATH=/opt/pw-browsers/chromium node tests/net.js   # rollback com atraso simulado
+```
+
+Os outros: `net-room` (3 pessoas), `net-tour` (torneio), `net-duplas`, `net-sair`, `net-volta` (religar), `net-desforra`.
 
 ## Deploy
 
 - Push/merge na `main` → GitHub Action publica o site sozinho (só hosting). Cada PR tem um URL de pré-visualização publicado pelo bot.
 - Mudanças em `firestore.rules` → o Rui tem de correr `npx firebase deploy --only firestore` (o contentor não chega ao firebase.google.com). Avisa-o.
-- Firestore: `users/{uid}/matches` e `ranking/{uid}` (cada um só escreve o seu).
+- Firestore: `users/{uid}/matches`, `ranking/{uid}` e `salas/{uid}` (salas públicas, uma por conta; aceita contas anónimas). Cada um só escreve o seu. As regras validam os campos: um campo novo no código tem de entrar também em `firestore.rules`.
 
 ## Para poupar contexto
 
