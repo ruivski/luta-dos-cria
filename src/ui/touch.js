@@ -88,6 +88,7 @@ function barHtml(G,scr){
 export function touchTick(){
  const G=app.G, scr=G?G.screen:'menu';
  if(document.body.dataset.ecra!==scr){ document.body.dataset.ecra=scr; releaseAll(); if(emos) emos.classList.add('hidden'); }
+ const turn=touch.on&&!!G&&innerHeight>innerWidth; if(turn!==touch.turn){ touch.turn=turn; releaseAll(); }
  if(!touch.on||!bar) return;
  const html=G?barHtml(G,scr):'', play=scr==='fight'&&app.mode!=='spec', key=html+'|'+play+app.mode;
  if(key!==shown){ shown=key; bar.innerHTML=html; el.classList.toggle('play',play); el.classList.toggle('train',app.mode==='train'); el.classList.toggle('spec',app.mode==='spec'); }
@@ -118,7 +119,7 @@ export function initTouch(){
  <div class="tside l"><button class="ti" data-a="esc" aria-label="Pausa">❚❚</button><button class="ti tr" data-a="boneco">Boneco</button></div>
  <div class="tside r"><button class="ti em" data-a="emo" aria-label="Bocas">💬</button><button class="ti tr" data-a="repor">Repor</button></div>
  <div class="temos hidden">${EMOS.map((s,i)=>`<button class="tb" data-emo="${i}">${s}</button>`).join('')}</div>
- <div class="tbar"></div><p class="trot">Roda o telemóvel para veres maior</p>`;
+ <div class="tbar"></div><div class="trot"><i></i><b>Roda o telemóvel</b><p>O jogo joga-se com o telemóvel deitado. Se não rodar, desliga o bloqueio de rotação.</p><button class="tb" data-a="esc">Menu</button></div>`;
  const q=s=>el.querySelector(s); stick=q('.tstick'); knob=q('.tstick b'); pad=q('.tpad'); bar=q('.tbar'); emos=q('.temos'); btns=[...el.querySelectorAll('.ta')];
  initStick(q('.tzone')); initPad(); initCanvas();
  el.addEventListener('click',e=>{ const t=e.target.closest('button'); if(!t) return; if(t.dataset.emo){ emote(mySide(),+t.dataset.emo); emos.classList.add('hidden'); } else if(ACT[t.dataset.a]) ACT[t.dataset.a](); });

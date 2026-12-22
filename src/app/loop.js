@@ -5,6 +5,7 @@ import { musicTick } from '../audio/music.js';
 import { app } from './state.js';
 import { B } from '../game/constants.js';
 import { step } from '../game/step.js';
+import { touch } from '../input/touch.js';
 import { readP1, readP2, readPad, readSolo } from '../input/controls.js';
 import { tapped } from '../input/keyboard.js';
 import { NET, hashG, netTick } from '../net/rollback.js';
@@ -25,6 +26,7 @@ export function tick(){
  if(app.mode==='spec'){ specTick(); return; }
  if(app.paused&&!(app.mode==='host'||app.mode==='guest')) return;
  if(app.mode==='host'||app.mode==='guest'){ netTick(); return; }
+ if(touch.turn) return; // telemóvel ao alto: o jogo espera que o rodes (online não pode parar)
  let i1,i2;
  // 2 jogadores no mesmo PC: cada um no seu lado do teclado. Nos outros modos: teclas solo (WASD + J K L I U).
  if(app.mode==='local'){ i1=readP1()|readPad(0); i2=readP2()|readPad(1); }

@@ -34,19 +34,12 @@
 .trot{display:none}
 
 @media (orientation:portrait){
- /* ao alto: jogo em cima, botões por baixo */
- .touch:not([data-ecra=menu]) #wrap{align-items:flex-start}
- .touch:not([data-ecra=menu]) #c{margin-top:calc(env(safe-area-inset-top) + 7vh)}
- .touch #touch{--u:clamp(48px,16vw,104px);--top:calc(env(safe-area-inset-top) + 7vh + 56.25vw + 12px)}
- .play .tzone{width:42%;height:calc(100% - var(--top) - 60px)}
- .tstick{left:calc(var(--sl) + var(--u)*1.05);top:calc(100% - var(--sb) - 7vh - var(--u)*1.1)}
- .play .tpad{padding-bottom:calc(var(--sb) + 7vh)}
- .play .tside,.spec .tside.l{flex-direction:row}
- .play .temos:not(.hidden){flex-direction:row;flex-wrap:wrap;justify-content:flex-end;top:calc(var(--top) + 50px);left:var(--sl);right:var(--sr)}
- .tbar,[data-ecra=over] .tbar{top:calc(var(--top) + 10px);bottom:auto;flex-wrap:wrap;justify-content:center}
- .tsp{display:none}
- .touch:not([data-ecra=menu]) .trot{display:block;position:absolute;left:0;right:0;bottom:calc(var(--sb) + 2px);margin:0;text-align:center;font-size:13px;opacity:.6}
+ /* o jogo só se joga deitado: ao alto tapa tudo e pede para rodar (os menus funcionam das duas maneiras) */
+ .touch:not([data-ecra=menu]) .trot{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;position:absolute;inset:0;padding:24px;box-sizing:border-box;background:var(--bg);text-align:center;pointer-events:auto;touch-action:none}
+ .trot b{font-size:26px;font-style:italic;color:var(--gold)}.trot p{margin:0;max-width:300px;font-size:16px;font-weight:400;line-height:1.4}
+ .trot i{width:44px;height:78px;border:4px solid var(--gold);border-radius:10px;animation:rodar 2.2s ease-in-out infinite}
 }
+@keyframes rodar{0%,20%{transform:none}60%,100%{transform:rotate(90deg)}}
 
 /* ---------- menus em ecrãs pequenos ---------- */
 .touch #menu{padding:var(--st) var(--sr) var(--sb) var(--sl);align-items:flex-start;gap:14px 24px;flex-wrap:wrap;justify-content:center;touch-action:pan-y;background:rgba(8,2,16,.72)}

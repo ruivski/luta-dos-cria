@@ -57,7 +57,7 @@ Para mudar teclas: `src/input/controls.js` (tabela `BINDINGS` e textos em `KEY_L
 ## Telemóvel
 
 Abre o site no telemóvel: ao primeiro toque aparecem o manípulo (esquerda) e os botões (direita). Na escolha toca-se na cara (outra vez para escolher).
-Joga-se deitado (maior) ou ao alto. Na sala, **Convidar** manda um link (`?sala=CÓDIGO`) e tanto faz se o amigo abre no PC ou no telemóvel.
+Joga-se deitado; ao alto aparece um aviso para rodar (os menus funcionam das duas maneiras). Na sala, **Convidar** manda um link (`?sala=CÓDIGO`) e tanto faz se o amigo abre no PC ou no telemóvel.
 No Android entra em ecrã inteiro sozinho; no iPhone é com Partilhar > Adicionar ao ecrã principal.
 Com um teclado ligado os botões escondem-se. Teste: `tests/net-toque.js`.
 
