@@ -17,6 +17,7 @@ import { drawProj } from './projectiles.js';
 import { OFF, OS, drawFighterWorld, drawSofia, drawTrails, renderFighterOff } from './props.js';
 import { drawSelect, drawVS, keyChip, metalText, roundRect } from './screens.js';
 import { KEY_LABELS } from '../input/controls.js';
+import { touch } from '../input/touch.js';
 import { LAY, buildStage, drawStage, setWorld } from './stage.js';
 
 // ===================== RENDER PRINCIPAL =====================
@@ -58,7 +59,7 @@ function drawQueue(G){
  if(G.ctl&&NET.started&&G.screen==='fight'){ const L=G.ctl[NET.me], act=L[Math.min(G.di[NET.me],L.length-1)];
   if(act!==NET.slot){ const later=L.indexOf(NET.slot)>Math.min(G.di[NET.me],L.length-1); ctx.textAlign='center'; ctx.font='900 italic 20px system-ui'; const t=later?'ESPERA A TUA VEZ: ENTRAS QUANDO O TEU COLEGA CAIR':'JÁ CAÍSTE: AGORA É O TEU COLEGA';
    const w=ctx.measureText(t).width+36; ctx.fillStyle='rgba(14,6,22,0.8)'; roundRect(W/2-w/2,H-86,w,34,10); ctx.fill(); ctx.fillStyle='#ffcf3a'; ctx.fillText(t,W/2,H-62); ctx.textAlign='left'; } }
- if(app.mode==='spec'){ ctx.font='800 14px system-ui'; ctx.fillStyle='rgba(255,207,58,0.9)'; ctx.textAlign='center'; ctx.fillText('A VER EM DIRETO · Esc para sair da sala',W/2,H-14); ctx.textAlign='left'; }
+ if(app.mode==='spec'){ ctx.font='800 14px system-ui'; ctx.fillStyle='rgba(255,207,58,0.9)'; ctx.textAlign='center'; ctx.fillText(touch.on?'A VER EM DIRETO':'A VER EM DIRETO · Esc para sair da sala',W/2,H-14); ctx.textAlign='left'; }
  // torneio e fila ficam no topo, por baixo do relógio (em baixo tapavam as barras do super)
  const pill=(txt,y,font,col)=>{ ctx.textAlign='center'; ctx.font=font; const w=ctx.measureText(txt).width+28; ctx.fillStyle='rgba(14,6,22,0.78)'; roundRect(W/2-w/2,y-18,w,26,8); ctx.fill(); ctx.fillStyle=col; ctx.fillText(txt,W/2,y); ctx.textAlign='left'; };
  if(G.screen!=='fight') return;
@@ -106,7 +107,7 @@ export function drawTraining(G){
  ctx.setTransform(1,0,0,1,0,0);
  ctx.fillStyle='rgba(0,0,0,0.55)'; ctx.fillRect(W/2-250,110,500,58);
  ctx.font='bold 15px system-ui'; ctx.textAlign='center'; ctx.fillStyle='#ffcf3a';
- ctx.fillText('TREINO · F2 caixas · F3 boneco: '+DUMMY_NAMES[app.dummyMode]+' · F4 repor',W/2,132);
+ ctx.fillText(touch.on?'TREINO · boneco: '+DUMMY_NAMES[app.dummyMode]:'TREINO · F2 caixas · F3 boneco: '+DUMMY_NAMES[app.dummyMode]+' · F4 repor',W/2,132);
  if(G.adv){ const v=G.adv.v; const who=G.adv.a===0?'Tu':'Boneco'; ctx.font='900 20px system-ui'; ctx.fillStyle=v>0?'#4f4':v<0?'#f66':'#fff'; ctx.fillText(`Vantagem (${who} atacou): ${v>0?'+':''}${v} frames`,W/2,158); }
  // histórico de inputs (por baixo do contador de golpes)
  ctx.textAlign='left'; ctx.font='bold 15px system-ui';
@@ -137,7 +138,7 @@ function drawOver(G){
  if(G.pt<=100) return;
  const scheme=app.mode==='local'?null:KEY_LABELS.solo, k1=scheme?scheme.p:KEY_LABELS.p1.p+' ou '+KEY_LABELS.p2.p, k2=scheme?scheme.k:KEY_LABELS.p1.k+' ou '+KEY_LABELS.p2.k;
  const CW=280, X0=W/2-(3*CW+40)/2, cx=i=>X0+i*(CW+20);
- const card=(x,keys,title,sub,hl)=>{ ctx.save(); ctx.fillStyle=hl?'rgba(255,207,58,0.14)':'rgba(255,255,255,0.07)'; ctx.strokeStyle=hl?'#ffcf3a':'rgba(255,255,255,0.35)'; ctx.lineWidth=3; roundRect(x,566,CW,96,12); ctx.fill(); ctx.stroke();
+ const card=(x,keys,title,sub,hl)=>{ if(touch.on) return; /* no telemóvel são botões a sério (ui/touch.js) */ ctx.save(); ctx.fillStyle=hl?'rgba(255,207,58,0.14)':'rgba(255,255,255,0.07)'; ctx.strokeStyle=hl?'#ffcf3a':'rgba(255,255,255,0.35)'; ctx.lineWidth=3; roundRect(x,566,CW,96,12); ctx.fill(); ctx.stroke();
   let kx=x+22; for(const k of keys.split(' ou ')) kx+=keyChip(k,kx,622,24)+6;
   ctx.font='900 italic 24px system-ui'; ctx.fillStyle='#fff'; ctx.textAlign='left'; ctx.fillText(title,kx+10,610); ctx.font='600 16px system-ui'; ctx.fillStyle='#d8c8b8'; ctx.fillText(sub,kx+10,636); ctx.restore(); };
  const online=app.mode==='host'||app.mode==='guest', rm=G.rm||[0,0];

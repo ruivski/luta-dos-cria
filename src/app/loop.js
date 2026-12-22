@@ -11,14 +11,14 @@ import { NET, hashG, netTick } from '../net/rollback.js';
 import { specTick } from '../net/spectate.js';
 import { handleEvents } from '../render/effects.js';
 import { logInput, render } from '../render/index.js';
-import { startMode } from '../ui/menu.js';
+import { touchTick } from '../ui/touch.js';
 
 // ===================== CICLO =====================
 export let acc=0, last=performance.now();
 export function frame(now){
  acc+=Math.min(100,now-last); last=now;
  while(acc>=1000/60){ acc-=1000/60; tick(); tapped.clear(); }
- render(app.G); musicTick(app.G); requestAnimationFrame(frame);
+ touchTick(); render(app.G); musicTick(app.G); requestAnimationFrame(frame);
 }
 export function tick(){
  if(!app.G||!app.mode) return;

@@ -13,7 +13,8 @@ import { pauseEl } from './pause.js';
 export const menu=document.getElementById('menu'), status=document.getElementById('status');
 export function setStatus(s){ status.textContent=s; }
 export const QS=new URLSearchParams(location.search);
-if(QS.get('sala')) document.getElementById('code').value=QS.get('sala').toUpperCase().slice(0,4);
+// link de convite (?sala=CÓDIGO): o código já vem escrito
+if(QS.get('sala')){ const c=QS.get('sala').toUpperCase().replace(/[^A-Z0-9]/g,'').slice(0,4); document.getElementById('code').value=c; if(c.length===4) setStatus('Convite para a sala '+c+': carrega em Entrar na sala.'); setTimeout(()=>document.getElementById('bJoin').scrollIntoView({block:'center'}),0); }
 export function seed0(){ return QS.get('seed')?+QS.get('seed'):(Date.now()&0x7fffffff); }
 export function startMode(m){ audioInit(); app.mode=m; AI[0]={q:[],seen:-1,cool:0}; AI[1]={q:[],seen:-1,cool:0}; app.G=newGame(m==='train'?'train':m,seed0(),{team:app.team}); menu.classList.add('hidden'); document.getElementById('moves').classList.add('hidden'); fx.parts=[]; fx.popups=[]; fx.superFx=null; }
 export function toMenu(keepRoom){ try{ app.stage=localStorage.getItem('ldc.mapa')||'rua'; }catch(e){} app.paused=false; pauseEl.classList.add('hidden'); app.mode=null; app.G=null; NET.started=false; menu.classList.remove('hidden'); if(!keepRoom){ if(app.peer&&app.sayBye) app.sayBye(); dropPeer(); if(app.leaveRoom) app.leaveRoom(); } }
@@ -30,9 +31,6 @@ document.getElementById('bMovesClose').onclick=()=>document.getElementById('move
 const modeCards=[...document.querySelectorAll('.mode-card')];
 function setTeam(on){ app.team=on; modeCards.forEach(b=>{ const sel=(b.dataset.team==='1')===on; b.classList.toggle('sel',sel); b.setAttribute('aria-checked',String(sel)); }); }
 modeCards.forEach(b=>b.onclick=()=>setTeam(b.dataset.team==='1'));
-
-// Ecrã inteiro (o mesmo que F11)
-document.getElementById('bFull').onclick=()=>{ if(document.fullscreenElement) document.exitFullscreen(); else document.documentElement.requestFullscreen().catch(()=>{}); };
 
 // escolha de mapa (o fundo do menu muda logo para se ver)
 const MAP_ART={rua:'linear-gradient(#3d1f58,#b8465a 55%,#f08a4b 70%,#2a1a12 72%)',escola:'linear-gradient(#efe4c8 0 30%,#24483a 30% 62%,#5f8f6e 62% 78%,#b9824e 78%)',parque:'linear-gradient(#3d8fe0,#8cc8f5 50%,#3f9a46 52% 74%,#5fae45 76%)'};

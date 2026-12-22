@@ -2,6 +2,7 @@
 import { app } from '../app/state.js';
 import { CHARS } from '../game/characters.js';
 import { H, W } from '../game/constants.js';
+import { touch } from '../input/touch.js';
 import { IMG, ctx, ease, fx } from './core.js';
 import { ALT } from './fighter.js';
 
@@ -45,15 +46,16 @@ export function hpBar(f,side,G){
  const nw=(app.G&&app.G.ft)||2; for(let i=0;i<nw;i++){ const cx=side?W/2+80+i*26:W/2-80-i*26; ctx.beginPath(); ctx.arc(cx,84,9,0,7); ctx.fillStyle=f.wins>i?'#ffcf3a':'rgba(0,0,0,0.6)'; ctx.fill(); ctx.strokeStyle='#ffcf3a'; ctx.lineWidth=2; ctx.stroke(); }
 }
 export function meterBar(f,side){
- const w=300,h=16,y=H-40; const x=side?W-30-w:30;
+ // no telemóvel vai para baixo da guarda: em baixo ficava tapada pelos botões
+ const T=touch.on, w=T?240:300,h=T?12:16,y=T?146:H-40; const x=side?W-(T?96:30)-w:T?96:30;
  const v=f.meter/200; const ready=f.meter>=100;
  ctx.fillStyle='rgba(10,5,15,0.85)'; ctx.fillRect(x-4,y-4,w+8,h+8);
  const g=ctx.createLinearGradient(x,0,x+w,0); g.addColorStop(0,'#1a6aff'); g.addColorStop(1,'#3ad0ff');
  ctx.fillStyle=g; const vw=w*v; ctx.fillRect(side?x+w-vw:x,y,vw,h);
  if(ready){ ctx.fillStyle=`rgba(255,255,255,${0.25+0.25*Math.sin(performance.now()/90)})`; ctx.fillRect(side?x+w-vw:x,y,vw,h); }
  ctx.strokeStyle='#ffcf3a'; ctx.lineWidth=2; ctx.strokeRect(x,y,w,h); ctx.beginPath(); ctx.moveTo(x+w/2,y); ctx.lineTo(x+w/2,y+h); ctx.stroke();
- ctx.font='900 italic 20px system-ui'; ctx.textAlign=side?'right':'left'; ctx.fillStyle=ready?'#ffcf3a':'#8aa'; ctx.lineWidth=4; ctx.strokeStyle='#000';
- const s=(f.meter>=200?'2':f.meter>=100?'1':'0')+'  SUPER'; const tx=side?x+w:x; ctx.strokeText(s,tx,y-10); ctx.fillText(s,tx,y-10);
+ ctx.font=`900 italic ${T?15:20}px system-ui`; ctx.textAlign=side?'right':'left'; ctx.fillStyle=ready?'#ffcf3a':'#8aa'; ctx.lineWidth=4; ctx.strokeStyle='#000';
+ const s=(f.meter>=200?'2':f.meter>=100?'1':'0')+'  SUPER'; const tx=side?x+w:x, ty=T?y+29:y-10; ctx.strokeText(s,tx,ty); ctx.fillText(s,tx,ty);
 }
 export const COMBO=[{n:0,t:0,d:0},{n:0,t:0,d:0}];
 export function drawHud(G){

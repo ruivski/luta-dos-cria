@@ -3,7 +3,7 @@ import { audioInit, sfx } from '../audio/sfx.js';
 import { onSom, setSom, som } from '../audio/settings.js';
 
 function build(el){
- el.innerHTML=`<button class="som-btn" type="button" aria-pressed="false"><span class="som-ico" aria-hidden="true"></span><span class="som-txt"></span> <kbd>M</kbd></button>
+ el.innerHTML=`<button class="som-btn" type="button" aria-pressed="false"><span class="som-ico" aria-hidden="true"></span><span class="som-txt"></span> <kbd class="k-only">M</kbd></button>
  <label class="som-sl"><span>Música</span><input type="range" min="0" max="100" step="5" data-k="music" aria-label="Volume da música"></label>
  <label class="som-sl"><span>Efeitos</span><input type="range" min="0" max="100" step="5" data-k="sfx" aria-label="Volume dos efeitos"></label>`;
  el.querySelector('.som-btn').onclick=e=>{ audioInit(); setSom({mute:!som.mute}); e.currentTarget.blur(); };

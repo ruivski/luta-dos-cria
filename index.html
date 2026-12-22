@@ -3,12 +3,21 @@
 <head>
 <meta charset="utf-8">
 <title>Luta dos Cria</title>
-<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#07040c">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Luta dos Cria">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<link rel="manifest" href="/manifest.webmanifest">
+<link rel="apple-touch-icon" href="/icone-180.png">
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
 </head>
 <body>
 <div id="wrap">
  <canvas id="c" width="1280" height="720"></canvas>
+ <!-- botões de toque (preenchido por src/ui/touch.js) -->
+ <div id="touch"></div>
 
  <!-- MENU PRINCIPAL -->
  <div id="lobby" class="hidden" aria-label="Lobby da sala"></div>
@@ -26,7 +35,7 @@
    <div class="row"><button class="btn" data-cpu="0">Fácil</button><button class="btn" data-cpu="1">Normal</button><button class="btn" data-cpu="2">Difícil</button></div>
 
    <div class="lbl">COM AMIGOS</div>
-   <div class="row"><button class="btn" id="bHost">Criar sala online</button><button class="btn" id="bLocal">No mesmo PC</button></div>
+   <div class="row"><button class="btn" id="bHost">Criar sala online</button><button class="btn" id="bLocal" data-teclado>No mesmo PC</button></div>
    <div class="row"><input id="code" maxlength="4" placeholder="CÓDIGO" aria-label="Código da sala"><button class="btn" id="bJoin">Entrar na sala</button></div>
    <div id="rooms" class="rooms" hidden aria-label="Salas abertas"></div>
    <div class="nickline">No online és <b id="nickName"></b> <button class="link" id="bNick">mudar</button></div>
@@ -70,9 +79,9 @@
  <!-- ALCUNHA -->
  <div id="nickBox" class="hidden" role="dialog" aria-label="Alcunha"><div class="tbox nbox">
   <h2>Como te chamas no online?</h2>
-  <p>Aparece na fila, por cima da barra de vida e no ecrã de vitória. Fica guardado neste browser.</p>
+  <p>Aparece na fila, por cima da barra de vida e no ecrã de vitória. Fica guardado neste aparelho.</p>
   <input id="nickIn" maxlength="20" placeholder="A tua alcunha" aria-label="Alcunha">
-  <div class="row"><button class="btn" id="nickOk">Feito (Enter)</button><button class="btn alt" id="nickCancel">Cancelar</button></div>
+  <div class="row"><button class="btn" id="nickOk">Feito<span class="k-only"> (Enter)</span></button><button class="btn alt" id="nickCancel">Cancelar</button></div>
  </div></div>
 
  <!-- PRIMEIRA VEZ -->
@@ -80,14 +89,14 @@
   <h2>Bem-vindo à Luta dos Cria!</h2>
   <p>O essencial para não levares porrada logo na primeira ronda:</p>
   <div class="tkeys">
-   <div><span><kbd data-key="solo.u">W</kbd><kbd data-key="solo.l">A</kbd><kbd data-key="solo.d">S</kbd><kbd data-key="solo.r">D</kbd></span><b>Mexer</b><small>W salta, S agacha</small></div>
+   <div><span><kbd data-key="solo.u">W</kbd><kbd data-key="solo.l">A</kbd><kbd data-key="solo.d">S</kbd><kbd data-key="solo.r">D</kbd></span><b>Mexer</b><small><span data-key="solo.u">W</span> salta, <span data-key="solo.d">S</span> agacha</small></div>
    <div><span><kbd data-key="solo.p">J</kbd><kbd data-key="solo.k">K</kbd></span><b>Soco e pontapé</b><small>carrega várias vezes para combos</small></div>
    <div><span><kbd data-key="solo.s">L</kbd></span><b>Especial</b><small>sozinho, ou com <kbd class="dir">frente</kbd> / <kbd class="dir">baixo</kbd></small></div>
    <div><span><kbd data-key="solo.g">Shift</kbd></span><b>Defender</b><small>mesmo a tempo faz parry</small></div>
    <div><span><span data-keys="solo.x"><kbd>R</kbd><kbd>I</kbd></span></span><b>Super</b><small>quando a barra azul enche</small></div>
   </div>
-  <p class="note">Tudo explicado em <b>Controlos e golpes</b> no menu, e no <kbd>Esc</kbd> durante o jogo.</p>
-  <button class="btn" id="tGo">Bora! (Enter)</button>
+  <p class="note">Tudo explicado em <b>Controlos e golpes</b> no menu<span class="k-only">, e no <kbd>Esc</kbd> durante o jogo</span>.</p>
+  <button class="btn" id="tGo">Bora!<span class="k-only"> (Enter)</span></button>
  </div></div>
 
  <!-- PAUSA -->
@@ -103,7 +112,7 @@
    <tr><td>Rolar</td><td><span class="cmbs"><span class="cmb"><kbd data-key="solo.g">Shift</kbd><i>+</i><kbd class="dir">frente</kbd><i>/</i><kbd class="dir">trás</kbd></span></span></td></tr>
    <tr><td>Super <small>(barra cheia)</small></td><td><span data-keys="solo.x"><kbd>R</kbd><i>ou</i><kbd>I</kbd></span></td></tr>
    <tr><td>Arremesso <small>(encostado)</small></td><td><span data-keys="solo.grab"><kbd>E</kbd><i>ou</i><kbd>U</kbd></span></td></tr>
-   <tr><td>Bocas</td><td><kbd>1</kbd><i>a</i><kbd>4</kbd></td></tr>
+   <tr class="k-only"><td>Bocas</td><td><kbd>1</kbd><i>a</i><kbd>4</kbd></td></tr>
   </table>
   <table id="pLocal" class="ctl hidden">
    <tr><th></th><th>Jogador 1</th><th>Jogador 2</th></tr>
@@ -118,13 +127,13 @@
    <tr><td>Bocas</td><td><kbd>1</kbd><i>a</i><kbd>4</kbd></td><td><kbd>7</kbd><i>a</i><kbd>0</kbd></td></tr>
   </table>
   <div class="som" data-som></div>
-  <div class="btns"><button class="btn" id="pResume">Continuar (Esc)</button><button class="btn alt hidden" id="pLobby">Voltar todos ao lobby</button><button class="btn alt" id="pQuit">Sair para o menu</button>
+  <div class="btns"><button class="btn" id="pResume">Continuar<span class="k-only"> (Esc)</span></button><button class="btn alt hidden" id="pLobby">Voltar todos ao lobby</button><button class="btn alt" id="pQuit">Sair para o menu</button>
    <span id="pConfirm" class="hidden confirm"><b>Sair mesmo? O combate perde-se.</b><button class="btn" id="pYes">Sim, sair</button><button class="btn alt" id="pNo">Não</button></span></div>
  </div></div>
 
  <!-- HISTÓRICO -->
  <div id="history" class="overlay hidden">
-  <div class="ov-head"><h2>Histórico de <span id="hName"></span></h2><button class="btn" id="bHistoryClose">Fechar (Esc)</button></div>
+  <div class="ov-head"><h2>Histórico de <span id="hName"></span></h2><button class="btn" id="bHistoryClose">Fechar<span class="k-only"> (Esc)</span></button></div>
   <div class="filters"><span>Tipo</span><div id="fKind" class="chips"></div><span>Modo</span><div id="fTeam" class="chips"></div></div>
   <div id="hStats" class="stats"></div>
   <div class="cols"><div><h3>Por lutador</h3><table id="hChars"></table></div><div><h3>Contra quem</h3><table id="hOpp"></table></div></div>
@@ -134,7 +143,7 @@
 
  <!-- RANKING -->
  <div id="ranking" class="overlay hidden">
-  <div class="ov-head"><h2>Ranking dos cria</h2><button class="btn" id="bRankingClose">Fechar (Esc)</button></div>
+  <div class="ov-head"><h2>Ranking dos cria</h2><button class="btn" id="bRankingClose">Fechar<span class="k-only"> (Esc)</span></button></div>
   <div class="filters"><div id="rSort" class="chips"></div></div>
   <table id="rTable" class="rank"></table>
   <p class="note">Conta os combates de quem tem sessão iniciada. Online = só contra amigos.</p>
@@ -142,7 +151,7 @@
 
  <!-- CONTROLOS E GOLPES (preenchido por src/ui/moves.js) -->
  <div id="moves" class="overlay hidden">
-  <div class="ov-head"><h2>Controlos e golpes</h2><button class="btn" id="bMovesClose">Fechar (Esc)</button></div>
+  <div class="ov-head"><h2>Controlos e golpes</h2><button class="btn" id="bMovesClose">Fechar<span class="k-only"> (Esc)</span></button></div>
   <div class="basics">
    <div class="tile"><h4>Defender</h4><p>Segura <kbd data-key="solo.g">Shift</kbd> . Carregar mesmo antes do golpe faz <b>PARRY</b> e o outro fica atordoado. Se defenderes demais, a barra de guarda parte-se.</p></div>
    <div class="tile"><h4>Combos automáticos</h4><p><kbd data-key="solo.p">J</kbd> <kbd data-key="solo.p">J</kbd> <kbd data-key="solo.p">J</kbd>: o último atira o adversário ao ar. <kbd data-key="solo.k">K</kbd> <kbd data-key="solo.k">K</kbd>: pontapé rodado que o deita.</p></div>
@@ -151,20 +160,20 @@
    <div class="tile"><h4>Arremesso</h4><p>Encostado ao outro: <span data-keys="solo.grab"><kbd>E</kbd><i>ou</i><kbd>U</kbd></span>. Passa pela defesa. Para escapar, carrega logo também.</p></div>
    <div class="tile"><h4>Rolar e correr</h4><p><kbd data-key="solo.g">Shift</kbd><i>+</i><kbd class="dir">frente</kbd> ou <kbd class="dir">trás</kbd> rola e passa pelo adversário. Duas vezes <kbd class="dir">frente</kbd> ou <kbd class="dir">trás</kbd> para correr ou recuar.</p></div>
   </div>
-  <h3>Mudar teclas</h3>
-  <div id="keysEdit" class="keysedit">
+  <h3 class="k-only">Mudar teclas</h3>
+  <div id="keysEdit" class="keysedit k-only">
    <div class="chips" id="kScheme" role="radiogroup" aria-label="Que teclas"></div>
    <div class="kgrid" id="kGrid"></div>
    <p class="note" id="kNote">Clica numa ação e carrega na tecla nova (Esc cancela). Se a tecla já estava noutra ação, as duas trocam.</p>
   </div>
   <h3>Os lutadores</h3>
   <div id="charCards" class="chars"></div>
-  <h3>2 jogadores no mesmo PC</h3>
-  <div class="two">
+  <h3 class="k-only">2 jogadores no mesmo PC</h3>
+  <div class="two k-only">
    <div class="tile p1"><h4>Jogador 1</h4><dl class="klist"><dt><kbd data-key="p1.u">W</kbd><kbd data-key="p1.l">A</kbd><kbd data-key="p1.d">S</kbd><kbd data-key="p1.r">D</kbd></dt><dd>mexer</dd><dt><kbd data-key="p1.p">F</kbd></dt><dd>soco</dd><dt><kbd data-key="p1.k">G</kbd></dt><dd>pontapé</dd><dt><kbd data-key="p1.s">H</kbd></dt><dd>especial</dd><dt><kbd data-key="p1.x">R</kbd></dt><dd>super</dd><dt><kbd data-key="p1.grab">E</kbd></dt><dd>arremesso</dd><dt><kbd data-key="p1.g">Shift esq.</kbd></dt><dd>defender</dd></dl></div>
    <div class="tile p2"><h4>Jogador 2</h4><dl class="klist"><dt><kbd data-key="p2.l">←</kbd><kbd data-key="p2.u">↑</kbd><kbd data-key="p2.d">↓</kbd><kbd data-key="p2.r">→</kbd></dt><dd>mexer</dd><dt><kbd data-key="p2.p">,</kbd></dt><dd>soco</dd><dt><kbd data-key="p2.k">.</kbd></dt><dd>pontapé</dd><dt><kbd data-key="p2.s">-</kbd></dt><dd>especial</dd><dt><kbd data-key="p2.x">L</kbd></dt><dd>super</dd><dt><kbd data-key="p2.grab">K</kbd></dt><dd>arremesso</dd><dt><kbd data-key="p2.g">Shift dir.</kbd></dt><dd>defender</dd></dl></div>
   </div>
-  <p class="note">Os quatro têm a mesma vida, velocidade e força. Só muda o estilo.</p>
+  <p class="note">Todos têm a mesma vida, velocidade e força. Só muda o estilo.</p>
  </div>
 </div>
 <script type="module" src="/src/main.js"></script>
