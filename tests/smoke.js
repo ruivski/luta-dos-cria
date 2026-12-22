@@ -1,4 +1,4 @@
-// Teste no browser: abre o jogo, põe dois CPUs a lutar e guarda capturas em tests/out/
+// Teste no browser: abre o jogo, põe dois CPUs a lutar até haver dano dos dois lados e guarda capturas em tests/out/
 // Precisa de: npm i -D playwright && npx playwright install chromium
 import { chromium } from 'playwright'; import path from 'path'; import fs from 'fs'; import { fileURLToPath } from 'url';
 const LAUNCH=process.env.CHROME_PATH?{executablePath:process.env.CHROME_PATH}:{};
@@ -9,8 +9,14 @@ const __dirname=path.dirname(fileURLToPath(import.meta.url));
  const errs=[]; p.on('pageerror',e=>errs.push(e.message));
  const file=process.argv[2]||path.join(__dirname,'..','dist-single','index.html');
  await p.goto('file://'+path.resolve(file)+'?seed=42'); await p.waitForTimeout(500);
- await p.evaluate(()=>{ __TEST__.start('cpu'); __TEST__.setOverride(G=>[__TEST__.cpuInput(G,0,2),__TEST__.cpuInput(G,1,2)]); });
- for(let i=0;i<5;i++){ await p.waitForTimeout(2500); await p.screenshot({path:path.join(out,`luta${i}.png`)}); }
+ await p.evaluate(()=>{ __TEST__.start('cpu'); __TEST__.setOverride(G=>{
+  // os dois escolhidos: alguém tem de carregar em COMEÇAR
+  const go=G.screen==='select'&&G.sel[0].ok&&G.sel[1].ok&&G.fr%2;
+  return [go?__TEST__.B.P:__TEST__.cpuInput(G,0,2),__TEST__.cpuInput(G,1,2)]; }); });
+ const luta=await p.waitForFunction(()=>__TEST__.G.screen==='fight'&&__TEST__.G.phase==='fight',null,{timeout:30000}).then(()=>1,()=>0);
+ const dano=luta&&await p.waitForFunction(()=>__TEST__.G.p.every(f=>f.hp<1000),null,{timeout:40000}).then(()=>1,()=>0);
+ if(!luta) errs.push('a luta não começou'); else if(!dano) errs.push('ninguém levou dano');
+ for(let i=0;i<5;i++){ await p.waitForTimeout(1000); await p.screenshot({path:path.join(out,`luta${i}.png`)}); }
  console.log(await p.evaluate(()=>JSON.stringify(__TEST__.state())));
  console.log(errs.length?'ERROS: '+errs.join(' | '):'Sem erros.'); await b.close(); process.exit(errs.length?1:0);
 })();

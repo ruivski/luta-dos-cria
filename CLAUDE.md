@@ -51,7 +51,7 @@ O `README.md` tem teclas, modos e formatos online em detalhe. **Não leias o rep
 ## Regras técnicas
 
 - `src/game/` **não** pode usar `Math.random`, `Math.sin`, `Date`, `performance` nem nada do browser: o rollback precisa que todos os PCs calculem igual.
-- Mudaste algo em `src/game/` (ou no protocolo de rede)? Sobe o `PREFIX` em `src/net/lobby.js` (agora `lutadoscria-v59-`).
+- Mudaste algo em `src/game/` (ou no protocolo de rede)? Sobe o `PREFIX` em `src/net/lobby.js` (agora `lutadoscria-v60-`).
 - Só visual (partículas, tremor, animação) fica em `src/render/`.
 - localStorage usa chaves `ldc.*` (`ldc.mapa`, `ldc.alcunha`, `ldc.salaCfg`, `ldc.lobbyPick`, `ldc.teclas`, `ldc.tutorialVisto`, `ldc.som`).
 
@@ -59,15 +59,15 @@ O `README.md` tem teclas, modos e formatos online em detalhe. **Não leias o rep
 
 ```bash
 npm run dev            # http://localhost:5173 (é assim que o Rui testa)
-npm test               # fuzz (determinismo) + team (modo dupla) + balance — correr depois de mexer em src/game
+npm test               # fuzz (determinismo) + team (modo dupla) + rematch (desforra) + balance — correr depois de mexer em src/game
 node tests/team.js     # um teste só: corre o ficheiro diretamente (não há framework nem lint)
 npm run build          # dist/ (site)
 npm run build:single   # dist-single/index.html (ficheiro único, sem contas)
 npm run test:browser   # smoke Playwright (CHROME_PATH=/opt/pw-browsers/chromium na cloud)
-node tests/winrate.js 400 3   # equilíbrio: % de vitórias CPU vs CPU entre todos (alvo 45–55%)
+node tests/winrate.js 400 2   # equilíbrio: % de vitórias CPU vs CPU entre todos (alvo 45–55%); nível 0–2
 ```
 
-O `balance.js` só imprime tabelas (nunca falha): é preciso ler os números. O `test:browser` abre `dist-single/`, por isso faz `build:single` antes; hoje fica parado no ecrã de escolha (ninguém carrega em COMEÇAR), logo "Sem erros" só prova que o jogo abre, não que se luta.
+O `balance.js` só imprime tabelas (nunca falha): é preciso ler os números. O `test:browser` abre `dist-single/`, por isso faz `build:single` antes e falha se a luta não começar ou ninguém levar dano. Em cada PR correm sozinhos o `npm test` e o `test:browser` (`.github/workflows/testes.yml`); os online não.
 
 Testes online (`tests/net*.js`) usam `dist-single/` e um servidor PeerJS local:
 

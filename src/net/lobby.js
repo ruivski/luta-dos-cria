@@ -15,7 +15,7 @@ import { QS, dropPeer, setStatus, startMode, toMenu } from '../ui/menu.js';
 import { askNick, nick } from '../ui/nick.js';
 import { renderLobby } from '../ui/lobbyui.js';
 
-export const PREFIX='lutadoscria-v59-';
+export const PREFIX='lutadoscria-v60-';
 export const MAXP=5;
 export const PEEROPT=QS.get('peerhost')?{host:QS.get('peerhost'),port:+QS.get('peerport'),path:'/',secure:false}:{};
 export function code4(){ const A='ABCDEFGHJKLMNPQRSTUVWXYZ23456789'; let s=''; for(let i=0;i<4;i++) s+=A[Math.random()*A.length|0]; return s; }

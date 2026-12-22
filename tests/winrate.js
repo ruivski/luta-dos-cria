@@ -1,7 +1,8 @@
-// Equilíbrio: CPU contra CPU entre todos os pares. Correr: node tests/winrate.js [combates por par] [nível CPU 1-3]
+// Equilíbrio: CPU contra CPU entre todos os pares. Correr: node tests/winrate.js [combates por par] [nível CPU 0-2: fácil, normal, difícil]
 import * as S from './sim-api.js';
 import { cpuInput, AI } from '../src/ai/cpu.js';
-const {CHARS}=S, N=+process.argv[2]||60, lvl=+process.argv[3]||3;
+const {CHARS}=S, N=+process.argv[2]||60, lvl=process.argv[3]===undefined?2:+process.argv[3];
+if(![0,1,2].includes(lvl)){ console.log('O nível do CPU é 0, 1 ou 2.'); process.exit(1); }
 const W=CHARS.map(()=>CHARS.map(()=>0)), T=CHARS.map(()=>CHARS.map(()=>0)); const tot=CHARS.map(()=>[0,0]);
 let seed=1;
 for(let a=0;a<CHARS.length;a++) for(let b=0;b<CHARS.length;b++){ if(a===b) continue;
