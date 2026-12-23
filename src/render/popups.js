@@ -32,7 +32,7 @@ function hudBottom(G) {
 
 export function drawTexts(G) {
   const top = hudBottom(G), placed = drawEmotes(G, toX, toY, top);
-  if (fx.superFx && fx.superFx.t < 46) return; // a faixa do super já diz o nome
+  if (fx.superFx && fx.superFx.t < 40) return; // a faixa do super já diz o nome
   ctx.setTransform(1, 0, 0, 1, 0, 0);
   for (const p of fx.popups) {
     const z = cam.z, font = `900 italic ${p.sz * z}px system-ui,Arial`;

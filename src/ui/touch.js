@@ -9,7 +9,7 @@ import { trainKey } from '../input/keyboard.js';
 import { audioInit } from '../audio/sfx.js';
 import { NET } from '../net/rollback.js';
 import { ROOM } from '../net/lobby.js';
-import { cv } from '../render/core.js';
+import { cv, fx } from '../render/core.js';
 import { selCell } from '../render/screens.js';
 import { EMOS, emote } from './emotes.js';
 import { setStatus } from './menu.js';
@@ -92,6 +92,8 @@ export function touchTick(){
  if(!touch.on||!bar) return;
  const html=G?barHtml(G,scr):'', play=scr==='fight'&&app.mode!=='spec', key=html+'|'+play+app.mode;
  if(key!==shown){ shown=key; bar.innerHTML=html; el.classList.toggle('play',play); el.classList.toggle('train',app.mode==='train'); el.classList.toggle('spec',app.mode==='spec'); }
+ // durante um super os botões ficam quase transparentes (continuam a funcionar)
+ el.classList.toggle('sup',play&&(!!fx.superFx||G.p.some(f=>f.st==='atk'&&f.mv==='SU')));
  if(play){ const f=G.p[mySide()]; btns[2].classList.toggle('ready',!!f&&f.meter>=100); }
 }
 

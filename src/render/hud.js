@@ -98,21 +98,25 @@ const SP={};
 function superPortrait(id){ if(SP[id]) return SP[id]; const im=IMG[id]; if(!im||!im.naturalWidth) return null;
  const hh=300, ww=Math.round(hh*im.naturalWidth/im.naturalHeight), pad=40, c=document.createElement('canvas'); c.width=ww+pad*2; c.height=hh+pad*2;
  const g=c.getContext('2d'); g.shadowColor='rgba(0,0,0,0.6)'; g.shadowBlur=24; g.drawImage(im,pad,pad,ww,hh); return SP[id]=c; }
-export function drawSuperFx(G){
- if(!fx.superFx) return; fx.superFx.t++; const t=fx.superFx.t; if(t>60){ fx.superFx=null; return; }
- const a=t<46?1:1-(t-46)/14;
+// Super: enquanto o jogo está parado (46 frames) escurece só o cenário, por trás dos lutadores, e passa uma faixa
+// com o nome por cima das cabeças. Tudo desaparece antes de o golpe começar, para não o tapar.
+const SUP_END=46, supA=t=>t<34?1:Math.max(0,1-(t-34)/(SUP_END-34));
+export function drawSuperBack(){
+ if(!fx.superFx) return; const t=fx.superFx.t, a=supA(t);
  ctx.setTransform(1,0,0,1,0,0);
- ctx.fillStyle=`rgba(5,0,15,${0.55*a})`; ctx.fillRect(0,0,W,H);
+ ctx.fillStyle=`rgba(5,0,15,${0.6*a})`; ctx.fillRect(0,0,W,H);
  // linhas de velocidade
  ctx.strokeStyle=`rgba(255,220,120,${0.35*a})`; ctx.lineWidth=2;
  for(let i=0;i<40;i++){ const y=(i*53+t*37)%H; const l=200+((i*97)%300); const x=((i*211+t*60)%(W+600))-300; ctx.beginPath(); ctx.moveTo(x,y); ctx.lineTo(x+l,y); ctx.stroke(); }
- // faixa com o retrato
- const side=fx.superFx.i?1:-1; const slide=t<10?ease(t/10):1;
- ctx.save(); ctx.globalAlpha=a; ctx.translate(W/2,H*0.42); ctx.rotate(-0.12);
- const bandCol=fx.superFx.i?'#b3261e':'#1f5fd1';
- ctx.fillStyle=bandCol; ctx.fillRect(-W,-90,W*2,180); ctx.fillStyle='rgba(255,255,255,0.15)'; ctx.fillRect(-W,-90,W*2,10); ctx.fillRect(-W,80,W*2,10);
- const im=superPortrait(CHARS[fx.superFx.c].id); if(im){ const x=side*(-W*0.27)+(1-slide)*side*-700; ctx.drawImage(im,x-im.width/2,-im.height/2-10); }
- ctx.font='900 italic 64px system-ui,Arial'; ctx.textAlign='center'; ctx.lineWidth=10; ctx.strokeStyle='#000'; const nm=CHARS[fx.superFx.c].sp.SU; const tx=side*(W*0.12)+(1-slide)*side*900;
- ctx.strokeText(nm,tx,24); ctx.fillStyle='#ffe27a'; ctx.fillText(nm,tx,24);
+}
+export function drawSuperFx(){
+ if(!fx.superFx) return; const t=++fx.superFx.t; if(t>=SUP_END){ fx.superFx=null; return; }
+ const side=fx.superFx.i?1:-1, slide=t<10?ease(t/10):1, C=CHARS[fx.superFx.c];
+ ctx.save(); ctx.setTransform(1,0,0,1,0,0); ctx.globalAlpha=supA(t); ctx.translate(W/2,218); ctx.rotate(-0.04);
+ ctx.fillStyle=fx.superFx.i?'#b3261e':'#1f5fd1'; ctx.fillRect(-W,-42,W*2,84); ctx.fillStyle='rgba(255,255,255,0.15)'; ctx.fillRect(-W,-42,W*2,6); ctx.fillRect(-W,36,W*2,6);
+ // o retrato fica do lado de quem usa o super, junto à margem
+ const im=superPortrait(C.id); if(im){ const h=190, w=im.width*h/im.height; ctx.drawImage(im,side*(W*0.36)+(1-slide)*side*700-w/2,-h/2-4,w,h); }
+ ctx.font='900 italic 52px system-ui,Arial'; ctx.textAlign='center'; ctx.lineWidth=9; ctx.strokeStyle='#000'; const tx=(1-slide)*-side*900;
+ ctx.strokeText(C.sp.SU,tx,18); ctx.fillStyle='#ffe27a'; ctx.fillText(C.sp.SU,tx,18);
  ctx.restore();
 }

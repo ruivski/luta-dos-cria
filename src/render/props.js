@@ -124,7 +124,7 @@ export function renderFighterOff(i,f,G,preview){
  // tintas
  const sinceHit=G?G.fr-f.hitT:99;
  c.setTransform(OS,0,0,OS,0,0); c.globalCompositeOperation='source-atop';
- if(sinceHit<4){ c.fillStyle='rgba(255,255,255,0.85)'; c.fillRect(0,0,560,520); }
+ if(sinceHit<4){ const o=G.p[1-i]; c.fillStyle=o&&o.st==='atk'&&o.mv==='SU'?'rgba(255,255,255,0.4)':'rgba(255,255,255,0.85)'; /* mais fraco nos supers, que acertam muitas vezes seguidas */ c.fillRect(0,0,560,520); }
  else if(G&&G.fr-f.chT<10){ c.fillStyle='rgba(255,40,40,0.35)'; c.fillRect(0,0,560,520); }
  if(G&&G.fr-f.blkT<4){ c.fillStyle='rgba(120,200,255,0.35)'; c.fillRect(0,0,560,520); }
  if(f.st==='atk'&&f.mv==='SU'){ c.fillStyle=`rgba(255,${180+Math.sin(f.t)*60|0},60,0.25)`; c.fillRect(0,0,560,520); }

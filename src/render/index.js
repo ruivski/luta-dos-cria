@@ -11,7 +11,7 @@ import { updCamera } from './camera.js';
 import { IMG, cam, ctx, fx } from './core.js';
 import { drawParts, updParts } from './effects.js';
 import { ALT, setAlt } from './fighter.js';
-import { bigText, drawAnnounce, drawHud, drawSuperFx } from './hud.js';
+import { bigText, drawAnnounce, drawHud, drawSuperBack, drawSuperFx } from './hud.js';
 import { drawTexts } from './popups.js';
 import { drawProj } from './projectiles.js';
 import { OFF, OS, drawFighterWorld, drawSofia, drawTrails, renderFighterOff } from './props.js';
@@ -30,7 +30,7 @@ export function render(G){
  if(G.screen==='vs'){ drawVS(G); return; }
  if(G.fr>fx.lastEvFr){ /* eventos tratados no tick */ }
  updCamera(G); updParts();
- drawStage(G);
+ drawStage(G); drawSuperBack();
  setWorld();
  const order=[0,1].sort((x,y)=>{ const fx=G.p[x], fy=G.p[y]; const r=s=>s.st==='ko'||s.st==='kd'?0:s.st==='atk'?2:1; return r(fx)-r(fy); });
  if(ALT[1]) for(let i=0;i<2;i++){ const f=G.p[i]; ctx.save(); ctx.strokeStyle=i?'rgba(255,74,58,0.8)':'rgba(58,157,255,0.8)'; ctx.lineWidth=4; ctx.beginPath(); ctx.ellipse(f.x,4,58,12,0,0,7); ctx.stroke(); ctx.restore(); }
@@ -45,7 +45,7 @@ export function render(G){
  // vinheta
  const vg=ctx.createRadialGradient(W/2,H/2,H*0.35,W/2,H/2,H*0.95); vg.addColorStop(0,'rgba(0,0,0,0)'); vg.addColorStop(1,'rgba(10,0,20,0.55)'); ctx.fillStyle=vg; ctx.fillRect(0,0,W,H);
  if(fx.flashW>0){ ctx.fillStyle=`rgba(255,255,255,${fx.flashW})`; ctx.fillRect(0,0,W,H); fx.flashW*=0.86; if(fx.flashW<0.02) fx.flashW=0; }
- drawSuperFx(G);
+ drawSuperFx();
  if(fx.koFlash>0){ ctx.fillStyle=`rgba(255,240,220,${fx.koFlash*0.7})`; ctx.fillRect(0,0,W,H); fx.koFlash*=0.9; if(fx.koFlash<0.02) fx.koFlash=0; }
  if(G.screen!=='over'){ drawHud(G); drawAnnounce(G); drawKoTags(G); }
  if(G.train) drawTraining(G);

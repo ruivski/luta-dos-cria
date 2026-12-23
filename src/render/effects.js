@@ -10,8 +10,9 @@ import { popup } from './popups.js';
 // ===================== EFEITOS / PARTÍCULAS =====================
 export function spawn(o){ if(fx.parts.length>=420) return; fx.parts.push(Object.assign({vx:0,vy:0,g:0,life:20,t:0,size:4,col:'#fff',k:'dot',rot:0,vr:0},o)); }
 export function fxHit(e){
- const big=e.lv>=2, n=10+e.lv*6, col=e.ch?'#ff3b30':'#ffd23a';
- spawn({k:'flash',x:e.x,y:e.y,life:7,size:40+e.lv*22,col:'#fff'});
+ const big=e.lv>=2, sup=e.mv==='SU', n=sup?8:10+e.lv*6, col=e.ch?'#ff3b30':'#ffd23a';
+ // nos supers (vários golpes seguidos no mesmo sítio) o clarão é pequeno: somados tapavam o golpe todo
+ spawn({k:'flash',x:e.x,y:e.y,life:sup?4:7,size:sup?34:40+e.lv*22,col:'#fff'});
  spawn({k:'ring',x:e.x,y:e.y,life:14,size:20+e.lv*12,col:e.ch?'#ff6a5a':'#ffe9a0'});
  for(let i=0;i<n;i++){ const a=(i/n)*Math.PI*2+Math.random()*0.4; const sp=6+Math.random()*10+e.lv*3; spawn({k:'line',x:e.x,y:e.y,vx:Math.cos(a)*sp+e.dir*4,vy:Math.sin(a)*sp,life:10+Math.random()*8,size:3+e.lv,col}); }
  for(let i=0;i<4+e.lv*3;i++) spawn({k:'dot',x:e.x,y:e.y,vx:e.dir*(2+Math.random()*7),vy:-Math.random()*8,g:0.5,life:24,size:3+Math.random()*3,col:'#fff2c0'});
@@ -83,7 +84,7 @@ export function handleEvents(G,late){
   }
   if(e.k==='hit'&&e.proj===0&&e.mv==='QCB'&&CHARS[e.c].id==='tomas') popup({s:'HOPAK!',x:e.x,y:e.y-70,c:'#ffd23a',sz:22});
   if(e.k==='hit'&&e.mv==='DP'&&e.c!==undefined){ const q={ze:'CTRL+ALT+DEL!',rui:'BAGAÇO!',falcao:'MUUU!',tomas:'SMASH!',rosa:'TOMA LÁ!',vito:'VRUUUM!',pica:'PICADO!',kika:'QUE BRILHO!'}[CHARS[e.c].id]; if(q) popup({s:q,x:e.x,y:e.y-80,c:'#fff',sz:24}); }
-  if(e.k==='hit'&&e.mv==='SU'&&e.c!==undefined&&e.lv>=3){ const q={ze:'ESCORREGOU NO XIXI!',rui:'BLEEEARGH!',falcao:'BOM MENINO!',tomas:'MATCH POINT!',rosa:'E REPETES!',vito:'TUM TUM TUM!',pica:'FIM DA LINHA!',kika:'UNFOLLOW!'}[CHARS[e.c].id]; if(q) popup({s:q,x:e.x,y:e.y-110,c:'#ffd23a',sz:30}); }
+  if(e.k==='hit'&&e.mv==='SU'&&e.c!==undefined&&e.lv>=3){ const q={ze:'ESCORREGOU NO XIXI!',rui:'BLEEEARGH!',falcao:'BOM MENINO!',tomas:'MATCH POINT!',rosa:'E REPETES!',vito:'TUM TUM TUM!',pica:'FIM DA LINHA!',kika:'UNFOLLOW!'}[CHARS[e.c].id]; if(q) popup({s:q,x:e.x,y:Math.min(e.y-110,-250),c:'#ffd23a',sz:30}); }
  }
  // efeitos contínuos por estado
  if(G.p&&late===undefined) for(const f of G.p){ if(f.st==='atk'&&!f.stop){ const m=moveOf(f.c,f.mv);
