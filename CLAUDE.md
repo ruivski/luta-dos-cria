@@ -34,6 +34,7 @@ O `README.md` tem teclas, modos e formatos online em detalhe. **Não leias o rep
 | `src/audio/` | `music.js`, `sfx.js` (tudo gerado por código), `settings.js` (volumes, `ldc.som`) |
 | `src/ai/cpu.js` | CPU (3 níveis) e boneco de treino |
 | `src/net/lobby.js` | salas PeerJS, `PREFIX` da versão, API do lobby |
+| `src/net/ice.js` | servidores STUN/TURN (Open Relay, grátis) para ligar redes diferentes; `?relay=1` obriga a passar pelo TURN |
 | `src/net/rollback.js`, `spectate.js` | rollback em N lugares (`NET.slot`/`NET.n`), espectadores |
 | `src/ui/` | `menu.js`, `lobbyui.js`, `pause.js`, `tutorial.js`, `account.js`, `emotes.js`, `nick.js`, `moves.js`, `rooms.js` (salas abertas), `sound.js`, `keys.js` |
 | `src/services/` | `firebase.js` (login Google/anónimo, salas públicas, Firestore), `history.js` (combates + ranking) |
@@ -78,7 +79,7 @@ npx -y -p peer peerjs --host 127.0.0.1 --port 9000 &   # sem --host falha na clo
 CHROME_PATH=/opt/pw-browsers/chromium node tests/net.js   # rollback com atraso simulado
 ```
 
-Os outros: `net-toque` (telemóvel com toque contra PC), `net-room` (3 pessoas), `net-tour` (torneio), `net-duplas`, `net-sair`, `net-volta` (religar), `net-desforra`.
+Os outros: `net-toque` (telemóvel com toque contra PC), `net-room` (3 pessoas), `net-tour` (torneio), `net-duplas`, `net-sair`, `net-volta` (religar), `net-rede` (redes que não deixam ligar; `TURN=ip:porta` com coturn), `net-desforra`.
 
 ## Deploy
 

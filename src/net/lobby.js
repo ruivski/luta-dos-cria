@@ -9,6 +9,7 @@ import { touch } from '../input/touch.js';
 import { audioInit } from '../audio/sfx.js';
 import { CHARS } from '../game/characters.js';
 import { charOf, newGame } from '../game/state.js';
+import { iceConfig } from './ice.js';
 import { NET, netRecv, netReset } from './rollback.js';
 import { SPEC, specRecv, specStart } from './spectate.js';
 import { Peer } from 'peerjs';
@@ -18,7 +19,7 @@ import { renderLobby } from '../ui/lobbyui.js';
 
 export const PREFIX='lutadoscria-v61-';
 export const MAXP=5;
-export const PEEROPT=QS.get('peerhost')?{host:QS.get('peerhost'),port:+QS.get('peerport'),path:'/',secure:false}:{};
+const peerOpt=()=>({...(QS.get('peerhost')?{host:QS.get('peerhost'),port:+QS.get('peerport'),path:'/',secure:false}:{}),config:iceConfig(QS.get('relay')==='1')});
 export function code4(){ const A='ABCDEFGHJKLMNPQRSTUVWXYZ23456789'; let s=''; for(let i=0;i<4;i++) s+=A[Math.random()*A.length|0]; return s; }
 const MAPS=['rua','escola','parque'];
 const clean=s=>String(s||'').replace(/[<>]/g,'').trim().slice(0,20)||'Amigo';
@@ -231,7 +232,7 @@ function hostData(id,d){
 function hostRoom(){
  if(typeof Peer==='undefined'){ setStatus('Sem ligação à internet para o modo online.'); return; }
  audioInit(); dropPeer(); resetRoom(); const code=code4(); setStatus('A criar sala...');
- app.peer=new Peer(PREFIX+code,PEEROPT);
+ app.peer=new Peer(PREFIX+code,peerOpt());
  app.peer.on('open',()=>{ if(ROOM.on) return; /* voltou a ligar ao servidor: a sala já existe */ Object.assign(ROOM,{on:true,host:true,code,myId:'H',members:['H'],names:{H:myName()},pick:{H:myPick()},team:{H:0}}); watchIv=setInterval(hostWatch,100);
   setStatus(''); roomChanged(); });
  app.peer.on('error',e=>setStatus('Erro: '+e.type+'. Tenta outra vez.'));
@@ -247,7 +248,7 @@ function hostRoom(){
 
 // ---------- quem entra ----------
 // se a ligação cair, tenta voltar à mesma sala sozinho (até 5 vezes, de 2 em 2 s)
-const RETRIES=5;
+const RETRIES=5, JOIN_MS=20000;
 function rejoin(code,tries,from){
  if(!code||(from&&app.peer!==from)) return; // já está a tratar disto (ou saíste)
  dropPeer(); toMenu(); // larga a ligação antiga sem contar como "sair"
@@ -261,9 +262,19 @@ function joinRoom(codeArg,tries){
  tries=tries|0;
  const code=(typeof codeArg==='string'?codeArg:document.getElementById('code').value).trim().toUpperCase(); if(code.length!==4){ setStatus('Escreve o código de 4 letras.'); return; }
  audioInit(); dropPeer(); resetRoom(); setStatus(tries?'A voltar à sala '+code+'... ('+tries+'/'+RETRIES+')':'A ligar à sala '+code+'...');
- const me=app.peer=new Peer(PEEROPT);
+ const me=app.peer=new Peer(peerOpt());
  me.on('disconnected',()=>{ if(app.peer===me&&!me.destroyed) try{ me.reconnect(); }catch(e){} }); // perdeu só o servidor de sinal: volta a ligar
- me.on('error',e=>{ if(app.peer!==me) return;
+ // o PeerJS não avisa quando a ligação nunca chega a abrir: sem isto ficava em "A ligar à sala..." para sempre
+ let joinTo=null;
+ const joinFailed=()=>{ clearTimeout(joinTo); if(app.peer!==me||ROOM.on) return; if(tries){ rejoin(code,tries,me); return; }
+  const pc=conn&&conn.peerConnection, answered=answer||!!(pc&&pc.remoteDescription), noServer=!conn;
+  dropPeer(); resetRoom();
+  setStatus(noServer?'Sem resposta do servidor das salas. Vê a tua internet e tenta outra vez.'
+   :answered?'A sala '+code+' respondeu, mas as vossas redes não deixaram ligar. Tenta outra vez ou troca de rede (Wi-Fi/dados).'
+   :'A sala '+code+' não responde. Quem a criou tem de ter o jogo aberto no ecrã.'); };
+ let answer=false; conn=null;
+ if(!tries) joinTo=setTimeout(joinFailed,JOIN_MS);
+ me.on('error',e=>{ if(app.peer!==me) return; clearTimeout(joinTo);
   if(e.type==='peer-unavailable') setStatus(tries?'A sala '+code+' já fechou.':'Sala não encontrada. Confirma o código e que todos têm a versão mais recente.');
   else if(tries&&tries<RETRIES&&(e.type==='network'||e.type==='server-error'||e.type==='socket-error'||e.type==='socket-closed')) rejoin(code,tries);
   else setStatus('Erro: '+e.type); });
@@ -271,7 +282,9 @@ function joinRoom(codeArg,tries){
  // a tentar voltar e a sala não responde em 8 s: tenta outra vez (ou desiste)
  if(tries) setTimeout(()=>{ if(app.peer===me&&!ROOM.myId) rejoin(code,tries,me); },8000);
  app.peer.on('open',()=>{ if(conn&&conn.open) return; conn=app.conn=app.peer.connect(PREFIX+code,{serialization:'json'});
-  conn.on('open',()=>{ setStatus(''); Object.assign(ROOM,{on:true,host:false,code}); try{ conn.send({t:'join',n:myName(),pick:myPick()}); }catch(e){}
+  conn.on('iceStateChanged',s=>{ if(s==='checking') answer=true; }); // só começa a procurar caminho depois de a sala responder
+  conn.on('error',e=>{ if(e.type==='negotiation-failed') joinFailed(); });
+  conn.on('open',()=>{ clearTimeout(joinTo); setStatus(''); Object.assign(ROOM,{on:true,host:false,code}); try{ conn.send({t:'join',n:myName(),pick:myPick()}); }catch(e){}
    // batimento: se o anfitrião ficar calado 8 s (ligação morta sem aviso), tenta voltar
    lastHost=performance.now(); const hb=setInterval(()=>{ if(app.peer!==me){ clearInterval(hb); return; } try{ conn.send({t:'ping',ts:performance.now()}); }catch(e){}
     if(performance.now()-lastHost>8000){ clearInterval(hb); rejoin(code,0,me); } },2000); });
