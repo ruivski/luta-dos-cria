@@ -1,0 +1,28 @@
+name: Temporario net-real
+on:
+  push:
+    branches: [claude/project-thread-gfnsvs]
+permissions:
+  contents: read
+jobs:
+  real:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - {os: ubuntu-latest, m: chromium}
+          - {os: macos-latest, m: webkit}
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+        with: {fetch-depth: 0}
+      - uses: actions/setup-node@v4
+        with: {node-version: 22, cache: npm}
+      - run: npm ci
+      - run: |
+          git checkout -q origin/main -- src && npm run build:single && cp dist-single/index.html /tmp/velho.html
+          git rm -rfq --cached src && rm -rf src && git checkout -q HEAD -- src && npm run build:single
+      - run: npx playwright install --with-deps ${{ matrix.m }}
+      - run: node tests/net-real.js
+        env: {ANTIGO: /tmp/velho.html, MOTORES: "${{ matrix.m }}"}
