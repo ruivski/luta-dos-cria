@@ -80,7 +80,7 @@ npx -y -p peer peerjs --host 127.0.0.1 --port 9000 &   # sem --host falha na clo
 CHROME_PATH=/opt/pw-browsers/chromium node tests/net.js   # rollback com atraso simulado
 ```
 
-Os outros: `net-toque` (telemóvel com toque contra PC), `net-room` (3 pessoas), `net-tour` (torneio), `net-duplas`, `net-sair`, `net-volta` (religar), `net-rede` (redes que não deixam ligar, anfitrião sem rede), `net-desforra`. `net-passagem` precisa também dos emuladores do Firebase (comando no topo do ficheiro).
+Os outros: `net-toque` (telemóvel com toque contra PC), `net-room` (3 pessoas), `net-tour` (torneio), `net-duplas`, `net-sair`, `net-volta` (religar), `net-rede` (redes que não deixam ligar, anfitrião sem rede), `net-desforra`. `net-passagem` precisa também dos emuladores do Firebase (comando no topo do ficheiro). `SITE=url node tests/net-site.js` prova tudo num site publicado (só com internet aberta, ex.: GitHub Actions).
 
 ## Deploy
 
