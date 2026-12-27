@@ -1,0 +1,18 @@
+name: Temporario net-site
+on:
+  push:
+    branches: [claude/project-thread-gfnsvs]
+permissions:
+  contents: read
+jobs:
+  site:
+    runs-on: ubuntu-latest
+    timeout-minutes: 6
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: {node-version: 22, cache: npm}
+      - run: npm ci
+      - run: npx playwright install --with-deps --only-shell chromium
+      - run: node tests/net-site.js
+        env: {SITE: "https://ojogodoscria--pr14-claude-project-threa-i17zkatp.web.app/"}
