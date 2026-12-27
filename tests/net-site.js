@@ -6,7 +6,7 @@ for(const p of ['/','/passagem']){ const r=await fetch(DB+p+'.json?shallow=true'
 { const r=await fetch(SITE); ve('página sem cache',/no-cache/.test(r.headers.get('cache-control')),r.headers.get('cache-control')); }
 const dentro=()=>__TEST__.ROOM.on&&!!__TEST__.ROOM.myId, st=p=>p.evaluate(()=>document.getElementById('status').textContent);
 async function caso(nome,relay){ const bs=[await chromium.launch(),await chromium.launch()], errs=[], P=[];
- try{ for(const [i,b] of bs.entries()){ const p=await b.newPage(); p.on('console',m=>/passagem|database|auth/i.test(m.text())&&console.log('  c',m.text().slice(0,250))); await initPage(p,['Teste A','Teste B'][i],errs,{'ldc.salaCfg':JSON.stringify({pub:false})}); await p.goto(SITE+(relay?'?relay=1':'')); P.push(p); } const [H,G]=P;
+ try{ for(const [i,b] of bs.entries()){ const p=await b.newPage(); p.on('console',m=>/passagem|database|auth/i.test(m.text())&&console.log('  c',m.text().slice(0,250))); await initPage(p,['Teste A','Teste B'][i],errs,{'ldc.salaCfg':JSON.stringify({pub:0})}); await p.goto(SITE+(relay?'?relay=1':'')); P.push(p); } const [H,G]=P;
   const code=await hostRoom(H); await H.waitForTimeout(3000); let t0=Date.now(); await G.fill('#code',code); await G.click('#bJoin'); await G.waitForFunction(dentro,null,{timeout:25000}).catch(()=>{}); await G.waitForTimeout(1000);
   const ok=await G.evaluate(dentro); ve(nome+': entra',ok,((Date.now()-t0)/1000-1).toFixed(1)+' s '+await st(G)); if(!ok) return; ve(nome+': caminho certo',await G.evaluate(()=>!__TEST__.app.conn.peerConnection)===relay);
   for(const p of P) await p.evaluate(()=>__TEST__.setNetIn((G,me)=>G.screen==='fight'?__TEST__.cpuInput(G,me,2):0)); await G.click('#lReady'); await start(H);
