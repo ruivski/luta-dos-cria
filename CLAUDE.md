@@ -36,6 +36,7 @@ O `README.md` tem teclas, modos e formatos online em detalhe. **Não leias o rep
 | `src/net/lobby.js` | salas PeerJS, `PREFIX` da versão, API do lobby |
 | `src/net/ice.js` | servidores STUN (não há TURN); `?relay=1` simula uma rede que não deixa ligar diretamente |
 | `src/net/passagem.js` | plano B ao fim de 6 s: mensagens pela Realtime Database (`passagem/{sala}`), com a mesma cara de uma ligação PeerJS |
+| `src/net/validate.js` | valida **tudo** o que chega de outro PC (`fromHost`, `fromGuest`, `fixCfg`) antes de tocar no jogo |
 | `src/net/rollback.js`, `spectate.js` | rollback em N lugares (`NET.slot`/`NET.n`), espectadores |
 | `src/ui/` | `menu.js`, `lobbyui.js`, `pause.js`, `tutorial.js`, `account.js`, `emotes.js`, `nick.js`, `moves.js`, `rooms.js` (salas abertas), `sound.js`, `keys.js` |
 | `src/services/` | `firebase.js` (login Google/anónimo, salas públicas, Firestore), `history.js` (combates + ranking) |
@@ -55,6 +56,7 @@ O `README.md` tem teclas, modos e formatos online em detalhe. **Não leias o rep
 
 - `src/game/` **não** pode usar `Math.random`, `Math.sin`, `Date`, `performance` nem nada do browser: o rollback precisa que todos os PCs calculem igual.
 - Mudaste algo em `src/game/` (ou no protocolo de rede)? Sobe o `PREFIX` em `src/net/lobby.js` (agora `lutadoscria-v61-`).
+- Mensagem de rede ou campo novo (no lobby, no rollback ou no estado `G`)? Tem de entrar em `src/net/validate.js`, senão é deitado fora. Em `innerHTML`, tudo o que venha de fora passa por `esc()`.
 - Só visual (partículas, tremor, animação) fica em `src/render/`.
 - localStorage usa chaves `ldc.*` (`ldc.mapa`, `ldc.alcunha`, `ldc.salaCfg`, `ldc.lobbyPick`, `ldc.teclas`, `ldc.tutorialVisto`, `ldc.som`).
 
@@ -62,7 +64,7 @@ O `README.md` tem teclas, modos e formatos online em detalhe. **Não leias o rep
 
 ```bash
 npm run dev            # http://localhost:5173 (é assim que o Rui testa)
-npm test               # fuzz (determinismo) + team (modo dupla) + rematch (desforra) + textos (sobreposições) + balance — correr depois de mexer em src/game
+npm test               # fuzz (determinismo) + team (modo dupla) + rematch (desforra) + seguranca (mensagens de rede falsas) + textos (sobreposições) + balance — correr depois de mexer em src/game
 node tests/team.js     # um teste só: corre o ficheiro diretamente (não há framework nem lint)
 npm run build          # dist/ (site)
 npm run build:single   # dist-single/index.html (ficheiro único, sem contas)
@@ -70,7 +72,7 @@ npm run test:browser   # smoke Playwright (CHROME_PATH=/opt/pw-browsers/chromium
 node tests/winrate.js 400 2   # equilíbrio: % de vitórias CPU vs CPU entre todos (alvo 45–55%); nível 0–2
 ```
 
-O `balance.js` só imprime tabelas (nunca falha): é preciso ler os números. O `test:browser` abre `dist-single/`, por isso faz `build:single` antes e falha se a luta não começar ou ninguém levar dano. Em cada PR correm sozinhos o `npm test` e o `test:browser` (`.github/workflows/testes.yml`); os online não.
+O `balance.js` só imprime tabelas (nunca falha): é preciso ler os números. O `test:browser` abre `dist-single/`, por isso faz `build:single` antes e falha se a luta não começar ou ninguém levar dano. Em cada PR e antes de publicar a `main` correm sozinhos o `npm test` e o `test:browser` (`.github/workflows/testes.yml`); os online não.
 
 Testes online (`tests/net*.js`) usam `dist-single/` e um servidor PeerJS local:
 
@@ -80,11 +82,11 @@ npx -y -p peer peerjs --host 127.0.0.1 --port 9000 &   # sem --host falha na clo
 CHROME_PATH=/opt/pw-browsers/chromium node tests/net.js   # rollback com atraso simulado
 ```
 
-Os outros: `net-toque` (telemóvel com toque contra PC), `net-room` (3 pessoas), `net-tour` (torneio), `net-duplas`, `net-sair`, `net-volta` (religar), `net-rede` (redes que não deixam ligar, anfitrião sem rede), `net-desforra`. `net-passagem` precisa também dos emuladores do Firebase (comando no topo do ficheiro). `SITE=url node tests/net-site.js` prova tudo num site publicado (só com internet aberta, ex.: GitHub Actions).
+Os outros: `net-toque` (telemóvel com toque contra PC), `net-room` (3 pessoas), `net-tour` (torneio), `net-duplas`, `net-sair`, `net-volta` (religar), `net-rede` (redes que não deixam ligar, anfitrião sem rede), `net-desforra`, `net-ataque` (jogo alterado a atacar a sala). `net-passagem` precisa também dos emuladores do Firebase (comando no topo do ficheiro). `SITE=url node tests/net-site.js` prova tudo num site publicado (só com internet aberta, ex.: GitHub Actions).
 
 ## Deploy
 
-- Push/merge na `main` → GitHub Action publica o site sozinho (só hosting). Cada PR tem um URL de pré-visualização publicado pelo bot.
+- Push/merge na `main` → GitHub Action publica o site sozinho (só hosting), **se os testes passarem**. Cada PR tem um URL de pré-visualização publicado pelo bot.
 - Mudanças em `firestore.rules` → o Rui tem de correr `npx firebase deploy --only firestore` (o contentor não chega ao firebase.google.com). Avisa-o. O mesmo para `database.rules.json` (`--only database`).
 - Firestore: `users/{uid}/matches`, `ranking/{uid}` e `salas/{uid}` (salas públicas, uma por conta; aceita contas anónimas). Cada um só escreve o seu. As regras validam os campos: um campo novo no código tem de entrar também em `firestore.rules`.
 
