@@ -67,10 +67,11 @@ node tests/team.js     # um teste só: corre o ficheiro diretamente (não há fr
 npm run build          # dist/ (site)
 npm run build:single   # dist-single/index.html (ficheiro único, sem contas)
 npm run test:browser   # smoke Playwright (CHROME_PATH=/opt/pw-browsers/chromium na cloud)
+npm run bench:net      # rollback a 0/50/100/200 ms e 0/2/5% de perda, em Node (~25 s); falha se os dois jogos diferirem. Correr depois de mexer em src/net/rollback.js
 node tests/winrate.js 400 2   # equilíbrio: % de vitórias CPU vs CPU entre todos (alvo 45–55%); nível 0–2
 ```
 
-O `balance.js` só imprime tabelas (nunca falha): é preciso ler os números. O `test:browser` abre `dist-single/`, por isso faz `build:single` antes e falha se a luta não começar ou ninguém levar dano. Em cada PR e antes de publicar a `main` correm sozinhos o `npm test` e o `test:browser` (`.github/workflows/testes.yml`); os online não.
+O `balance.js` só imprime tabelas (nunca falha): é preciso ler os números. O `test:browser` abre `dist-single/`, por isso faz `build:single` antes e falha se a luta não começar ou ninguém levar dano. Em cada PR e antes de publicar a `main` correm sozinhos o `npm test`, o `bench:net` e o `test:browser` (`.github/workflows/testes.yml`); os online não.
 
 Testes online (`tests/net*.js`) usam `dist-single/` e um servidor PeerJS local:
 

@@ -1,4 +1,4 @@
-# Testes antes de publicar (chamado pelos dois workflows do Firebase: se falhar, nada é publicado): simulação (Node) e uma luta CPU contra CPU no browser.
+# Testes antes de publicar (chamado pelos dois workflows do Firebase: se falhar, nada é publicado): simulação e rede simulada (Node) e uma luta CPU contra CPU no browser.
 # Os testes online (tests/net*.js) são mais demorados e correm-se à mão (ver CLAUDE.md).
 name: Testes
 on: workflow_call
@@ -19,6 +19,7 @@ jobs:
           cache: npm
       - run: npm ci
       - run: npm test
+      - run: npm run bench:net
       - run: npm run build:single
       - run: npx playwright install --with-deps --only-shell chromium
       - run: npm run test:browser
