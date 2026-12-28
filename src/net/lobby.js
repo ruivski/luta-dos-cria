@@ -9,6 +9,8 @@ import { touch } from '../input/touch.js';
 import { audioInit } from '../audio/sfx.js';
 import { CHARS } from '../game/characters.js';
 import { charOf, newGame } from '../game/state.js';
+import { iceConfig } from './ice.js';
+import { passHost, passJoin, passagemOn } from './passagem.js';
 import { NET, netRecv, netReset } from './rollback.js';
 import { SPEC, specRecv, specStart } from './spectate.js';
 import { MAPS, MAXP, clean, cleanPick, fixCfg, fromGuest, fromHost } from './validate.js';
@@ -18,7 +20,7 @@ import { askNick, nick } from '../ui/nick.js';
 import { renderLobby } from '../ui/lobbyui.js';
 
 export const PREFIX='lutadoscria-v61-';
-export const PEEROPT=QS.get('peerhost')?{host:QS.get('peerhost'),port:+QS.get('peerport'),path:'/',secure:false}:{};
+const peerOpt=()=>({...(QS.get('peerhost')?{host:QS.get('peerhost'),port:+QS.get('peerport'),path:'/',secure:false}:{}),config:iceConfig(QS.get('relay')==='1')});
 export function code4(){ const A='ABCDEFGHJKLMNPQRSTUVWXYZ23456789'; let s=''; for(let i=0;i<4;i++) s+=A[Math.random()*A.length|0]; return s; }
 export function myName(){ return clean(nick()||(account.user&&account.user.name&&account.user.name.split(' ')[0])||'Amigo'); }
 
@@ -228,23 +230,28 @@ function hostData(id,d){
 function hostRoom(){
  if(typeof Peer==='undefined'){ setStatus('Sem ligação à internet para o modo online.'); return; }
  audioInit(); dropPeer(); resetRoom(); const code=code4(); setStatus('A criar sala...');
- app.peer=new Peer(PREFIX+code,PEEROPT);
+ app.peer=new Peer(PREFIX+code,peerOpt());
  app.peer.on('open',()=>{ if(ROOM.on) return; /* voltou a ligar ao servidor: a sala já existe */ Object.assign(ROOM,{on:true,host:true,code,myId:'H',members:['H'],names:{H:myName()},pick:{H:myPick()},team:{H:0}}); watchIv=setInterval(hostWatch,100);
   setStatus(''); roomChanged(); });
  app.peer.on('error',e=>setStatus('Erro: '+e.type+'. Tenta outra vez.'));
  { const hp=app.peer; hp.on('disconnected',()=>{ if(app.peer===hp&&!hp.destroyed) try{ hp.reconnect(); }catch(e){} }); }
- app.peer.on('connection',c=>{
+ // quem não consegue ligar diretamente entra pela passagem do Firebase; fecha quando a sala fecha
+ const fechaPass=passHost(PREFIX+code,onGuest); app.peer.on('close',fechaPass);
+ app.peer.on('connection',onGuest);
+}
+function onGuest(c){
   if(ROOM.members.length>=ROOM.cfg.max){ c.on('open',()=>{ try{ c.send({t:'full',max:ROOM.cfg.max}); }catch(e){} setTimeout(()=>{ try{ c.close(); }catch(e){} },300); }); return; }
   const id='g'+(++seq);
   c.on('open',()=>{ CONN[id]=c; try{ c.send({t:'welcome',id,code}); }catch(e){} let n=0; const iv=setInterval(()=>{ if(!c.open||++n>6){ clearInterval(iv); const p=RTT['_'+id]||[]; RTT[id]=p.length?p.sort((x,y)=>x-y)[p.length>>1]:80; return; } try{ c.send({t:'ping',ts:performance.now()}); }catch(e){} },110); });
   c.on('data',d=>hostData(id,d));
   c.on('close',()=>hostRemove(id));
- });
 }
 
 // ---------- quem entra ----------
 // se a ligação cair, tenta voltar à mesma sala sozinho (até 5 vezes, de 2 em 2 s)
-const RETRIES=5;
+const RETRIES=5, JOIN_MS=20000, DIRETA_MS=6000; // ao fim de 6 s sem ligação direta tenta pela passagem
+const SEM_SALA='Sala não encontrada. Confirma o código e que todos têm a versão mais recente.';
+let passCode=''; // sala em que a ligação direta não deu: ao voltar vai logo pela passagem
 function rejoin(code,tries,from){
  if(!code||(from&&app.peer!==from)) return; // já está a tratar disto (ou saíste)
  dropPeer(); toMenu(); // larga a ligação antiga sem contar como "sair"
@@ -258,17 +265,39 @@ function joinRoom(codeArg,tries){
  tries=tries|0;
  const code=(typeof codeArg==='string'?codeArg:document.getElementById('code').value).trim().toUpperCase(); if(code.length!==4){ setStatus('Escreve o código de 4 letras.'); return; }
  audioInit(); dropPeer(); resetRoom(); setStatus(tries?'A voltar à sala '+code+'... ('+tries+'/'+RETRIES+')':'A ligar à sala '+code+'...');
- const me=app.peer=new Peer(PEEROPT);
+ const me=app.peer=new Peer(peerOpt());
  me.on('disconnected',()=>{ if(app.peer===me&&!me.destroyed) try{ me.reconnect(); }catch(e){} }); // perdeu só o servidor de sinal: volta a ligar
- me.on('error',e=>{ if(app.peer!==me) return;
-  if(e.type==='peer-unavailable') setStatus(tries?'A sala '+code+' já fechou.':'Sala não encontrada. Confirma o código e que todos têm a versão mais recente.');
+ // o PeerJS não avisa quando a ligação nunca chega a abrir: sem isto ficava em "A ligar à sala..." para sempre
+ let joinTo=null;
+ const joinFailed=()=>{ clearTimeout(joinTo); if(app.peer!==me||ROOM.on) return; if(tries){ rejoin(code,tries,me); return; }
+  respondeu(); const noServer=!conn&&!passing;
+  dropPeer(); resetRoom();
+  setStatus(naoHa?SEM_SALA:noServer?'Sem resposta do servidor das salas. Vê a tua internet e tenta outra vez.'
+   :answer?'A sala '+code+' respondeu, mas as vossas redes não deixaram ligar. Tenta outra vez ou troca de rede (Wi-Fi/dados).'
+   :'A sala '+code+' não responde. Quem a criou tem de ter o jogo aberto no ecrã.'); };
+ let answer=false, passing=false, naoHa=false; conn=null;
+ const respondeu=()=>{ const pc=conn&&conn.peerConnection; if(pc&&pc.remoteDescription) answer=true; };
+ if(!tries) joinTo=setTimeout(joinFailed,JOIN_MS);
+ me.on('error',e=>{ if(app.peer!==me) return; if(passing){ if(e.type==='peer-unavailable'&&!answer) naoHa=true; return; } // já vai pela passagem: ela é que decide
+  if(e.type!=='peer-unavailable'&&passa()) return; // o servidor das salas falhou: a passagem não precisa dele
+  clearTimeout(joinTo); naoHa=true;
+  if(e.type==='peer-unavailable') setStatus(tries?'A sala '+code+' já fechou.':SEM_SALA);
   else if(tries&&tries<RETRIES&&(e.type==='network'||e.type==='server-error'||e.type==='socket-error'||e.type==='socket-closed')) rejoin(code,tries);
   else setStatus('Erro: '+e.type); });
  let full=false, kicked=false, bye=false, lastHost=0;
- // a tentar voltar e a sala não responde em 8 s: tenta outra vez (ou desiste)
- if(tries) setTimeout(()=>{ if(app.peer===me&&!ROOM.myId) rejoin(code,tries,me); },8000);
- app.peer.on('open',()=>{ if(conn&&conn.open) return; conn=app.conn=app.peer.connect(PREFIX+code,{serialization:'json'});
-  conn.on('open',()=>{ setStatus(''); Object.assign(ROOM,{on:true,host:false,code}); try{ conn.send({t:'join',n:myName(),pick:myPick()}); }catch(e){}
+ // a tentar voltar e a sala não responde em 12 s: tenta outra vez (ou desiste)
+ if(tries) setTimeout(()=>{ if(app.peer===me&&!ROOM.myId) rejoin(code,tries,me); },12000);
+ // plano B: a ligação direta não abriu, vai pela passagem do Firebase
+ const passa=()=>{ if(!passagemOn||passing||naoHa||ROOM.on||app.peer!==me) return false;
+  respondeu(); passing=true; const velha=conn; conn=null; if(velha) try{ velha.close(); }catch(e){}
+  if(!tries) setStatus('A ligar à sala '+code+' por outro caminho...');
+  passJoin(PREFIX+code).then(c=>{ if(app.peer!==me||ROOM.on){ c.close(); return; } c.on('open',()=>{ passCode=code; }); me.on('close',()=>c.close()); liga(c); }).catch(()=>joinFailed()); return true; };
+ if(passCode===code) passa(); else setTimeout(passa,DIRETA_MS);
+ app.peer.on('open',()=>{ if(passing||(conn&&conn.open)) return; liga(me.connect(PREFIX+code,{serialization:'json'})); });
+ function liga(c){ conn=app.conn=c;
+  conn.on('iceStateChanged',s=>{ if(s==='checking') answer=true; }); // só começa a procurar caminho depois de a sala responder
+  conn.on('error',e=>{ if(e.type==='negotiation-failed'&&conn===c&&!passa()) joinFailed(); });
+  conn.on('open',()=>{ clearTimeout(joinTo); setStatus(''); Object.assign(ROOM,{on:true,host:false,code}); try{ conn.send({t:'join',n:myName(),pick:myPick()}); }catch(e){}
    // batimento: se o anfitrião ficar calado 8 s (ligação morta sem aviso), tenta voltar
    lastHost=performance.now(); const hb=setInterval(()=>{ if(app.peer!==me){ clearInterval(hb); return; } try{ conn.send({t:'ping',ts:performance.now()}); }catch(e){}
     if(performance.now()-lastHost>8000){ clearInterval(hb); rejoin(code,0,me); } },2000); });
@@ -282,8 +311,8 @@ function joinRoom(codeArg,tries){
    if(d.t==='room'){ Object.assign(ROOM,{members:d.members,names:d.names,queue:d.queue,fighters:d.fighters,playing:d.playing,tour:d.tour,cfg:d.cfg,ready:d.ready,team:d.team,pick:d.pick}); roomStatus(); return; }
    if(d.t==='lobby'){ ROOM.playing=false; ROOM.fighters=null; ROOM.sides=null; ROOM.ready={}; app.names=null; if(app.G) toMenu(true); roomStatus(); setStatus(d.msg); return; }
    if(d.t==='match'){ startMatch(d); return; } });
-  conn.on('close',()=>{ if(full||kicked||bye||app.peer!==me) return; // saíste tu (Sair/Esc): não volta
-   if(ROOM.myId) rejoin(code,0,me); else { resetRoom(); toMenu(); setStatus('A sala fechou (o anfitrião saiu).'); } }); });
+  conn.on('close',()=>{ if(full||kicked||bye||app.peer!==me||conn!==c) return; // saíste tu (Sair/Esc): não volta
+   if(ROOM.myId) rejoin(code,0,me); else { resetRoom(); toMenu(); setStatus('A sala fechou (o anfitrião saiu).'); } }); }
 }
 
 // ---------- ações do lobby ----------
