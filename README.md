@@ -16,7 +16,7 @@ npm run dev        # abre o jogo em http://localhost:5173 e recarrega sozinho qu
 | `npm run dev` | servidor de desenvolvimento |
 | `npm run build` | gera o site em `dist/` (é isto que vai para o Firebase) |
 | `npm run build:single` | gera `dist-single/index.html`, um ficheiro só para mandar a um amigo (sem contas) |
-| `npm test` | testes da simulação: determinismo, modo dupla, desforra e equilíbrio dos golpes |
+| `npm test` | testes da simulação: determinismo, modo dupla, desforra, bugs já corrigidos e equilíbrio dos golpes |
 | `npm run test:browser` | abre o jogo num browser e põe dois CPUs a lutar (precisa de `npx playwright install chromium`) |
 | `npm run bench:net` | mede o online com vários pings e perdas (ver [Medições do online](#medições-do-online)) |
 | `npm run deploy` | gera o site e publica no Firebase (precisa de `npx firebase login` uma vez) |

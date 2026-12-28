@@ -45,7 +45,7 @@ export function applyHit(G,a,d,m,dir,isProj){
   a.meter=Math.min(200,a.meter+Math.floor(M.dmg/16)+1); d.meter=Math.min(200,d.meter+Math.floor(M.dmg/20));
   d.blkT=G.fr;
   ev(G,{k:'block',x:d.x-dir*24,y:d.y-(M.g==='l'?40:M.g==='h'?170:120),lv,dir,i:di});
-  if(d.hp<=0){ G.kosu=M.su?1:0; koF(G,a,d,dir); }
+  if(d.hp<=0)koF(G,a,d,dir,M.su);
   return 'block';
  }
  // contra-ataque / punição
@@ -65,7 +65,7 @@ export function applyHit(G,a,d,m,dir,isProj){
  const wasAir=!grounded(d)||d.st==='jug';
  if(d.st==='jug') d.jug++;
  d.mv=''; d.cw=0; d.airAtk=1;
- if(M.launch||M.kd||wasAir||(ch&&M.lv>=2&&!M.g==='l')){
+ if(M.launch||M.kd||wasAir){
   d.st='jug'; d.t=0; d.vy=M.launch||(wasAir?-7:-7.5); d.vx=dir*(M.launch?2.2:3.6); d.y=Math.min(d.y,-1);
   d.kdl=(M.kd||M.launch||d.kdl)?1:0; d.pv=0;
   if(wasAir&&!M.launch&&!M.kd) d.kdl=d.kdl||0;
@@ -78,9 +78,11 @@ export function applyHit(G,a,d,m,dir,isProj){
  if(tag) ev(G,{k:'tag',i:ai,s:tag});
  ev(G,{k:'hit',x:d.x-dir*14,y:d.y-(M.g==='l'?42:M.launch?150:130),lv,dir,ch,i:di,proj:isProj?1:0,c:a.c,mv:a.mv});
  if(d.lo===undefined||d.hp<d.lo) d.lo=d.hp;
- if(d.hp<=0){ G.kosu=M.su?1:0; koF(G,a,d,dir); }
+ if(d.hp<=0)koF(G,a,d,dir,M.su);
  return 'hit';
 }
-export function koF(G,a,d,dir){
+// su: o golpe que acabou com o lutador foi um super (para a mensagem "K.O. COM SUPER!")
+export function koF(G,a,d,dir,su){
+ G.kosu=su?1:0;
  d.st='ko'; d.t=0; d.vy=-11; d.vx=dir*5.5; d.y=Math.min(d.y,-1); d.bnc=0; d.inv=0;
 }

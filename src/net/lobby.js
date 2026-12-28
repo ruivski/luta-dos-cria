@@ -12,6 +12,7 @@ import { charOf, newGame } from '../game/state.js';
 import { iceConfig } from './ice.js';
 import { passHost, passJoin, passagemOn } from './passagem.js';
 import { NET, netRecv, netReset } from './rollback.js';
+import { confirmedSnapshot } from './snapshot.js';
 import { SPEC, specRecv, specStart } from './spectate.js';
 import { MAPS, MAXP, clean, cleanPick, fixCfg, fromGuest, fromHost } from './validate.js';
 import { Peer } from 'peerjs';
@@ -19,7 +20,7 @@ import { QS, dropPeer, setStatus, startMode, toMenu } from '../ui/menu.js';
 import { askNick, nick } from '../ui/nick.js';
 import { renderLobby } from '../ui/lobbyui.js';
 
-export const PREFIX='lutadoscria-v61-';
+export const PREFIX='lutadoscria-v62-';
 const peerOpt=()=>({...(QS.get('peerhost')?{host:QS.get('peerhost'),port:+QS.get('peerport'),path:'/',secure:false}:{}),config:iceConfig(QS.get('relay')==='1')});
 export function code4(){ const A='ABCDEFGHJKLMNPQRSTUVWXYZ23456789'; let s=''; for(let i=0;i<4;i++) s+=A[Math.random()*A.length|0]; return s; }
 export function myName(){ return clean(nick()||(account.user&&account.user.name&&account.user.name.split(' ')[0])||'Amigo'); }
@@ -201,10 +202,7 @@ function hostRemove(id){
 function snapshot(){
  const G=app.G; if(!G||!ROOM.playing||!ROOM.fighters) return null; const n=ROOM.fighters.length;
  if(app.mode==='spec'){ const inp=[]; for(let s=0;s<n;s++){ const k=[]; for(let f=SPEC.frame;f<=SPEC.last[s];f++) k.push(SPEC.inp[s][f]|0); inp.push({s:SPEC.frame,k}); } return {G:JSON.parse(JSON.stringify(G)),f:SPEC.frame,inp}; }
- if(!NET.started) return null;
- const c=Math.min(NET.lastRemote+1,NET.frame), st=NET.states[c]||(c===NET.frame?G:null); if(!st) return null;
- const inp=[]; for(let s=0;s<n;s++){ const Q=NET.inp[s], k=[]; if(s===NET.slot){ for(let f=c;Q[f]!==undefined;f++) k.push(Q[f]|0); } else for(let f=c;f<=NET.last[s];f++) k.push(Q[f]|0); inp.push({s:c,k}); }
- return {G:JSON.parse(JSON.stringify(st)),f:c,inp};
+ return NET.started?confirmedSnapshot(NET,G):null;
 }
 function hostData(id,d){
  d=fromGuest(d); if(!d) return; SEEN[id]=performance.now(); // só passa o que é válido (ver validate.js)

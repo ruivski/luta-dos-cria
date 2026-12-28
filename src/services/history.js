@@ -9,6 +9,9 @@ export const account = { user: null, lastSave: null };
 const MODE_NAMES = { cpu: 'Contra o CPU', local: '2 jogadores no mesmo PC', host: 'Online', guest: 'Online' };
 const teamOf = (G, i) => (G.team && G.sel[i].t.length === 2 ? G.sel[i].t : [G.sel[i].i]).map(c => CHARS[c].id);
 
+// as regras do Firestore recusam nomes com mais de 40 caracteres (nas duplas são dois nomes juntos)
+const fit = s => [...String(s)].slice(0, 40).join('');
+
 export function buildRecord(G) {
   const online = app.mode === 'host' || app.mode === 'guest';
   const me = online ? NET.me : 0;
@@ -19,7 +22,7 @@ export function buildRecord(G) {
     cpuLevel: app.mode === 'cpu' ? app.cpuLevel : null,
     my: teamOf(G, me),
     opp: teamOf(G, 1 - me),
-    oppName: online ? (app.oppName || 'Amigo') : app.mode === 'cpu' ? 'Computador' : 'Jogador 2',
+    oppName: online ? fit(app.oppName || 'Amigo') : app.mode === 'cpu' ? 'Computador' : 'Jogador 2',
     won: G.champ === me,
     hpLeft: G.p[me] ? Math.max(0, G.p[me].hp) : 0,
     myName: account.user ? String(account.user.name || '').slice(0, 40) : '',

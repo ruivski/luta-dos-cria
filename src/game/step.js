@@ -2,7 +2,7 @@
 import { CHARS } from './characters.js';
 import { applyHit } from './combat.js';
 import { ACTIONABLE, B, HITSTOP, MAXD, PUSHW, SEL_COLS, SW, WALL } from './constants.js';
-import { toIdle, updFighter } from './fighter.js';
+import { resolveThrows, toIdle, updFighter } from './fighter.js';
 import { hitBox, hurts, ov } from './hitboxes.js';
 import { dirOf, startMove, wantMove } from './input.js';
 import { NORMALS, SPECIALS, isSpecial, moveOf } from './moves.js';
@@ -95,9 +95,11 @@ export function step(G,inp){
   if(G.pt>=250){
    if(G.team){
     // modo dupla: quem perdeu a ronda passa ao lutador seguinte; quem ganhou fica com a vida que tinha (+10%)
-    for(let i=0;i<2;i++){ const lost=G.rw<0||G.rw===1-i; G.carry[i]=lost?null:{hp:Math.min(1000,G.p[i].hp+100),meter:G.p[i].meter}; if(lost) G.di[i]++; }
-    if(G.di[0]>=2||G.di[1]>=2){ G.screen='over'; G.pt=0; G.champ=G.di[0]>=2&&G.di[1]<2?1:G.di[1]>=2&&G.di[0]<2?0:(G.rw<0?0:G.rw); G.score[G.champ]++; ev(G,{k:'champ'}); }
-    else { G.round++; startRound(G); if(G.round>1) ev(G,{k:'tagin'}); }
+    // empate com os dois já no último lutador: ninguém ganha, repete-se o combate (como as rondas empatadas no 1 contra 1)
+    const again=G.rw<0&&G.di[0]>=1&&G.di[1]>=1; if(again) G.carry=[null,null];
+    else for(let i=0;i<2;i++){ const lost=G.rw<0||G.rw===1-i; G.carry[i]=lost?null:{hp:Math.min(1000,G.p[i].hp+100),meter:G.p[i].meter}; if(lost) G.di[i]++; }
+    if(G.di[0]>=2||G.di[1]>=2){ G.screen='over'; G.pt=0; G.champ=G.di[0]>=2?1:0; G.score[G.champ]++; ev(G,{k:'champ'}); }
+    else { G.round++; startRound(G); if(!again) ev(G,{k:'tagin'}); }
    }
    else if(a.wins>=(G.ft||2)||b.wins>=(G.ft||2)){ G.screen='over'; G.pt=0; G.champ=a.wins>=(G.ft||2)?0:1; G.score[G.champ]++; ev(G,{k:'champ'}); }
    else { G.round++; startRound(G); }
@@ -106,6 +108,7 @@ export function step(G,inp){
  if(G.freeze>0){ G.freeze--; return; }
  if(G.slow>0){ G.slow--; if(G.slow%3!==0) return; }
  for(let i=0;i<2;i++) updFighter(G,G.p[i],G.p[1-i],i);
+ resolveThrows(G);
  // empurrão entre corpos
  const dx=b.x-a.x, ay=-a.y, by=-b.y;
  const passing=f=>(f.st==='roll'&&f.t<=16)||f.st==='atk'&&moveOf(f.c,f.mv).pass&&f.t>=moveOf(f.c,f.mv).s-3&&f.t<moveOf(f.c,f.mv).s+moveOf(f.c,f.mv).a;

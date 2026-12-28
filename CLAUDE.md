@@ -37,7 +37,7 @@ O `README.md` tem teclas, modos e formatos online em detalhe. **Não leias o rep
 | `src/net/ice.js` | servidores STUN (não há TURN); `?relay=1` simula uma rede que não deixa ligar diretamente |
 | `src/net/passagem.js` | plano B ao fim de 6 s: mensagens pela Realtime Database (`passagem/{sala}`), com a mesma cara de uma ligação PeerJS |
 | `src/net/validate.js` | valida **tudo** o que chega de outro PC (`fromHost`, `fromGuest`, `fixCfg`) antes de tocar no jogo |
-| `src/net/rollback.js`, `spectate.js` | rollback em N lugares (`NET.slot`/`NET.n`), espectadores |
+| `src/net/rollback.js`, `snapshot.js`, `spectate.js` | rollback em N lugares (`NET.slot`/`NET.n`), foto para quem entra a meio, espectadores |
 | `src/ui/` | `menu.js`, `lobbyui.js`, `pause.js`, `tutorial.js`, `account.js`, `emotes.js`, `nick.js`, `moves.js`, `rooms.js` (salas abertas), `sound.js`, `keys.js` |
 | `src/services/` | `firebase.js` (login Google/anónimo, salas públicas, Firestore), `history.js` (combates + ranking) |
 | `src/config/firebase.js` | config da app web Firebase (projeto `ojogodoscria`) |
@@ -55,7 +55,7 @@ O `README.md` tem teclas, modos e formatos online em detalhe. **Não leias o rep
 ## Regras técnicas
 
 - `src/game/` **não** pode usar `Math.random`, `Math.sin`, `Date`, `performance` nem nada do browser: o rollback precisa que todos os PCs calculem igual.
-- Mudaste algo em `src/game/` (ou no protocolo de rede)? Sobe o `PREFIX` em `src/net/lobby.js` (agora `lutadoscria-v61-`).
+- Mudaste algo em `src/game/` (ou no protocolo de rede)? Sobe o `PREFIX` em `src/net/lobby.js` (agora `lutadoscria-v62-`).
 - Mensagem de rede ou campo novo (no lobby, no rollback ou no estado `G`)? Tem de entrar em `src/net/validate.js`, senão é deitado fora. Em `innerHTML`, tudo o que venha de fora passa por `esc()`.
 - Só visual (partículas, tremor, animação) fica em `src/render/`.
 - localStorage usa chaves `ldc.*` (`ldc.mapa`, `ldc.alcunha`, `ldc.salaCfg`, `ldc.lobbyPick`, `ldc.teclas`, `ldc.tutorialVisto`, `ldc.som`).
@@ -64,7 +64,7 @@ O `README.md` tem teclas, modos e formatos online em detalhe. **Não leias o rep
 
 ```bash
 npm run dev            # http://localhost:5173 (é assim que o Rui testa)
-npm test               # fuzz (determinismo) + team (modo dupla) + rematch (desforra) + seguranca (mensagens de rede falsas) + textos (sobreposições) + balance — correr depois de mexer em src/game
+npm test               # fuzz (determinismo) + team (modo dupla) + rematch (desforra) + bugs (os já corrigidos: empates, arremessos, foto a meio) + seguranca (mensagens de rede falsas) + textos (sobreposições) + balance — correr depois de mexer em src/game
 node tests/team.js     # um teste só: corre o ficheiro diretamente (não há framework nem lint)
 npm run build          # dist/ (site)
 npm run build:single   # dist-single/index.html (ficheiro único, sem contas)
