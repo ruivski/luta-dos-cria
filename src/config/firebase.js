@@ -4,6 +4,8 @@
 export const firebaseConfig = {
   apiKey: 'AIzaSyBYCAjgvS7xsp2hgU_enU--QFshresT6hc',
   authDomain: 'ojogodoscria.firebaseapp.com',
+  // Realtime Database (Bélgica), só para a passagem do online (src/net/passagem.js). Vazio = sem passagem.
+  databaseURL: 'https://ojogodoscria-default-rtdb.europe-west1.firebasedatabase.app',
   projectId: 'ojogodoscria',
   storageBucket: 'ojogodoscria.firebasestorage.app',
   messagingSenderId: '1034181155803',
