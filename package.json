@@ -11,6 +11,7 @@
     "preview": "vite preview",
     "test": "node tests/fuzz.js && node tests/team.js && node tests/rematch.js && node tests/seguranca.js && node tests/textos.js && node tests/balance.js",
     "test:browser": "node tests/smoke.js",
+    "bench:net": "node tests/bench-net.js",
     "deploy": "vite build && firebase deploy"
   },
   "dependencies": {
