@@ -29,14 +29,14 @@ export function renderLobby(room,a){
   const lone=duo&&S[t].length===1, two=lone||(!duo&&c.team);
   let lab=duo?(t?'AZUL':'VERMELHA')+' · '+(lone?'1.º e 2.º':(S[t].indexOf(id)+1)+'.º'):(id==='H'?'ANFITRIÃO':'JOGADOR');
   // lutador de corpo inteiro (desenhado e animado pelo render, ver drawLobbyFigs)
-  const face=(k,j)=>'<canvas class="lfig" width="220" height="330" data-c="'+k+'" data-f="'+(t===1?-1:1)+'" data-j="'+(j|0)+'" aria-label="'+esc(CHARS[k].name)+'"></canvas>';
+  const face=(k,j)=>'<canvas class="lfig" width="220" height="330" data-c="'+(k|0)+'" data-f="'+(t===1?-1:1)+'" data-j="'+(j|0)+'" aria-label="'+esc(CHARS[k].name)+'"></canvas>';
   const picker=(k,i)=>mine?'<div class="lpick"><button class="larr" data-pick="'+i+'" data-d="-1" aria-label="Lutador anterior">‹</button><span>'+esc(CHARS[k].name)+'</span><button class="larr" data-pick="'+i+'" data-d="1" aria-label="Lutador seguinte">›</button></div>':'<div class="lpick"><span>'+esc(CHARS[k].name)+'</span></div>';
   const faces=two?'<div class="lfaces two">'+face(pk[0],0)+face(pk[1]===undefined?(pk[0]+1)%CHARS.length:pk[1],1)+'</div>':'<div class="lfaces">'+face(pk[0])+'</div>';
   const picks=two?picker(pk[0],0)+picker(pk[1]===undefined?(pk[0]+1)%CHARS.length:pk[1],1):picker(pk[0],0);
   const st=id==='H'?'<span class="ltag host">ANFITRIÃO</span>':R.ready[id]?'<span class="ltag ok">PRONTO</span>':'<span class="ltag wait">AINDA NÃO</span>';
   let tools='';
-  if(host&&id!=='H') tools+='<button class="link" data-kick="'+id+'">expulsar</button>';
-  if(duo&&(host||mine)) tools+='<button class="link" data-swap="'+id+'">trocar de equipa</button>';
+  if(host&&id!=='H') tools+='<button class="link" data-kick="'+esc(id)+'">expulsar</button>';
+  if(duo&&(host||mine)) tools+='<button class="link" data-swap="'+esc(id)+'">trocar de equipa</button>';
   cards+='<div class="lcard'+(duo?(t?' blue':' red'):'')+(mine?' me':'')+'"><span class="lteam">'+lab+'</span>'+faces+'<b>'+esc(R.names[id]||'?')+(id==='H'?' <span class="crown">♛</span>':'')+(mine?' <small>(tu)</small>':'')+'</b>'+picks+st+(tools?'<div class="ltools">'+tools+'</div>':'')+'</div>';
  }
  const free=Math.max(0,c.max-M.length);
@@ -44,11 +44,11 @@ export function renderLobby(room,a){
  for(let i=0;i<free;i++){ let lab='LIVRE'; if(duo){ const t=cnt[0]<=cnt[1]?0:1; cnt[t]++; lab=(t?'AZUL':'VERMELHA')+' · LIVRE'; }
   cards+='<div class="lcard empty"><span class="lteam">'+lab+'</span><div class="lfaces"><div class="lface"></div></div><b>à espera...</b><div class="lpick"><span>manda o código</span></div></div>'; }
  // regras
- const opt=(k,label,val,txt,sub)=>'<div class="lset"><span>'+label+'</span>'+(host?'<button class="larr" data-cfg="'+k+'" data-d="-1" aria-label="Anterior">‹</button>':'')+'<b>'+txt+'</b>'+(host?'<button class="larr" data-cfg="'+k+'" data-d="1" aria-label="Seguinte">›</button>':'')+(sub?'<small>'+sub+'</small>':'')+'</div>';
+ const opt=(k,label,val,txt,sub)=>'<div class="lset"><span>'+label+'</span>'+(host?'<button class="larr" data-cfg="'+k+'" data-d="-1" aria-label="Anterior">‹</button>':'')+'<b>'+esc(txt)+'</b>'+(host?'<button class="larr" data-cfg="'+k+'" data-d="1" aria-label="Seguinte">›</button>':'')+(sub?'<small>'+sub+'</small>':'')+'</div>';
  let sets=opt('fmt','FORMATO',c.fmt,FMT_TXT[c.fmt],FMT_SUB[c.fmt]);
  sets+=opt('max','PESSOAS',c.max,String(c.max),duo?'máx. 4':'');
  sets+=duo?'<div class="lset"><span>MODO</span><b>1 lutador cada</b><small>sozinho joga os 2</small></div>':opt('team','MODO',c.team,c.team?'Dupla':'Normal',c.team?'2 lutadores cada':'1 lutador cada');
- sets+=opt('map','MAPA',c.map,MAP_TXT[c.map]||c.map,'');
+ sets+=opt('map','MAPA',c.map,MAP_TXT[c.map],'');
  sets+=(duo||c.team)?'<div class="lset"><span>RONDAS</span><b>Até cair a equipa</b></div>':opt('ft','RONDAS',c.ft,FT_TXT[c.ft],'');
  sets+=opt('rt','TEMPO',c.rt,RT_TXT[c.rt]||'99 s','por ronda');
  sets+=opt('pub','SALA',c.pub,c.pub?'Pública':'Privada',c.pub?'aparece na lista':'só com o código');

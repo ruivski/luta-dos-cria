@@ -1,7 +1,7 @@
-# Testes em cada PR: simulação (Node) e uma luta CPU contra CPU no browser.
+# Testes antes de publicar (chamado pelos dois workflows do Firebase: se falhar, nada é publicado): simulação (Node) e uma luta CPU contra CPU no browser.
 # Os testes online (tests/net*.js) são mais demorados e correm-se à mão (ver CLAUDE.md).
 name: Testes
-on: pull_request
+on: workflow_call
 permissions:
   contents: read
 concurrency:

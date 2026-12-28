@@ -11,25 +11,20 @@ import { CHARS } from '../game/characters.js';
 import { charOf, newGame } from '../game/state.js';
 import { NET, netRecv, netReset } from './rollback.js';
 import { SPEC, specRecv, specStart } from './spectate.js';
+import { MAPS, MAXP, clean, cleanPick, fixCfg, fromGuest, fromHost } from './validate.js';
 import { Peer } from 'peerjs';
 import { QS, dropPeer, setStatus, startMode, toMenu } from '../ui/menu.js';
 import { askNick, nick } from '../ui/nick.js';
 import { renderLobby } from '../ui/lobbyui.js';
 
 export const PREFIX='lutadoscria-v61-';
-export const MAXP=5;
 export const PEEROPT=QS.get('peerhost')?{host:QS.get('peerhost'),port:+QS.get('peerport'),path:'/',secure:false}:{};
 export function code4(){ const A='ABCDEFGHJKLMNPQRSTUVWXYZ23456789'; let s=''; for(let i=0;i<4;i++) s+=A[Math.random()*A.length|0]; return s; }
-const MAPS=['rua','escola','parque'];
-const clean=s=>String(s||'').replace(/[<>]/g,'').trim().slice(0,20)||'Amigo';
 export function myName(){ return clean(nick()||(account.user&&account.user.name&&account.user.name.split(' ')[0])||'Amigo'); }
 
 // ---------- regras da sala (o anfitrião escolhe; guardadas para a próxima) ----------
-export const FMTS=['rei','torneio','duplas'];
 const DEF_CFG={fmt:'rei',max:5,team:0,map:'rua',ft:2,rt:99*60,pub:1}; // pub: aparece na lista de salas do menu
 function loadCfg(){ let c={}; try{ c=JSON.parse(localStorage.getItem('ldc.salaCfg')||'{}')||{}; }catch(e){} return fixCfg(Object.assign({},DEF_CFG,c)); }
-export function fixCfg(c){ if(!FMTS.includes(c.fmt)) c.fmt='rei'; const hi=c.fmt==='duplas'?4:MAXP; c.max=Math.max(2,Math.min(hi,c.max|0||hi));
- if(![1,2,3].includes(c.ft)) c.ft=2; if(![0,60*60,99*60].includes(c.rt)) c.rt=99*60; if(!MAPS.includes(c.map)&&c.map!=='sorte') c.map='rua'; c.team=c.team?1:0; c.pub=c.pub===0?0:1; return c; }
 
 // estado da sala (todos) + ligações (só o anfitrião)
 export const ROOM={on:false,host:false,code:'',myId:'',members:[],names:{},queue:[],fighters:null,sides:null,mid:0,playing:false,ended:-1,
@@ -210,19 +205,21 @@ function snapshot(){
  return {G:JSON.parse(JSON.stringify(st)),f:c,inp};
 }
 function hostData(id,d){
- if(!d) return; SEEN[id]=performance.now();
+ d=fromGuest(d); if(!d) return; SEEN[id]=performance.now(); // só passa o que é válido (ver validate.js)
  if(d.mid!==undefined&&d.slot!==undefined){ // tráfego do combate: passa aos outros jogadores (e as teclas a quem está a ver)
   if(d.mid!==ROOM.mid||!ROOM.fighters||ROOM.fighters[d.slot]!==id) return;
   for(const o of ROOM.fighters){ if(o===id) continue; if(o==='H'){ if(NET.started) netRecv(d); } else sendTo(o,d); }
   if(d.t==='in'||d.t==='emo') for(const s of spectators()){ if(s==='H'){ if(app.mode==='spec'&&d.t==='in') specRecv(d); } else sendTo(s,d); }
   return; }
- if(d.t==='pong'){ (RTT['_'+id]=RTT['_'+id]||[]).push(performance.now()-d.ts); return; }
+ if(d.t==='pong'){ const L=RTT['_'+id]=RTT['_'+id]||[]; if(L.length<20) L.push(performance.now()-d.ts); return; }
  if(d.t==='ping'){ sendTo(id,{t:'pong',ts:d.ts}); return; }
+ if(d.t==='join'&&!ROOM.members.includes(id)&&ROOM.members.length>=ROOM.cfg.max){ sendTo(id,{t:'full',max:ROOM.cfg.max}); setTimeout(()=>{ try{ CONN[id]&&CONN[id].close(); }catch(e){} delete CONN[id]; },300); return; } // encheu entretanto
+ if(d.t!=='join'&&!ROOM.members.includes(id)) return; // ainda não entrou
  if(d.t==='ready'){ ROOM.ready[id]=!!d.v; roomChanged(); return; }
- if(d.t==='pick'){ if(Array.isArray(d.c)) ROOM.pick[id]=d.c.slice(0,2).map(x=>((x|0)%CHARS.length+CHARS.length)%CHARS.length); roomChanged(); return; }
+ if(d.t==='pick'){ ROOM.pick[id]=d.c; roomChanged(); return; }
  if(d.t==='team'){ if(!ROOM.playing){ ROOM.team[id]=d.v?1:0; roomChanged(); } return; }
- if(d.t==='join'||d.t==='nick'){ ROOM.names[id]=clean(d.n);
-  if(d.t==='join'&&!ROOM.members.includes(id)){ ROOM.members.push(id); ROOM.pick[id]=Array.isArray(d.pick)?d.pick.slice(0,2):defPick(id); balanceTeams();
+ if(d.t==='join'||d.t==='nick'){ ROOM.names[id]=d.n;
+  if(d.t==='join'&&!ROOM.members.includes(id)){ ROOM.members.push(id); ROOM.pick[id]=d.pick||defPick(id); balanceTeams();
    if(ROOM.playing&&!T.on&&ROOM.cfg.fmt==='rei') ROOM.queue.push(id);
    if(ROOM.playing){ const snap=snapshot(); if(snap){ const G=app.G; sendTo(id,{t:'match',mid:ROOM.mid,seed:0,delay:2,team:G.team,duo:G.ctl?1:0,ft:G.ft,rt:G.rt,map:app.stage,slots:ROOM.fighters,
     ctl:ROOM.sides.map(L=>L.map(x=>ROOM.fighters.indexOf(x))),queue:G.queue,names:ROOM.names,queueList:ROOM.queue,tour:ROOM.tour,snap}); } } }
@@ -275,28 +272,28 @@ function joinRoom(codeArg,tries){
    // batimento: se o anfitrião ficar calado 8 s (ligação morta sem aviso), tenta voltar
    lastHost=performance.now(); const hb=setInterval(()=>{ if(app.peer!==me){ clearInterval(hb); return; } try{ conn.send({t:'ping',ts:performance.now()}); }catch(e){}
     if(performance.now()-lastHost>8000){ clearInterval(hb); rejoin(code,0,me); } },2000); });
-  conn.on('data',d=>{ if(!d) return; lastHost=performance.now();
+  conn.on('data',d=>{ d=fromHost(d); if(!d) return; lastHost=performance.now();
    if(d.mid!==undefined&&d.slot!==undefined){ if(d.mid!==ROOM.mid) return; if(NET.started) netRecv(d); else if(app.mode==='spec') specRecv(d); return; }
-   if(d.t==='full'){ full=true; setStatus('Essa sala está cheia (máximo '+(d.max||MAXP)+' pessoas).'); dropPeer(); resetRoom(); return; }
+   if(d.t==='full'){ full=true; setStatus('Essa sala está cheia (máximo '+d.max+' pessoas).'); dropPeer(); resetRoom(); return; }
    if(d.t==='bye'){ bye=true; resetRoom(); toMenu(); setStatus('O anfitrião fechou a sala.'); return; }
    if(d.t==='kicked'){ kicked=true; resetRoom(); toMenu(); setStatus('O anfitrião tirou-te da sala.'); return; }
    if(d.t==='welcome'){ ROOM.myId=d.id; roomStatus(); return; }
    if(d.t==='ping'){ try{ conn.send({t:'pong',ts:d.ts}); }catch(e){} return; }
-   if(d.t==='room'){ Object.assign(ROOM,{members:d.members,names:d.names,queue:d.queue,fighters:d.fighters,playing:d.playing,tour:d.tour,cfg:d.cfg||ROOM.cfg,ready:d.ready||{},team:d.team||{},pick:d.pick||{}}); roomStatus(); return; }
-   if(d.t==='lobby'){ ROOM.playing=false; ROOM.fighters=null; ROOM.sides=null; ROOM.ready={}; app.names=null; if(app.G) toMenu(true); roomStatus(); setStatus(d.msg||''); return; }
+   if(d.t==='room'){ Object.assign(ROOM,{members:d.members,names:d.names,queue:d.queue,fighters:d.fighters,playing:d.playing,tour:d.tour,cfg:d.cfg,ready:d.ready,team:d.team,pick:d.pick}); roomStatus(); return; }
+   if(d.t==='lobby'){ ROOM.playing=false; ROOM.fighters=null; ROOM.sides=null; ROOM.ready={}; app.names=null; if(app.G) toMenu(true); roomStatus(); setStatus(d.msg); return; }
    if(d.t==='match'){ startMatch(d); return; } });
   conn.on('close',()=>{ if(full||kicked||bye||app.peer!==me) return; // saíste tu (Sair/Esc): não volta
    if(ROOM.myId) rejoin(code,0,me); else { resetRoom(); toMenu(); setStatus('A sala fechou (o anfitrião saiu).'); } }); });
 }
 
 // ---------- ações do lobby ----------
-function myPick(){ try{ const p=JSON.parse(localStorage.getItem('ldc.lobbyPick')||'null'); if(Array.isArray(p)&&p.length) return p.slice(0,2).map(x=>x|0); }catch(e){} return [0,1]; }
+function myPick(){ try{ const p=JSON.parse(localStorage.getItem('ldc.lobbyPick')||'null'); return cleanPick(p)||[0,1]; }catch(e){} return [0,1]; }
 function toHost(m){ if(conn&&conn.open) try{ conn.send(m); }catch(e){} }
 export const API={
- setCfg(k,v){ if(!ROOM.host||ROOM.playing) return; ROOM.cfg[k]=v; fixCfg(ROOM.cfg); if(ROOM.cfg.max<ROOM.members.length) ROOM.cfg.max=Math.min(ROOM.members.length,ROOM.cfg.fmt==='duplas'?4:MAXP);
+ setCfg(k,v){ if(!ROOM.host||ROOM.playing) return; ROOM.cfg=fixCfg({...ROOM.cfg,[k]:v}); if(ROOM.cfg.max<ROOM.members.length) ROOM.cfg.max=Math.min(ROOM.members.length,ROOM.cfg.fmt==='duplas'?4:MAXP);
   try{ localStorage.setItem('ldc.salaCfg',JSON.stringify(ROOM.cfg)); }catch(e){} roomChanged(); },
  ready(v){ if(ROOM.host) return; ROOM.ready[ROOM.myId]=v; toHost({t:'ready',v}); roomStatus(); },
- pick(c){ c=c.map(x=>((x|0)%CHARS.length+CHARS.length)%CHARS.length); try{ localStorage.setItem('ldc.lobbyPick',JSON.stringify(c)); }catch(e){}
+ pick(c){ c=cleanPick(c); try{ localStorage.setItem('ldc.lobbyPick',JSON.stringify(c)); }catch(e){}
   ROOM.pick[ROOM.myId]=c; if(ROOM.host) roomChanged(); else { toHost({t:'pick',c}); roomStatus(); } },
  team(id,v){ if(ROOM.playing) return; if(ROOM.host){ ROOM.team[id]=v?1:0; roomChanged(); } else if(id===ROOM.myId){ ROOM.team[id]=v?1:0; toHost({t:'team',v}); roomStatus(); } },
  kick(id){ if(!ROOM.host||id==='H') return; sendTo(id,{t:'kicked'}); setTimeout(()=>{ try{ CONN[id]&&CONN[id].close(); }catch(e){} hostRemove(id); },200); },
