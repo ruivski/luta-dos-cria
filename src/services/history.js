@@ -35,7 +35,8 @@ export function onMatchEnd(G) {
 
 // Estatísticas a partir da lista de combates (mais recente primeiro)
 export function summarize(list) {
-  const s = { total: list.length, wins: 0, losses: 0, streak: 0, best: 0, byChar: {}, byOpp: {} };
+  // sem protótipo: a alcunha do adversário é uma chave, e podia ser "__proto__"
+  const s = { total: list.length, wins: 0, losses: 0, streak: 0, best: 0, byChar: Object.create(null), byOpp: Object.create(null) };
   let run = 0, streakOpen = true;
   for (const m of list) {
     if (m.won) s.wins++; else s.losses++;

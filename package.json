@@ -9,7 +9,7 @@
     "build": "vite build",
     "build:single": "vite build --mode single",
     "preview": "vite preview",
-    "test": "node tests/fuzz.js && node tests/team.js && node tests/rematch.js && node tests/textos.js && node tests/balance.js",
+    "test": "node tests/fuzz.js && node tests/team.js && node tests/rematch.js && node tests/seguranca.js && node tests/textos.js && node tests/balance.js",
     "test:browser": "node tests/smoke.js",
     "deploy": "vite build && firebase deploy"
   },
