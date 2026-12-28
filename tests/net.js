@@ -23,5 +23,7 @@ const __dirname=path.dirname(fileURLToPath(import.meta.url));
  const ha=await A.evaluate(()=>__TEST__.NET.hashes), hb=await Bp.evaluate(()=>__TEST__.NET.hashes);
  let same=0,diff=0; for(const k in ha){ if(k[0]!=='r'&&hb[k]!==undefined){ if(ha[k]===hb[k]) same++; else diff++; } }
  console.log('hashes iguais',same,'diferentes',diff,'ERR',errs);
- await b1.close(); await b2.close(); process.exit(0);
+ const ds=(await Promise.all([A,Bp].map(p=>p.evaluate(()=>__TEST__.NET.desync)))).some(x=>x);
+ const ok=same>=10&&!diff&&!ds&&!errs.length; console.log(ok?'rollback OK':'FALHOU');
+ await b1.close(); await b2.close(); process.exit(ok?0:1);
 })();

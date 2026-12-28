@@ -36,7 +36,7 @@ export function updFighter(G,f,o,i){
       if(o.bthrow){ const tx=f.x; f.x=o.x; o.x=tx; o.f=-o.f; }
       const d2=o.bthrow?-dir:dir;
       f.st='jug'; f.t=0; f.vy=-9; f.vx=(o.bthrow?-1:1)*o.f*4.5; f.kdl=1; f.y=-1; o.meter=Math.min(200,o.meter+12);
-      ev(G,{k:'hit',x:f.x,y:-120,lv:2,dir:d2,i:G.p.indexOf(f)}); if(f.hp<=0) koF(G,o,f,o.f); }
+      ev(G,{k:'hit',x:f.x,y:-120,lv:2,dir:d2,i:G.p.indexOf(f)}); if(f.hp<=0) koF(G,o,f,o.f,0); }
     break; }
   case 'atk': // agarrão tolerante: soco e pontapé com até ~5 frames de diferença também agarra
    if(f.t<=5&&!f.contact&&grounded(f)&&(((f.mv==='5P'||f.mv==='2P')&&recent(f,B.K)>=0)||((f.mv==='5K'||f.mv==='2K')&&recent(f,B.P)>=0))){ consume(f,B.P|B.K); f.st='idle'; f.mv=''; if(startMove(G,f,o,['TH',0,0])) break; }
@@ -84,15 +84,30 @@ export function runMove(G,f,o,i){
  if(m.jump&&t===m.jump[0]){ f.vy=m.jump[1]; f.vx=m.jump[2]*f.f; f.y=-1; }
  if(m.proj&&t===m.proj.at) spawnProj(G,f,m.proj,i);
  if(m.projs) for(const p of m.projs) if(t===p.at) spawnProj(G,f,p,i);
- if(m.throw&&t>=m.s&&t<m.s+m.a&&f.st==='atk'){
-  const b=wbox(f,m.box), hb=[o.x-30,o.y-190,o.x+30,o.y];
-  if(ov(b,hb)&&grounded(o)&&o.tinv<=0&&o.inv<=0&&['hit','block','kd','rise','ko','jug','thrown','prejump'].indexOf(o.st)<0&&!(o.st==='atk'&&moveOf(o.c,o.mv).inv&&o.t<=moveOf(o.c,o.mv).inv)){
-   f.st='throwing'; f.t=0; f.lr=30; f.bthrow=dirOf(f.k,f.f)===4||dirOf(f.k,f.f)===1||dirOf(f.k,f.f)===7?1:0;
-   o.st='thrown'; o.t=0; o.vx=0; o.pv=0; o.x=f.x+f.f*62; o.mv=''; o.f=-f.f;
-   ev(G,{k:'grab',x:(f.x+o.x)/2,y:-150,i}); return;
-  }
- }
  if(!m.jump&&t>=m.s+m.a+m.r){ if(grounded(f)) toIdle(f); else { f.st='air'; f.t=0; f.mv=''; } }
+}
+
+// ---------- arremessos ----------
+// f apanha o neste frame?
+function grabs(f,o){
+ if(f.st!=='atk') return false;
+ const m=moveOf(f.c,f.mv); if(!m.throw||f.t<m.s||f.t>=m.s+m.a) return false;
+ if(!ov(wbox(f,m.box),[o.x-30,o.y-190,o.x+30,o.y])||!grounded(o)||o.tinv>0||o.inv>0) return false;
+ if(['hit','block','kd','rise','ko','jug','thrown','prejump'].indexOf(o.st)>=0) return false;
+ return !(o.st==='atk'&&moveOf(o.c,o.mv).inv&&o.t<=moveOf(o.c,o.mv).inv);
+}
+// Corre depois de os dois lutadores se mexerem, para nenhum lado ter prioridade: se os dois se agarram no mesmo frame, largam-se.
+export function resolveThrows(G){
+ const [a,b]=G.p, ga=grabs(a,b), gb=grabs(b,a);
+ if(ga&&gb){
+  for(const f of G.p){ f.st='throwing'; f.t=0; f.lr=12; f.mv=''; f.vx=0; f.pv=-f.f*12; }
+  ev(G,{k:'tech',x:(a.x+b.x)/2,y:-150}); return;
+ }
+ if(!ga&&!gb) return;
+ const f=ga?a:b, o=ga?b:a, d=dirOf(f.k,f.f);
+ f.st='throwing'; f.t=0; f.lr=30; f.bthrow=d===4||d===1||d===7?1:0;
+ o.st='thrown'; o.t=0; o.vx=0; o.pv=0; o.x=f.x+f.f*62; o.mv=''; o.f=-f.f;
+ ev(G,{k:'grab',x:(f.x+o.x)/2,y:-150,i:ga?0:1});
 }
 
 export function spawnProj(G,f,p,i){

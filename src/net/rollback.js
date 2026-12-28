@@ -3,13 +3,15 @@ import { TEST } from '../app/test-hooks.js';
 import { app } from '../app/state.js';
 import { H, W } from '../game/constants.js';
 import { step } from '../game/step.js';
-import { sideInputs } from '../game/state.js';
+import { hashG, sideInputs } from '../game/state.js';
 import { readPad, readSolo } from '../input/controls.js';
 import { ctx } from '../render/core.js';
 import { handleEvents } from '../render/effects.js';
 import { logInput } from '../render/index.js';
 import { emote } from '../ui/emotes.js';
 import { setStatus, toMenu } from '../ui/menu.js';
+
+export { hashG };
 
 // ===================== ONLINE (rollback) =====================
 // Vários lugares (2 num combate normal; 3 ou 4 nas duplas online): cada lugar manda as suas teclas,
@@ -21,7 +23,6 @@ function minRemote(){ let m=Infinity; for(let s=0;s<NET.n;s++) if(s!==NET.slot) 
 export function netReset(slot,delay,n,side){ n=n||2; const now=performance.now();
  Object.assign(NET,{slot,me:side===undefined?slot:side,n,delay,frame:0,inp:[],last:[],pred:[],adv:[],seen:[],ack:[],states:{},rb:Infinity,evMax:-1,evSeen:{},lastMsg:now,hashes:{},desync:false,started:true,stalls:0,rollbacks:0,maxRb:0,nextHash:60});
  for(let s=0;s<n;s++){ NET.inp[s]={}; NET.pred[s]={}; NET.last[s]=delay-1; NET.adv[s]=0; NET.seen[s]=now; NET.ack[s]=-1; for(let f=0;f<delay;f++) NET.inp[s][f]=0; } }
-export function hashG(G){ let h=2166136261; const s=JSON.stringify([G.fr,G.screen,G.sel,G.p.map(f=>[f.x,f.y,f.hp,f.st,f.t,f.meter]),G.pr.map(p=>[p.x,p.y])]); for(let i=0;i<s.length;i++){ h^=s.charCodeAt(i); h=Math.imul(h,16777619); } return h>>>0; }
 export function netSend(){
  if(!NET.out) return;
  let ackMin=Infinity; for(let s=0;s<NET.n;s++) if(s!==NET.slot) ackMin=Math.min(ackMin,NET.ack[s]);

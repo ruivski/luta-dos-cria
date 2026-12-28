@@ -18,5 +18,8 @@ const __dirname=path.dirname(fileURLToPath(import.meta.url));
  if(!luta) errs.push('a luta não começou'); else if(!dano) errs.push('ninguém levou dano');
  for(let i=0;i<5;i++){ await p.waitForTimeout(1000); await p.screenshot({path:path.join(out,`luta${i}.png`)}); }
  console.log(await p.evaluate(()=>JSON.stringify(__TEST__.state())));
+ // histórico: dois nomes de 20 letras (duplas) têm de caber nos 40 caracteres que as regras do Firestore aceitam
+ const nome=await p.evaluate(()=>{ const {app}=__TEST__, m=app.mode; app.mode='guest'; app.oppName='A'.repeat(20)+' + '+'B'.repeat(20); const r=__TEST__.buildRecord(app.G); app.mode=m; return r.oppName; });
+ if(nome!=='A'.repeat(20)+' + '+'B'.repeat(17)) errs.push('nome do adversário no histórico: '+nome);
  console.log(errs.length?'ERROS: '+errs.join(' | '):'Sem erros.'); await b.close(); process.exit(errs.length?1:0);
 })();
