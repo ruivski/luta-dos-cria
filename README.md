@@ -1,6 +1,43 @@
 # Luta dos Cria
 
-Jogo de luta 2D entre amigos (Rui, Tomás, Zé e Falcão, mais quatro personagens inventadas: Dona Rosa, Vito, O Pica e Kika), no browser, com online entre PCs e telemóveis.
+Jogo de luta 2D no browser, com online entre PCs e telemóveis. Fi-lo para jogar com os meus amigos: metade dos lutadores somos nós (Rui, Tomás, Zé e Falcão) e as piadas são nossas. A outra metade é inventada (Dona Rosa, Vito, O Pica e Kika).
+
+**[Jogar em ojogodoscria.web.app](https://ojogodoscria.web.app)**: não precisa de conta. Carrega em **Fácil** para lutar já contra o computador.
+
+![Rui contra Vito: o super do Rui e o K.O.](docs/luta.gif)
+
+## Como funciona
+
+O difícil num jogo de luta online é a distância: a tecla do outro chega sempre atrasada. Aqui cada PC não espera. Adivinha a tecla que falta, continua a jogar e, se adivinhou mal, volta atrás e refaz os últimos frames antes de desenhar (*rollback*).
+
+```mermaid
+flowchart LR
+  subgraph A["O teu PC ou telemóvel"]
+    T["Teclas, toque ou comando"] --> R["Rollback<br/>prevê, volta atrás e refaz"]
+    R <--> S["Simulação<br/>60 frames por segundo"]
+    S -->|eventos| D["Desenho e som"]
+  end
+  R <-->|"só teclas, por WebRTC"| B["O outro jogador<br/>corre o mesmo jogo"]
+  A -.->|"contas, histórico, lista de salas"| F[("Firebase")]
+```
+
+- **Simulação determinística** (`src/game/`): com as mesmas teclas, dá o mesmo combate em qualquer PC. Por isso só as teclas passam pela rede.
+- **Rollback próprio** (`src/net/rollback.js`): escrito de raiz, para 2 a 4 jogadores, com aviso se os jogos ficarem diferentes.
+- **Salas até 5 pessoas** (`src/net/lobby.js`): quem cria a sala é o centro da ligação. Os outros podem ver em direto e entrar a meio.
+- **Nada do que chega de fora é aceite sem validar** (`src/net/validate.js`), e as regras do Firestore limitam o que cada conta pode escrever.
+- **Sem motor de jogo nem framework**: JavaScript, canvas e Vite. O desenho e o som são feitos por código; só as caras são imagens.
+
+### Números
+
+Em 96 combates simulados de 60 s, até 200 ms de ping e 5% de perda, os dois jogos ficaram iguais em todos os frames. A 100 ms refazem-se cerca de 4 vezes por segundo, quase sempre um frame só. `npm run bench:net` repete a medição e corre antes de cada publicação ([tabela completa](#medições-do-online)).
+
+### Limites
+
+- Os números são de computadores a jogar numa rede simulada, não de pessoas em redes reais.
+- Não há servidor a arbitrar: quem alterar o jogo pode registar vitórias falsas no ranking. As regras só travam o abuso em massa.
+- Quando as redes não deixam ligar diretamente, as mensagens passam pelo Firebase e o jogo fica mais lento.
+
+Feito com apoio de IA (Claude Code).
 
 ## Começar
 
