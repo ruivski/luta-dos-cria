@@ -64,19 +64,29 @@ service cloud.firestore {
     }
 
     // ---------- perfil e histórico (privados) ----------
+    // Um combate só tem os campos de buildRecord (src/services/history.js), com o tipo e o tamanho certos:
+    // sem isto, uma conta podia encher a base de dados grátis com textos enormes.
+    function okText(v, max) { return v is string && v.size() <= max; }
+    function okChars(l) { return l is list && l.size() >= 1 && l.size() <= 2 && okText(l[0], 20) && (l.size() == 1 || okText(l[1], 20)); }
+    function okMatch(d) {
+      return d.keys().hasOnly(['mode', 'modeName', 'team', 'cpuLevel', 'my', 'opp', 'oppName', 'won', 'hpLeft', 'myName', 'at'])
+        && d.mode in ['online', 'cpu', 'local'] && okText(d.modeName, 40)
+        && d.team is bool && d.won is bool
+        && (d.cpuLevel == null || (d.cpuLevel is int && d.cpuLevel >= 0 && d.cpuLevel <= 9))
+        && okChars(d.my) && okChars(d.opp)
+        && okText(d.oppName, 40) && okText(d.myName, 40)
+        && d.hpLeft is number && d.hpLeft >= 0 && d.hpLeft <= 1000
+        && d.at == request.time;
+    }
     match /users/{uid} {
       allow read: if isMe(uid);
       allow write: if isMe(uid)
         && request.resource.data.keys().hasOnly(['name', 'updatedAt'])
-        && request.resource.data.name is string && request.resource.data.name.size() <= 40;
+        && request.resource.data.name is string && request.resource.data.name.size() <= 40
+        && request.resource.data.updatedAt == request.time;
       match /matches/{matchId} {
         allow read: if isMe(uid);
-        allow create: if isMe(uid)
-          && request.resource.data.size() <= 12
-          && request.resource.data.won is bool
-          && request.resource.data.my is list && request.resource.data.my.size() <= 2
-          && (!('oppName' in request.resource.data) || (request.resource.data.oppName is string && request.resource.data.oppName.size() <= 40))
-          && (!('myName' in request.resource.data) || (request.resource.data.myName is string && request.resource.data.myName.size() <= 40));
+        allow create: if isMe(uid) && okMatch(request.resource.data);
         allow update, delete: if false;
       }
     }
