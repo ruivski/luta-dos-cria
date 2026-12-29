@@ -13,5 +13,5 @@ export const firebaseConfig = {
 };
 
 // App Check (grátis): chave do site do reCAPTCHA v3 (é pública). Vazia = desligado.
-// Como a criar: ver README (secção App Check).
+// Como a criar: ver docs/guia.md (Segurança do Firebase).
 export const appCheckSiteKey = '';

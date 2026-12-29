@@ -6,7 +6,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 Jogo de luta 2D original entre amigos (Rui, Tomás, Zé, Falcão) no browser, mais quatro personagens inventadas (Dona Rosa, Vito, O Pica, Kika). Vite + ES modules, canvas, sem framework. Online por rollback próprio sobre PeerJS. Site: https://ojogodoscria.web.app
 
-O `README.md` tem teclas, modos e formatos online em detalhe. **Não leias o repositório todo**: usa o mapa abaixo e abre só os ficheiros da tarefa.
+O `docs/guia.md` tem teclas, modos e formatos online em detalhe, `docs/medicoes.md` os números do online e `DECISOES.md` o porquê das escolhas. Os READMEs (`README.md` em inglês, `README.pt.md` em português) dizem o mesmo: muda sempre os dois. **Não leias o repositório todo**: usa o mapa abaixo e abre só os ficheiros da tarefa.
 
 ## Regras do Rui (obrigatórias)
 
