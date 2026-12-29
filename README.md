@@ -1,170 +1,96 @@
 # Luta dos Cria
 
-Jogo de luta 2D no browser, com online entre PCs e telemóveis. Fi-lo para jogar com os meus amigos: metade dos lutadores somos nós (Rui, Tomás, Zé e Falcão) e as piadas são nossas. A outra metade é inventada (Dona Rosa, Vito, O Pica e Kika).
+English | [Português](README.pt.md)
 
-**[Jogar em ojogodoscria.web.app](https://ojogodoscria.web.app)**: não precisa de conta. Carrega em **Fácil** para lutar já contra o computador.
+An online 2D fighting game that runs in the browser, on computers and phones. I made it to play with my friends: half of the fighters are us, and the jokes are ours. The other half are invented characters.
 
-![Rui contra Vito: o super do Rui e o K.O.](docs/luta.gif)
+**[Play it at ojogodoscria.web.app](https://ojogodoscria.web.app)**. No account or install needed. Press **Fácil** (easy) to fight the computer.
 
-## Como funciona
+![A fight between Rui and Vito that ends with Rui's super move and a knockout](docs/luta.gif)
 
-O difícil num jogo de luta online é a distância: a tecla do outro chega sempre atrasada. Aqui cada PC não espera. Adivinha a tecla que falta, continua a jogar e, se adivinhou mal, volta atrás e refaz os últimos frames antes de desenhar (*rollback*).
+*The game is in Portuguese because its players are.*
+
+## What it does
+
+- **Fights:** eight fighters with their own special moves, three maps, and a mode where each player picks two fighters.
+- **Online rooms:** up to five people join with a link. They can take turns, play a small tournament or fight two against two, and those waiting watch live.
+- **Phones:** touch controls, in the same rooms as computers.
+- **Accounts, if you want one:** match history and a ranking among friends.
+
+![The game on a phone, with a joystick on the left and six buttons on the right](docs/telemovel.png)
+
+## How it works
+
+The hard part of an online fighting game is distance: the other player's key presses always arrive late. This game doesn't wait for them. It guesses the missing keys and carries on. If a guess was wrong, it goes back and recalculates the last few frames before drawing. This technique is called rollback.
 
 ```mermaid
 flowchart LR
-  subgraph A["O teu PC ou telemóvel"]
-    T["Teclas, toque ou comando"] --> R["Rollback<br/>prevê, volta atrás e refaz"]
-    R <--> S["Simulação<br/>60 frames por segundo"]
-    S -->|eventos| D["Desenho e som"]
+  subgraph A["Your computer or phone"]
+    T["Keyboard, touch<br>or controller"] --> R["Rollback<br>guess, go back, redo"]
+    R <--> S["Game rules<br>60 frames per second"]
+    S -->|events| D["Drawing and sound"]
   end
-  R <-->|"só teclas, por WebRTC"| B["O outro jogador<br/>corre o mesmo jogo"]
-  A -.->|"contas, histórico, lista de salas"| F[("Firebase")]
+  R <-->|"key presses, over WebRTC"| B["The other player<br>runs the same game"]
+  A -.->|"accounts, history, room list"| F[("Firebase")]
 ```
 
-- **Simulação determinística** (`src/game/`): com as mesmas teclas, dá o mesmo combate em qualquer PC. Por isso só as teclas passam pela rede.
-- **Rollback próprio** (`src/net/rollback.js`): escrito de raiz, para 2 a 4 jogadores, com aviso se os jogos ficarem diferentes.
-- **Salas até 5 pessoas** (`src/net/lobby.js`): quem cria a sala é o centro da ligação. Os outros podem ver em direto e entrar a meio.
-- **Nada do que chega de fora é aceite sem validar** (`src/net/validate.js`), e as regras do Firestore limitam o que cada conta pode escrever.
-- **Sem motor de jogo nem framework**: JavaScript, canvas e Vite. O desenho e o som são feitos por código; só as caras são imagens.
+- **Same keys, same fight:** the game rules in [`src/game/`](src/game) never use the clock or the browser's random numbers. Every device calculates the same result, so during a fight only key presses need to be sent.
+- **Rollback written for this game:** [`rollback.js`](src/net/rollback.js) handles two to four players and warns if their games ever differ.
+- **A second way to connect:** some networks block direct connections. After six seconds the game sends its messages through Firebase instead, which is slower but works.
+- **Nothing from another player is trusted:** [`validate.js`](src/net/validate.js) checks every message before it reaches the game. An earlier version let a modified game run code in a friend's browser, and [a test](tests/net-ataque.js) now repeats that attack.
 
-### Números
+There is no game engine or framework. The fighters, maps, music and sound effects are made by code, and only the faces are images.
 
-Em 96 combates simulados de 60 s, até 200 ms de ping e 5% de perda, os dois jogos ficaram iguais em todos os frames. A 100 ms refazem-se cerca de 4 vezes por segundo, quase sempre um frame só. `npm run bench:net` repete a medição e corre antes de cada publicação ([tabela completa](#medições-do-online)).
+## What I measured
 
-### Limites
+**Do both players see the same fight?** Yes, in all 96 simulated one-minute matches, with up to 200 ms of delay and 5% of messages lost. The full state of both games was compared on every confirmed frame.
 
-- Os números são de computadores a jogar numa rede simulada, não de pessoas em redes reais.
-- Não há servidor a arbitrar: quem alterar o jogo pode registar vitórias falsas no ranking. As regras só travam o abuso em massa.
-- Quando as redes não deixam ligar diretamente, as mensagens passam pelo Firebase e o jogo fica mais lento.
+| Round-trip delay | Messages lost | Corrections per second | Most frames redone at once | Frames per second, slower player |
+|---|---|---|---|---|
+| 0 ms | 0% | 0.0 | 0 | 60.0 |
+| 50 ms | 2% | 1.4 | 2 | 60.0 |
+| 100 ms | 2% | 3.9 | 3 | 60.0 |
+| 200 ms | 5% | 6.8 | 5 | 59.9 |
 
-Feito com apoio de IA (Claude Code).
+These are computer players on a simulated network, not people on real ones. `npm run bench:net` repeats the measurement, and [the full table](docs/medicoes.md) (in Portuguese) has all 12 cases.
 
-## Começar
+**Does the second way to connect work?** Yes, but it is noticeably slower. In one automated test on 27 December 2026, using the real Firebase, a player joined in 8.9 seconds and played at 37 frames per second. A direct connection took 1.8 seconds and ran at 60.
 
-Precisas do [Node.js](https://nodejs.org) (versão 20 ou mais recente).
+## Limits
 
-```bash
-npm install        # uma vez, instala as dependências
-npm run dev        # abre o jogo em http://localhost:5173 e recarrega sozinho quando mudas o código
+- I haven't measured matches between real people on their home networks yet. That is the next step.
+- No server checks the results. Someone who modifies the game can record false wins, and the database rules only slow them down.
+- Automated tests use Chromium only. Safari on a real iPhone still needs a proper check.
+
+## Running it
+
+You need [Node.js](https://nodejs.org) 20 or newer.
+
+```
+git clone https://github.com/ruivski/luta-dos-cria.git
+cd luta-dos-cria
+npm install
+npm run dev
 ```
 
-| Comando | O que faz |
+The game opens at `http://localhost:5173`.
+
+| Command | What it does |
 |---|---|
-| `npm run dev` | servidor de desenvolvimento |
-| `npm run build` | gera o site em `dist/` (é isto que vai para o Firebase) |
-| `npm run build:single` | gera `dist-single/index.html`, um ficheiro só para mandar a um amigo (sem contas) |
-| `npm test` | testes da simulação: determinismo, modo dupla, desforra, bugs já corrigidos e equilíbrio dos golpes |
-| `npm run test:browser` | abre o jogo num browser e põe dois CPUs a lutar (precisa de `npx playwright install chromium`) |
-| `npm run bench:net` | mede o online com vários pings e perdas (ver [Medições do online](#medições-do-online)) |
-| `npm run deploy` | gera o site e publica no Firebase (precisa de `npx firebase login` uma vez) |
+| `npm test` | Tests the game rules, fixed bugs and fake network messages |
+| `npm run bench:net` | Repeats the online measurements |
+| `npm run build:single && npm run test:browser` | Plays a fight in a real browser (run `npx playwright install chromium` once first) |
 
-## Pastas
+All three run on every pull request, and the site is only published if they pass. The [project guide](docs/guia.md) (in Portuguese) covers folders, controls, game modes and Firebase.
 
-```
-index.html              página (menu, pausa, ajudas); o jogo é desenhado num <canvas>
-src/
-  main.js               ponto de entrada: liga tudo
-  game/                 SIMULAÇÃO determinística (regras, golpes, rondas). Corre igual nos dois PCs.
-  render/               desenho: cenário, lutadores, adereços, efeitos, HUD, ecrãs de escolha/VS
-  input/                teclado e comando; esquemas de teclas em input/controls.js
-  ai/                   computador e boneco de treino
-  net/                  online: salas (PeerJS) e rollback
-  audio/                sons e música gerados por código (música só nos combates; M silencia; volumes em ldc.som)
-  ui/                   menu, pausa, bocas, conta e histórico
-  services/             Firebase (login Google, histórico de combates)
-  config/firebase.js    configuração da app web do Firebase
-  app/                  estado partilhado, ciclo de jogo, ganchos para testes
-  data/faces.js         caras dos lutadores
-  assets/faces/         fotos recortadas (só de amigos que deram autorização) e caras desenhadas das personagens inventadas (originais em desenhos/*.svg)
-  styles/main.css
-tests/                  testes (Node e Playwright)
-firebase.json           alojamento + regras
-firestore.rules         quem pode ler/escrever na base de dados
-```
+## How AI was used
 
-## Teclas
+Claude Code wrote almost all of the code, which is why most commits are in its name. My part was choosing what to build, making the decisions and testing the game with my friends. [DECISOES.md](DECISOES.md) (in Portuguese) lists the main decisions and the reasons for them.
 
-**Contra o CPU, treino e online** (uma mão de cada lado):
-`W A S D` mexer · `J` soco · `K` pontapé · `L` especial · `R` ou `I` super · `E` ou `U` arremesso · `Shift` ou `Espaço` defender (com frente/trás rola) · `1`–`4` bocas · `Esc` pausa.
-As teclas antigas (`F G H`) continuam a funcionar.
+## Built with
 
-**2 jogadores no mesmo PC**: jogador 1 `WASD F G H R E Shift esq.`, jogador 2 `setas , . - L K Shift dir.`.
+JavaScript, HTML canvas and Vite. PeerJS handles the WebRTC connections, and Firebase handles accounts, data and hosting, all on its free plan. Playwright runs the browser tests.
 
-Para mudar teclas: `src/input/controls.js` (tabela `BINDINGS` e textos em `KEY_LABELS`).
+## Using this code
 
-## Telemóvel
-
-Abre o site no telemóvel: ao primeiro toque aparecem o manípulo (esquerda) e os botões (direita). Na escolha toca-se na cara (outra vez para escolher).
-Joga-se deitado; ao alto aparece um aviso para rodar (os menus funcionam das duas maneiras). Na sala, **Convidar** manda um link (`?sala=CÓDIGO`) e tanto faz se o amigo abre no PC ou no telemóvel.
-No Android entra em ecrã inteiro sozinho; no iPhone é com Partilhar > Adicionar ao ecrã principal.
-Com um teclado ligado os botões escondem-se. Teste: `tests/net-toque.js`.
-
-## Modos
-
-- **Escolha de lutador**: cada um escolhe no seu lado (`J` escolhe, `K` desfaz). Quando os dois estão prontos aparece COMEÇAR e só o jogador 1 (ou quem criou a sala) arranca. Se escolherem o mesmo, o segundo leva cores alternativas.
-- **Desforra online**: os dois têm de aceitar (`J`); `K` volta à escolha.
-- **Modo dupla** (caixa no menu): cada um escolhe 2 lutadores. Quem perde o combate passa ao segundo; quem ganha continua com a vida que tinha (+10%). Ganha quem deitar abaixo os dois do outro. Funciona contra o CPU, a dois no mesmo PC e online (quem cria a sala decide).
-- **Online (lobby)**: quem carrega em "Criar sala online" é o anfitrião e fica no lobby com o código. Os amigos entram com o código (até 5). No lobby cada um escolhe o lutador e marca "pronto"; o anfitrião escolhe as regras e carrega em COMEÇAR quando estão todos prontos.
-  - Formatos: **rei da mesa** (dois lutam, os outros veem em direto; quem ganha fica), **torneio** (eliminatórias sorteadas, no fim o campeão e volta-se ao lobby) e **duplas** (até 4, 2 por equipa; quando o lutador de um cai entra o do colega; quem está sozinho joga com os dois).
-  - Também se escolhe: nº de pessoas (2 a 5), modo normal/dupla, mapa (ou à sorte), rondas (1, melhor de 3 ou de 5) e tempo por ronda (60 s, 99 s ou sem tempo).
-  - O anfitrião pode expulsar alguém e trocar as equipas. No Esc tem "Voltar todos ao lobby". Todos têm de ter a mesma versão.
-  - Testes (precisam do servidor peer local): `tests/net.js`, `tests/net-room.js`, `tests/net-tour.js`, `tests/net-duplas.js`.
-- **Mapas**: Rua à noite, Sala de aula e Parque de dia (escolhe-se no menu; no online vale o de quem cria a sala).
-
-## Regras importantes do código
-
-- `src/game/` não pode usar `Math.random`, `Math.sin`, datas, nem nada do browser. O online com rollback depende de os dois PCs calcularem exatamente o mesmo. `npm test` confirma isso.
-- Se mudares alguma coisa em `src/game/`, muda o `PREFIX` em `src/net/lobby.js` para que versões diferentes não se liguem entre si.
-- O que é só visual (partículas, tremor, animações) fica em `src/render/`.
-- Golpes: tabelas em `src/game/moves.js` (s = arranque, a = frames ativos, r = recuperação, hs/bs = atordoamento ao acertar/defender).
-
-## Medições do online
-
-`npm run bench:net` põe dois jogadores a lutar com o rollback verdadeiro (`src/net/rollback.js`), em Node, com relógio virtual e uma rede simulada com semente, por isso a tabela sai igual de cada vez que corre:
-
-| Ping | Perda | Atraso das teclas (frames) | Rollbacks/s | Frames refeitos p95 / máx. | Esperas/min | Frames/s (pior jogador) | Frames diferentes |
-|---|---|---|---|---|---|---|---|
-| 0 ms | 0% | 1 | 0,0 | 0 / 0 | 0,0 | 60,0 | 0 em 28800 |
-| 0 ms | 2% | 1 | 0,1 | 1 / 1 | 0,0 | 60,0 | 0 em 28800 |
-| 0 ms | 5% | 1 | 0,2 | 1 / 2 | 0,2 | 60,0 | 0 em 28796 |
-| 50 ms | 0% | 2 | 1,3 | 1 / 1 | 0,0 | 60,0 | 0 em 28795 |
-| 50 ms | 2% | 2 | 1,4 | 1 / 3 | 0,1 | 60,0 | 0 em 28794 |
-| 50 ms | 5% | 2 | 1,6 | 1 / 3 | 0,4 | 60,0 | 0 em 28791 |
-| 100 ms | 0% | 3 | 3,9 | 1 / 1 | 0,0 | 60,0 | 0 em 28792 |
-| 100 ms | 2% | 3 | 4,0 | 1 / 3 | 0,0 | 60,0 | 0 em 28791 |
-| 100 ms | 5% | 3 | 4,0 | 2 / 3 | 0,2 | 60,0 | 0 em 28791 |
-| 200 ms | 0% | 4 | 6,9 | 4 / 4 | 1,0 | 60,0 | 0 em 28769 |
-| 200 ms | 2% | 4 | 6,8 | 4 / 5 | 2,3 | 60,0 | 0 em 28758 |
-| 200 ms | 5% | 4 | 6,9 | 4 / 5 | 5,1 | 59,9 | 0 em 28737 |
-
-- São 96 combates de 60 s entre CPUs no Difícil (8 por linha), com todos os lutadores. "Frames diferentes" compara o estado inteiro dos dois jogos em cada frame confirmado.
-- O ping é ida e volta, com ±15% de variação. A perda é pior do que na realidade: aqui a mensagem nunca chega; no jogo o canal do PeerJS volta a mandá-la e só chega mais tarde.
-- Falha se os dois jogos ficarem diferentes, se um parar ou se ninguém bater. No fim estraga um jogo de propósito para confirmar que a comparação apanha.
-- Não mede o desenho nem redes verdadeiras. Pessoas carregam nas teclas de outra maneira, por isso os rollbacks por segundo são indicativos.
-- Só um caso: `node tests/bench-net.js 120 10` (120 ms de ping, 10% de perda).
-
-## Contas e histórico
-
-Com sessão iniciada (Google), cada combate que acaba fica guardado em `users/{uid}/matches` no Firestore: modo, lutadores, adversário, vitória ou derrota. O botão **Histórico** mostra vitórias, derrotas, sequências, resultados por lutador e contra quem, com filtros (contra o CPU, online, mesmo PC; normal ou dupla).
-
-**Ranking**: cada conta publica o seu resumo em `ranking/{uid}` (todos com sessão leem, só o próprio escreve). Se mudares `firestore.rules`, publica as regras com `npx firebase deploy --only firestore` (o deploy automático só faz o site).
-Sem `src/config/firebase.js` preenchido o jogo funciona na mesma, só sem contas.
-
-## Segurança do Firebase (grátis, plano Spark)
-
-- `firestore.rules`: salas só com campos válidos e uma por conta (`salas/{uid}`; sem sessão da Google o jogo usa uma conta anónima invisível — ligar "Anónimo" em Authentication);
-  alcunhas/nomes com tamanho máximo; ranking só sobe 1 combate de cada vez e no máximo um a cada 10 s.
-  Testar as regras: emulador (`npx firebase emulators:exec --only firestore ...`). Depois de mudar: `npx firebase deploy --only firestore:rules`.
-- Salas velhas: política TTL no campo `t` da coleção `salas` (Google Cloud console > Firestore > Time-to-live), com 1 hora de margem.
-- App Check: chave do site reCAPTCHA v3 em `appCheckSiteKey` (`src/config/firebase.js`). Vazia = desligado.
-  Domínios da chave: `ojogodoscria.web.app`, `ojogodoscria.firebaseapp.com`, `localhost`.
-  Só ligar "Impor" (Enforce) no Firestore depois de ver nas métricas que os pedidos chegam "verificados".
-
-## Testar antes de ir para o site
-
-O site só muda quando algo entra na `main`. As melhorias vão primeiro para um branch:
-
-1. `git fetch` e `git checkout <nome-do-branch>`
-2. `npm install` e `npm run dev`, abre http://localhost:5173 (o login Google funciona em localhost)
-3. Ou usa o link de pré-visualização que o GitHub mete no pull request.
-4. Quando estiver bom, faz-se merge do pull request para a `main` e o site atualiza sozinho.
+There is no open-source licence. You are welcome to read the code, but please ask before reusing it. The faces belong to real people who agreed to appear in this game only, so they can't be used anywhere else.
