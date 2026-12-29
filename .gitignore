@@ -9,3 +9,4 @@ tests/out/
 # ficheiros locais do Rui (versão antiga e ficheiro único para partilhar)
 _versao-antiga/
 luta-dos-cria-*.html
+*-debug.log

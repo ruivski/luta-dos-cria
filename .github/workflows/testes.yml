@@ -20,6 +20,7 @@ jobs:
       - run: npm ci
       - run: npm test
       - run: npm run bench:net
+      - run: npm run test:regras
       - run: npm run build:single
       - run: npx playwright install --with-deps --only-shell chromium
       - run: npm run test:browser
